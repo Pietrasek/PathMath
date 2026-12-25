@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.pnpm-store/
+
+# Environment & local outputs
+.env
+.env.local
+reports/
+*.log
+
+*.tsbuildinfo

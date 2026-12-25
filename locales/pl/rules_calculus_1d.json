@@ -1,0 +1,6 @@
+{
+  "rules.calculus.integral.u_substitution": "Zastosuj podstawienie {u_var} = {sub_expr}, skąd x = {x_expr} oraz dx = {dx_expr}.",
+  "rules.calculus.differential.linear": "Oblicz różniczkę liniową d{var} = {coeff} d{sub_var}.",
+  "rules.calculus.integral.transform_limits": "Przelicz granice całkowania z [{old_low}, {old_high}] na [{new_low}, {new_high}] przy warunku {condition}.",
+  "rules.calculus.integral.pull_constant": "Wyciągnij stałą {constant} przed znak całki."
+}

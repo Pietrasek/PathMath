@@ -1,0 +1,158 @@
+networks:
+  frontend_net:
+    driver: bridge
+  internal_compute_net:
+    driver: bridge
+    internal: true
+
+services:
+  redis:
+    image: redis:7-alpine
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+    networks:
+      - internal_compute_net
+    read_only: true
+    tmpfs:
+      - /data
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 320m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_HOST: ${API_HOST:-0.0.0.0}
+      API_PORT: 8000
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DEFAULT_LOG_BASE: ${DEFAULT_LOG_BASE:-ln}
+      DEFAULT_FOURIER_CONVENTION: ${DEFAULT_FOURIER_CONVENTION:-physics_angular}
+      DEFAULT_SPHERICAL_CONVENTION: ${DEFAULT_SPHERICAL_CONVENTION:-iso_physics}
+      FAST_TIMEOUT_SEC: ${FAST_TIMEOUT_SEC:-10}
+      HEAVY_TIMEOUT_SEC: ${HEAVY_TIMEOUT_SEC:-30}
+      FAST_MEM_LIMIT_MB: ${FAST_MEM_LIMIT_MB:-512}
+      HEAVY_MEM_LIMIT_MB: ${HEAVY_MEM_LIMIT_MB:-1024}
+      MAX_LATEX_LENGTH: ${MAX_LATEX_LENGTH:-4000}
+      MAX_AST_DEPTH: ${MAX_AST_DEPTH:-32}
+      MAX_UNIQUE_SYMBOLS: ${MAX_UNIQUE_SYMBOLS:-16}
+      MAX_MATRIX_SIZE: ${MAX_MATRIX_SIZE:-8}
+      TELEMETRY_LOG_PATH: ${TELEMETRY_LOG_PATH:-/tmp/missing_rules.jsonl}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - internal_compute_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 64
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  worker-fast:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["python", "-m", "app.worker_standby", "--pool", "fast"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      FAST_TIMEOUT_SEC: ${FAST_TIMEOUT_SEC:-10}
+      FAST_MEM_LIMIT_MB: ${FAST_MEM_LIMIT_MB:-512}
+      TELEMETRY_LOG_PATH: ${TELEMETRY_LOG_PATH:-/tmp/missing_rules.jsonl}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - internal_compute_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 64
+
+  worker-heavy:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["python", "-m", "app.worker_standby", "--pool", "heavy"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      HEAVY_TIMEOUT_SEC: ${HEAVY_TIMEOUT_SEC:-30}
+      HEAVY_MEM_LIMIT_MB: ${HEAVY_MEM_LIMIT_MB:-1024}
+      TELEMETRY_LOG_PATH: ${TELEMETRY_LOG_PATH:-/tmp/missing_rules.jsonl}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - internal_compute_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1024m
+    cpus: 1.5
+    pids_limit: 64
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      - api
+    networks:
+      - frontend_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 64

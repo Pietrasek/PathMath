@@ -1,0 +1,7 @@
+{
+  "rules.algebra.solve_substitution_var": "Wyznacz zmienną {target} z równania {lhs} = {rhs}.",
+  "rules.algebra.simplify_fraction": "Uprość wyrażenie ułamkowe.",
+  "rules.algebra.equation.multiply_both_sides": "Pomnóż obie strony równania przez {factor}.",
+  "rules.algebra.equation.divide_both_sides": "Podziel obie strony równania przez {divisor}.",
+  "rules.algebra.radical.simplify": "Rozłóż liczbę podpierwiastkową {radicand} = {factor_sq} · {rem} i wyciągnij pierwiastek."
+}

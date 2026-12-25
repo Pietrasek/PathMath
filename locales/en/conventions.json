@@ -1,0 +1,12 @@
+{
+  "conventions.log_ln_badge": "\\log(x) = \\ln(x)",
+  "conventions.log_10_badge": "\\log(x) = \\log_{10}(x)",
+  "conventions.switch_log_base": "Switch logarithm base",
+  "conventions.fourier.physics_angular": "Physics (angular, 1 / 2π factor on inverse)",
+  "conventions.fourier.math_unitary": "Mathematical (unitary, 1 / √(2π) factor)",
+  "conventions.fourier.engineering_freq": "Engineering (ordinary frequency f)",
+  "conventions.spherical.iso_physics": "ISO / Physics (r, θ polar, φ azimuthal)",
+  "conventions.spherical.math_us": "US Calculus (ρ, θ azimuthal, φ polar)",
+  "conventions.imaginary.i": "Imaginary unit i",
+  "conventions.imaginary.j": "Imaginary unit j"
+}

@@ -1,0 +1,8 @@
+{
+  "errors.fallback.steps_unavailable_verified": "Kroki pośrednie dla tej klasy wyrażeń nie są jeszcze dostępne — wynik zweryfikowano automatycznie.",
+  "errors.dimensional.mismatch_add": "Niespójność wymiarowa podczas dodawania: wyrażenie {lhs_expr} ma wymiar {lhs_dim}, a {rhs_expr} ma wymiar {rhs_dim}.",
+  "errors.parse.invalid_syntax": "Niepoprawna składnia LaTeX na pozycji {position}.",
+  "errors.security.limit_exceeded": "Przekroczono limit bezpieczeństwa ({limit_name}: maks. {max_value}).",
+  "errors.compute.timeout": "Przekroczono limit czasu obliczeń ({timeout_sec} s).",
+  "errors.verification.failed": "Nie udało się automatycznie zweryfikować wyniku — obliczenie zostało odrzucone."
+}

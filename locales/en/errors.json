@@ -1,0 +1,8 @@
+{
+  "errors.fallback.steps_unavailable_verified": "Step-by-step derivation is not yet available for this expression class — the result has been automatically verified.",
+  "errors.dimensional.mismatch_add": "Dimensional mismatch during addition: {lhs_expr} has dimension {lhs_dim}, while {rhs_expr} has dimension {rhs_dim}.",
+  "errors.parse.invalid_syntax": "Invalid LaTeX syntax at position {position}.",
+  "errors.security.limit_exceeded": "Security limit exceeded ({limit_name}: max {max_value}).",
+  "errors.compute.timeout": "Computation time limit exceeded ({timeout_sec} s).",
+  "errors.verification.failed": "Automatic verification failed — the computation was rejected."
+}

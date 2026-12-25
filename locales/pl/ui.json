@@ -1,0 +1,21 @@
+{
+  "ui.app.title": "MathDF++ — Kalkulator symboliczny i fizyczny",
+  "ui.steps.expand_all": "Rozwiń wszystkie kroki",
+  "ui.steps.collapse_substeps": "Zwiń podkroki",
+  "ui.steps.detail_standard": "Standardowy",
+  "ui.steps.detail_detailed": "Bardzo szczegółowy",
+  "ui.steps.copy_latex": "Kopiuj LaTeX",
+  "ui.steps.verified_badge": "Zweryfikowano",
+  "ui.modes.auto": "Automatyczne rozpoznawanie",
+  "ui.modes.algebra": "Algebra",
+  "ui.modes.limits": "Granice",
+  "ui.modes.derivatives": "Pochodne",
+  "ui.modes.integrals": "Całki",
+  "ui.modes.ode": "Równania różniczkowe (ODE)",
+  "ui.modes.matrices": "Macierze i układy",
+  "ui.modes.series": "Szeregi",
+  "ui.modes.multivariable": "Wiele zmiennych",
+  "ui.modes.special_functions": "Funkcje specjalne",
+  "ui.modes.transforms": "Transformaty całkowe",
+  "ui.modes.physics": "Fizyka i jednostki SI"
+}

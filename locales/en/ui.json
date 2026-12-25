@@ -1,0 +1,21 @@
+{
+  "ui.app.title": "MathDF++ — Symbolic & Physics Calculator",
+  "ui.steps.expand_all": "Expand all steps",
+  "ui.steps.collapse_substeps": "Collapse substeps",
+  "ui.steps.detail_standard": "Standard",
+  "ui.steps.detail_detailed": "Very detailed",
+  "ui.steps.copy_latex": "Copy LaTeX",
+  "ui.steps.verified_badge": "Verified",
+  "ui.modes.auto": "Auto-detect",
+  "ui.modes.algebra": "Algebra",
+  "ui.modes.limits": "Limits",
+  "ui.modes.derivatives": "Derivatives",
+  "ui.modes.integrals": "Integrals",
+  "ui.modes.ode": "Differential Equations (ODE)",
+  "ui.modes.matrices": "Matrices & Systems",
+  "ui.modes.series": "Series",
+  "ui.modes.multivariable": "Multivariable Calculus",
+  "ui.modes.special_functions": "Special Functions",
+  "ui.modes.transforms": "Integral Transforms",
+  "ui.modes.physics": "Physics & SI Units"
+}

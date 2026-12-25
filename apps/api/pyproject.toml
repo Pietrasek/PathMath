@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "api"
+version = "0.1.0"
+description = "MathDF++ stateless FastAPI gateway (Sprint 00 health skeleton)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "math-engine",
+    "pydantic-settings>=2.6,<3",
+    "redis>=5.2,<6",
+    "shared-schemas",
+    "uvicorn[standard]>=0.32,<1",
+]
+
+[tool.uv.sources]
+shared-schemas = { workspace = true }
+math-engine = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

@@ -1,0 +1,7 @@
+{
+  "rules.algebra.solve_substitution_var": "Solve for {target} from {lhs} = {rhs}.",
+  "rules.algebra.simplify_fraction": "Simplify the fraction expression.",
+  "rules.algebra.equation.multiply_both_sides": "Multiply both sides of the equation by {factor}.",
+  "rules.algebra.equation.divide_both_sides": "Divide both sides of the equation by {divisor}.",
+  "rules.algebra.radical.simplify": "Factor the radicand {radicand} = {factor_sq} · {rem} and extract the square root."
+}

@@ -1,0 +1,785 @@
+{
+  "$defs": {
+    "AssumptionItem": {
+      "additionalProperties": false,
+      "description": "Single mathematical or physical assumption attached to a symbol.",
+      "properties": {
+        "predicate": {
+          "enum": [
+            "in",
+            "gt",
+            "ge",
+            "lt",
+            "le",
+            "ne",
+            "eq"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        },
+        "source": {
+          "default": "user",
+          "enum": [
+            "user",
+            "default",
+            "physical_preset"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "symbol": {
+          "maxLength": 16,
+          "minLength": 1,
+          "title": "Symbol",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "predicate",
+        "value"
+      ],
+      "title": "AssumptionItem",
+      "type": "object"
+    },
+    "ConventionProfile": {
+      "additionalProperties": false,
+      "description": "Explicit notation and transform conventions (Decision 1A defaults).",
+      "properties": {
+        "fourier": {
+          "default": "physics_angular",
+          "enum": [
+            "physics_angular",
+            "math_unitary",
+            "engineering_freq"
+          ],
+          "title": "Fourier",
+          "type": "string"
+        },
+        "imaginary_unit": {
+          "default": "i",
+          "enum": [
+            "i",
+            "j"
+          ],
+          "title": "Imaginary Unit",
+          "type": "string"
+        },
+        "log_base": {
+          "default": "ln",
+          "enum": [
+            "ln",
+            "log10"
+          ],
+          "title": "Log Base",
+          "type": "string"
+        },
+        "spherical": {
+          "default": "iso_physics",
+          "enum": [
+            "iso_physics",
+            "math_us"
+          ],
+          "title": "Spherical",
+          "type": "string"
+        },
+        "unit_system": {
+          "const": "SI",
+          "default": "SI",
+          "title": "Unit System",
+          "type": "string"
+        },
+        "z_transform": {
+          "default": "unilateral",
+          "enum": [
+            "unilateral",
+            "bilateral"
+          ],
+          "title": "Z Transform",
+          "type": "string"
+        }
+      },
+      "title": "ConventionProfile",
+      "type": "object"
+    },
+    "DiagnosticsInfo": {
+      "additionalProperties": false,
+      "description": "Execution telemetry, cache hit flag, fallback warning (3A), and error detail.",
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DimensionalErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "execution_ms": {
+          "minimum": 0,
+          "title": "Execution Ms",
+          "type": "integer"
+        },
+        "fallback_used": {
+          "title": "Fallback Used",
+          "type": "boolean"
+        },
+        "fallback_warning_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback Warning Key"
+        },
+        "step_count": {
+          "minimum": 0,
+          "title": "Step Count",
+          "type": "integer"
+        },
+        "worker_pool": {
+          "enum": [
+            "cache",
+            "fast",
+            "heavy",
+            "inline_guard"
+          ],
+          "title": "Worker Pool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "execution_ms",
+        "worker_pool",
+        "cache_hit",
+        "step_count",
+        "fallback_used"
+      ],
+      "title": "DiagnosticsInfo",
+      "type": "object"
+    },
+    "DimensionVector": {
+      "additionalProperties": false,
+      "description": "Exponents of the 7 SI base dimensions [L, M, T, I, Theta, N, J].",
+      "properties": {
+        "I": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "I"
+        },
+        "J": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "J"
+        },
+        "L": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "L"
+        },
+        "M": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "M"
+        },
+        "N": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "N"
+        },
+        "T": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "T"
+        },
+        "Theta": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 0,
+          "title": "Theta"
+        }
+      },
+      "title": "DimensionVector",
+      "type": "object"
+    },
+    "DimensionalErrorDetail": {
+      "additionalProperties": false,
+      "description": "Structured diagnostic error payload (including dimensional errors).",
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "message_key": {
+          "minLength": 1,
+          "title": "Message Key",
+          "type": "string"
+        },
+        "message_params": {
+          "additionalProperties": true,
+          "title": "Message Params",
+          "type": "object"
+        },
+        "operands": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DimensionalOperand"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operands"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "DimensionalErrorDetail",
+      "type": "object"
+    },
+    "DimensionalOperand": {
+      "additionalProperties": false,
+      "description": "Single operand included in a dimensional mismatch diagnostic.",
+      "properties": {
+        "dimension_vector": {
+          "$ref": "#/$defs/DimensionVector"
+        },
+        "latex": {
+          "title": "Latex",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latex",
+        "unit",
+        "dimension_vector"
+      ],
+      "title": "DimensionalOperand",
+      "type": "object"
+    },
+    "PlotSpec": {
+      "additionalProperties": false,
+      "description": "Backend-generated plot specification independent of JS renderer.",
+      "properties": {
+        "annotations": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Annotations",
+          "type": "array"
+        },
+        "axes": {
+          "additionalProperties": true,
+          "title": "Axes",
+          "type": "object"
+        },
+        "plot_id": {
+          "minLength": 1,
+          "title": "Plot Id",
+          "type": "string"
+        },
+        "series": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Series",
+          "type": "array"
+        },
+        "title_key": {
+          "minLength": 1,
+          "title": "Title Key",
+          "type": "string"
+        },
+        "title_params": {
+          "additionalProperties": true,
+          "title": "Title Params",
+          "type": "object"
+        },
+        "type": {
+          "enum": [
+            "cartesian_2d",
+            "cartesian_2d_area",
+            "surface_3d",
+            "contour_2d",
+            "vector_field_2d",
+            "vector_field_3d",
+            "spectrum_amp_phase",
+            "bode_rlc",
+            "wavefunction_1d"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plot_id",
+        "type",
+        "title_key"
+      ],
+      "title": "PlotSpec",
+      "type": "object"
+    },
+    "ProblemSpec": {
+      "additionalProperties": false,
+      "description": "Normalized problem metadata echoed in SolutionDocument.",
+      "properties": {
+        "assumptions": {
+          "items": {
+            "$ref": "#/$defs/AssumptionItem"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "canonical_latex": {
+          "title": "Canonical Latex",
+          "type": "string"
+        },
+        "conventions": {
+          "$ref": "#/$defs/ConventionProfile"
+        },
+        "detail_level": {
+          "default": "standard",
+          "enum": [
+            "standard",
+            "detailed"
+          ],
+          "title": "Detail Level",
+          "type": "string"
+        },
+        "module": {
+          "title": "Module",
+          "type": "string"
+        },
+        "operation": {
+          "title": "Operation",
+          "type": "string"
+        },
+        "raw_latex": {
+          "title": "Raw Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw_latex",
+        "canonical_latex",
+        "module",
+        "operation"
+      ],
+      "title": "ProblemSpec",
+      "type": "object"
+    },
+    "ResultSpec": {
+      "additionalProperties": false,
+      "description": "Final symbolic, numeric, and dimensional result.",
+      "properties": {
+        "dimension_vector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DimensionVector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "domain_conditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domain Conditions",
+          "type": "array"
+        },
+        "latex": {
+          "title": "Latex",
+          "type": "string"
+        },
+        "numeric_approx": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric Approx"
+        },
+        "simplified_latex": {
+          "title": "Simplified Latex",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "latex",
+        "simplified_latex"
+      ],
+      "title": "ResultSpec",
+      "type": "object"
+    },
+    "StepNode": {
+      "additionalProperties": false,
+      "description": "Single line-by-line derivation step with collapsible substeps (Decision 2A).",
+      "properties": {
+        "after_latex": {
+          "title": "After Latex",
+          "type": "string"
+        },
+        "before_latex": {
+          "title": "Before Latex",
+          "type": "string"
+        },
+        "domain_conditions_added": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domain Conditions Added",
+          "type": "array"
+        },
+        "equation_line_latex": {
+          "title": "Equation Line Latex",
+          "type": "string"
+        },
+        "explanation_key": {
+          "minLength": 1,
+          "title": "Explanation Key",
+          "type": "string"
+        },
+        "explanation_params": {
+          "additionalProperties": true,
+          "title": "Explanation Params",
+          "type": "object"
+        },
+        "granularity_min": {
+          "enum": [
+            "standard",
+            "detailed"
+          ],
+          "title": "Granularity Min",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "level": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "rule_category": {
+          "minLength": 1,
+          "title": "Rule Category",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "step_id": {
+          "minLength": 1,
+          "title": "Step Id",
+          "type": "string"
+        },
+        "substeps": {
+          "items": {
+            "$ref": "#/$defs/StepNode"
+          },
+          "title": "Substeps",
+          "type": "array"
+        },
+        "verification": {
+          "$ref": "#/$defs/VerificationResult"
+        }
+      },
+      "required": [
+        "step_id",
+        "index",
+        "level",
+        "rule_id",
+        "rule_category",
+        "granularity_min",
+        "explanation_key",
+        "before_latex",
+        "after_latex",
+        "equation_line_latex",
+        "verification"
+      ],
+      "title": "StepNode",
+      "type": "object"
+    },
+    "VerificationResult": {
+      "additionalProperties": false,
+      "description": "Verification status attached to an individual derivation step.",
+      "properties": {
+        "dimensional_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dimensional Ok"
+        },
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "numeric_max_error": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric Max Error"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "status"
+      ],
+      "title": "VerificationResult",
+      "type": "object"
+    },
+    "VerificationSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate mathematical and dimensional verification signature.",
+      "properties": {
+        "all_steps_verified": {
+          "title": "All Steps Verified",
+          "type": "boolean"
+        },
+        "final_check_status": {
+          "enum": [
+            "passed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Final Check Status",
+          "type": "string"
+        },
+        "max_numeric_error": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Numeric Error"
+        },
+        "methods_used": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Methods Used",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all_steps_verified",
+        "final_check_status"
+      ],
+      "title": "VerificationSummary",
+      "type": "object"
+    }
+  },
+  "$id": "https://mathdf-plus.local/schemas/solution_document.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical language-independent step-by-step response contract v1.0.0.",
+  "properties": {
+    "diagnostics": {
+      "$ref": "#/$defs/DiagnosticsInfo"
+    },
+    "engine_version": {
+      "minLength": 1,
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "plots": {
+      "items": {
+        "$ref": "#/$defs/PlotSpec"
+      },
+      "title": "Plots",
+      "type": "array"
+    },
+    "problem": {
+      "$ref": "#/$defs/ProblemSpec"
+    },
+    "request_fingerprint": {
+      "pattern": "^sha256:[a-f0-9]+$",
+      "title": "Request Fingerprint",
+      "type": "string"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rule_pack_hash": {
+      "pattern": "^sha256:[a-f0-9]+$",
+      "title": "Rule Pack Hash",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "solved",
+        "solved_with_fallback",
+        "dimensional_error",
+        "domain_error",
+        "parse_error",
+        "verification_failed",
+        "timeout",
+        "unsupported"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/StepNode"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "verification_summary": {
+      "$ref": "#/$defs/VerificationSummary"
+    }
+  },
+  "required": [
+    "engine_version",
+    "rule_pack_hash",
+    "request_fingerprint",
+    "status",
+    "problem",
+    "verification_summary",
+    "diagnostics"
+  ],
+  "title": "SolutionDocument",
+  "type": "object"
+}

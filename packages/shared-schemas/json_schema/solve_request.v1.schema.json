@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "AssumptionItem": {
+      "additionalProperties": false,
+      "description": "Single mathematical or physical assumption attached to a symbol.",
+      "properties": {
+        "predicate": {
+          "enum": [
+            "in",
+            "gt",
+            "ge",
+            "lt",
+            "le",
+            "ne",
+            "eq"
+          ],
+          "title": "Predicate",
+          "type": "string"
+        },
+        "source": {
+          "default": "user",
+          "enum": [
+            "user",
+            "default",
+            "physical_preset"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "symbol": {
+          "maxLength": 16,
+          "minLength": 1,
+          "title": "Symbol",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "predicate",
+        "value"
+      ],
+      "title": "AssumptionItem",
+      "type": "object"
+    },
+    "ConventionProfile": {
+      "additionalProperties": false,
+      "description": "Explicit notation and transform conventions (Decision 1A defaults).",
+      "properties": {
+        "fourier": {
+          "default": "physics_angular",
+          "enum": [
+            "physics_angular",
+            "math_unitary",
+            "engineering_freq"
+          ],
+          "title": "Fourier",
+          "type": "string"
+        },
+        "imaginary_unit": {
+          "default": "i",
+          "enum": [
+            "i",
+            "j"
+          ],
+          "title": "Imaginary Unit",
+          "type": "string"
+        },
+        "log_base": {
+          "default": "ln",
+          "enum": [
+            "ln",
+            "log10"
+          ],
+          "title": "Log Base",
+          "type": "string"
+        },
+        "spherical": {
+          "default": "iso_physics",
+          "enum": [
+            "iso_physics",
+            "math_us"
+          ],
+          "title": "Spherical",
+          "type": "string"
+        },
+        "unit_system": {
+          "const": "SI",
+          "default": "SI",
+          "title": "Unit System",
+          "type": "string"
+        },
+        "z_transform": {
+          "default": "unilateral",
+          "enum": [
+            "unilateral",
+            "bilateral"
+          ],
+          "title": "Z Transform",
+          "type": "string"
+        }
+      },
+      "title": "ConventionProfile",
+      "type": "object"
+    }
+  },
+  "$id": "https://mathdf-plus.local/schemas/solve_request.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Request payload for POST /api/v1/solve.",
+  "properties": {
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/AssumptionItem"
+      },
+      "maxItems": 32,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "client_locale": {
+      "default": "pl",
+      "enum": [
+        "pl",
+        "en"
+      ],
+      "title": "Client Locale",
+      "type": "string"
+    },
+    "conventions": {
+      "$ref": "#/$defs/ConventionProfile"
+    },
+    "detail_level": {
+      "default": "standard",
+      "enum": [
+        "standard",
+        "detailed"
+      ],
+      "title": "Detail Level",
+      "type": "string"
+    },
+    "latex_input": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Latex Input",
+      "type": "string"
+    },
+    "module": {
+      "default": "auto",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Module",
+      "type": "string"
+    },
+    "operation": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Operation"
+    }
+  },
+  "required": [
+    "latex_input"
+  ],
+  "title": "SolveRequest",
+  "type": "object"
+}

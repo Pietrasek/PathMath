@@ -1,0 +1,5 @@
+{
+  "rules.special.gamma.definition_integral": "Recognize the Gamma function definition for z = {z} (exponent {exponent}).",
+  "rules.special.gamma.recurrence_integer": "Apply the integer identity: Γ({n}+1) = {n}! = {value}.",
+  "rules.special.gamma.recurrence": "Expand the Gamma recurrence starting from {z}."
+}

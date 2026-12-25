@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "math-engine"
+version = "0.1.0"
+description = "Deterministic step-by-step CAS and physics engine for MathDF++ (skeleton in Sprint 00)"
+requires-python = ">=3.12"
+dependencies = [
+    "shared-schemas",
+]
+
+[tool.uv.sources]
+shared-schemas = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["math_engine"]

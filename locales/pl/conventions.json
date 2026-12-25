@@ -1,0 +1,12 @@
+{
+  "conventions.log_ln_badge": "\\log(x) = \\ln(x)",
+  "conventions.log_10_badge": "\\log(x) = \\log_{10}(x)",
+  "conventions.switch_log_base": "Przełącz bazę logarytmu",
+  "conventions.fourier.physics_angular": "Fizyczna (kątowa, czynnik 1 / 2π w odwrotnej)",
+  "conventions.fourier.math_unitary": "Matematyczna (unitarna, czynnik 1 / √(2π))",
+  "conventions.fourier.engineering_freq": "Inżynierska (częstotliwość f)",
+  "conventions.spherical.iso_physics": "ISO / Fizyczna (r, θ polarny, φ azymutalny)",
+  "conventions.spherical.math_us": "Matematyczna USA (ρ, θ azymutalny, φ polarny)",
+  "conventions.imaginary.i": "Jednostka urojona i",
+  "conventions.imaginary.j": "Jednostka urojona j"
+}

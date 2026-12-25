@@ -1,0 +1,6 @@
+{
+  "rules.calculus.integral.u_substitution": "Apply substitution {u_var} = {sub_expr}, giving x = {x_expr} and dx = {dx_expr}.",
+  "rules.calculus.differential.linear": "Compute the linear differential d{var} = {coeff} d{sub_var}.",
+  "rules.calculus.integral.transform_limits": "Transform integration limits from [{old_low}, {old_high}] to [{new_low}, {new_high}] under {condition}.",
+  "rules.calculus.integral.pull_constant": "Factor the constant {constant} outside the integral."
+}

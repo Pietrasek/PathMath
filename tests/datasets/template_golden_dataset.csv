@@ -1,0 +1,4 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+GAM-001,special_functions,"\int_{0}^{\infty} x^3 e^{-a x}\,dx","a>0;x in R","\frac{6}{a^{4}}","calculus.integral.u_substitution;special.gamma.definition_integral;special.gamma.recurrence_integer",default,definite_integral,detailed,,,smoke;special_functions;gamma
+PHY-001,physics_mechanics,"E_k = \frac{1}{2} m v^2; E_k = 2\,\mathrm{kJ}; m = 500\,\mathrm{g}","m>0;E_k>=0;v>=0","40\sqrt{5}\,\mathrm{m/s}","algebra.equation.multiply_both_sides;physics.equation.take_positive_root;physics.units.convert_to_si_base;physics.units.substitute_and_reduce",default,solve_for_with_units:v,detailed,m/s,,smoke;physics;si_units
+DIM-001,physics_dimensional,"10\,\mathrm{m/s} + 2\,\mathrm{m/s^2} \cdot (3\,\mathrm{s})^2",,,,default,evaluate_with_units,standard,,DIMENSIONAL_MISMATCH_ADD,smoke;physics;negative;dimensional_error

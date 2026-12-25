@@ -1,0 +1,6 @@
+{
+  "rules.physics.equation.take_positive_root": "Take the square root for {variable}, selecting the non-negative branch under {assumption}.",
+  "rules.physics.units.convert_to_si_base": "Convert {quantity_count} physical quantities to SI base/derived units.",
+  "rules.physics.units.substitute_and_reduce": "Substitute values with units and reduce to {target_unit}.",
+  "rules.physics.units.expand_derived_si": "Expand the derived unit {unit} into SI base units: {base_units}."
+}

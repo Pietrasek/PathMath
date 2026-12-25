@@ -1,0 +1,6 @@
+{
+  "rules.physics.equation.take_positive_root": "Spierwiastkuj obie strony względem {variable}, wybierając gałąź nieujemną zgodnie z założeniem {assumption}.",
+  "rules.physics.units.convert_to_si_base": "Przelicz {quantity_count} wielkości fizyczne na jednostki układu SI.",
+  "rules.physics.units.substitute_and_reduce": "Podstaw wartości z jednostkami i zredukuj do {target_unit}.",
+  "rules.physics.units.expand_derived_si": "Rozwiń jednostkę pochodną {unit} do jednostek bazowych SI: {base_units}."
+}

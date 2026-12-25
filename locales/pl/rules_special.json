@@ -1,0 +1,5 @@
+{
+  "rules.special.gamma.definition_integral": "Rozpoznaj definicję funkcji Gamma dla z = {z} (wykładnik {exponent}).",
+  "rules.special.gamma.recurrence_integer": "Zastosuj zależność dla liczby całkowitej: Γ({n}+1) = {n}! = {value}.",
+  "rules.special.gamma.recurrence": "Rozwiń rekurencję funkcji Gamma od argumentu {z}."
+}
