@@ -57,6 +57,11 @@
   "ui.page.limits.subtitle": "Direct substitution, factoring, conjugates, special limits, L'Hôpital's rule, and local Taylor expansion.",
   "ui.page.derivatives.heading": "1D Derivatives",
   "ui.page.derivatives.subtitle": "Product, quotient, chain, and logarithmic rules, higher-order derivatives, and implicit differentiation.",
+  "ui.page.integrals.heading": "1D Indefinite, Definite & Improper Integrals",
+  "ui.page.integrals.subtitle": "U-substitution, integration by parts (LIATE and cyclic), partial fractions, trig and Weierstrass substitutions, Newton–Leibniz, and 2D plots.",
+  "ui.integrals.lower_bound": "Lower bound (a)",
+  "ui.integrals.upper_bound": "Upper bound (b)",
+  "ui.integrals.variable": "Variable",
   "ui.op.auto": "Auto",
   "ui.op.evaluate": "Simplify / Evaluate",
   "ui.op.expand": "Expand",
@@ -67,5 +72,7 @@
   "ui.op.limit_taylor": "Limit (Taylor expansion)",
   "ui.op.derivative": "Derivative",
   "ui.op.implicit_derivative": "Implicit derivative",
+  "ui.op.indefinite_integral": "Indefinite integral",
+  "ui.op.definite_integral": "Definite integral",
   "ui.op.back_home": "All modes"
 }

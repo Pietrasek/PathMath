@@ -1,0 +1,63 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+INT-001,calculus_1d,"\int 5 \, dx",,"5x + C","calculus.integral.constant;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;constant
+INT-002,calculus_1d,"\int 1 \, dx",,"x + C","calculus.integral.constant;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;constant
+INT-003,calculus_1d,"\int 0 \, dx",,"C","calculus.integral.constant;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;constant
+INT-004,calculus_1d,"\int x \, dx",,"\frac{x^2}{2} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-005,calculus_1d,"\int x^2 \, dx",,"\frac{x^3}{3} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-006,calculus_1d,"\int x^3 \, dx",,"\frac{x^4}{4} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-007,calculus_1d,"\int x^5 \, dx",,"\frac{x^6}{6} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-008,calculus_1d,"\int x^{-2} \, dx",,"-\frac{1}{x} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-009,calculus_1d,"\int x^{-3} \, dx",,"-\frac{1}{2x^2} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-010,calculus_1d,"\int \sqrt{x} \, dx","x>0","\frac{2x^{3/2}}{3} + C","calculus.integral.power_rule;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;power
+INT-011,calculus_1d,"\int \frac{1}{x} \, dx","x>0","\ln(x) + C","calculus.integral.reciprocal;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;reciprocal
+INT-012,calculus_1d,"\int \frac{3}{x} \, dx","x>0","3\ln(x) + C","calculus.integral.pull_constant;calculus.integral.reciprocal",default,indefinite_integral,detailed,,,integrals;linearity;reciprocal
+INT-013,calculus_1d,"\int e^x \, dx",,"e^x + C","calculus.integral.exponential;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;exponential
+INT-014,calculus_1d,"\int 2^x \, dx",,"\frac{2^x}{\ln(2)} + C","calculus.integral.exponential;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;exponential
+INT-015,calculus_1d,"\int 3^x \, dx",,"\frac{3^x}{\ln(3)} + C","calculus.integral.exponential;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;exponential
+INT-016,calculus_1d,"\int \sin(x) \, dx",,"-\cos(x) + C","calculus.integral.trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;trig
+INT-017,calculus_1d,"\int \cos(x) \, dx",,"\sin(x) + C","calculus.integral.trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;trig
+INT-018,calculus_1d,"\int \tan(x) \, dx","x>0","-\ln(\cos(x)) + C","calculus.integral.u_substitution;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;trig
+INT-019,calculus_1d,"\int \frac{1}{\cos^2(x)} \, dx",,"\tan(x) + C","calculus.integral.trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;trig
+INT-020,calculus_1d,"\int \frac{1}{\sin^2(x)} \, dx",,"-\cot(x) + C","calculus.integral.trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;trig
+INT-021,calculus_1d,"\int \frac{1}{1 + x^2} \, dx",,"\arctan(x) + C","calculus.integral.inverse_trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;inverse_trig
+INT-022,calculus_1d,"\int \frac{1}{4 + x^2} \, dx",,"\frac{1}{2}\arctan(\frac{x}{2}) + C","calculus.integral.inverse_trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;inverse_trig
+INT-023,calculus_1d,"\int \frac{1}{\sqrt{1 - x^2}} \, dx",,"\arcsin(x) + C","calculus.integral.inverse_trig;calculus.integral.add_constant_c",default,indefinite_integral,detailed,,,integrals;table;inverse_trig
+INT-024,calculus_1d,"\int (x^2 + 3x + 2) \, dx",,"\frac{x^3}{3} + \frac{3x^2}{2} + 2x + C","calculus.integral.sum_rule;calculus.integral.power_rule",default,indefinite_integral,detailed,,,integrals;linearity
+INT-025,calculus_1d,"\int (4x^3 - 2x + 7) \, dx",,"x^4 - x^2 + 7x + C","calculus.integral.sum_rule;calculus.integral.power_rule",default,indefinite_integral,detailed,,,integrals;linearity
+INT-026,calculus_1d,"\int (2\sin(x) + 3\cos(x)) \, dx",,"-2\cos(x) + 3\sin(x) + C","calculus.integral.sum_rule;calculus.integral.trig",default,indefinite_integral,detailed,,,integrals;linearity;trig
+INT-027,calculus_1d,"\int 5e^x \, dx",,"5e^x + C","calculus.integral.pull_constant;calculus.integral.exponential",default,indefinite_integral,detailed,,,integrals;linearity;exponential
+INT-028,calculus_1d,"\int (e^x + \frac{1}{x}) \, dx","x>0","e^x + \ln(x) + C","calculus.integral.sum_rule;calculus.integral.exponential;calculus.integral.reciprocal",default,indefinite_integral,detailed,,,integrals;linearity
+INT-029,calculus_1d,"\int 2x e^{x^2} \, dx",,"e^{x^2} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-030,calculus_1d,"\int \cos(3x) \, dx",,"\frac{\sin(3x)}{3} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-031,calculus_1d,"\int \sin(2x + 1) \, dx",,"-\frac{\cos(2x + 1)}{2} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-032,calculus_1d,"\int e^{4x} \, dx",,"\frac{e^{4x}}{4} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-033,calculus_1d,"\int (2x + 1)^4 \, dx",,"\frac{(2x + 1)^5}{10} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-034,calculus_1d,"\int \frac{2x}{x^2 + 1} \, dx",,"\ln(x^2 + 1) + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-035,calculus_1d,"\int \frac{\ln(x)}{x} \, dx","x>0","\frac{(\ln(x))^2}{2} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-036,calculus_1d,"\int \sin(x)\cos(x) \, dx",,"\frac{\sin^2(x)}{2} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-037,calculus_1d,"\int x\sqrt{x^2 + 1} \, dx",,"\frac{(x^2 + 1)^{3/2}}{3} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;u_sub
+INT-038,calculus_1d,"\int x e^x \, dx",,"x e^x - e^x + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-039,calculus_1d,"\int x \sin(x) \, dx",,"-x\cos(x) + \sin(x) + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-040,calculus_1d,"\int x \cos(x) \, dx",,"x\sin(x) + \cos(x) + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-041,calculus_1d,"\int \ln(x) \, dx","x>0","x\ln(x) - x + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-042,calculus_1d,"\int x \ln(x) \, dx","x>0","\frac{x^2\ln(x)}{2} - \frac{x^2}{4} + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-043,calculus_1d,"\int \arctan(x) \, dx",,"x\arctan(x) - \frac{\ln(x^2 + 1)}{2} + C","calculus.integral.by_parts",default,indefinite_integral,detailed,,,integrals;ibp
+INT-044,calculus_1d,"\int e^x \sin(x) \, dx",,"\frac{e^x(\sin(x) - \cos(x))}{2} + C","calculus.integral.by_parts_cyclic",default,indefinite_integral,detailed,,,integrals;ibp;cyclic
+INT-045,calculus_1d,"\int e^x \cos(x) \, dx",,"\frac{e^x(\sin(x) + \cos(x))}{2} + C","calculus.integral.by_parts_cyclic",default,indefinite_integral,detailed,,,integrals;ibp;cyclic
+INT-046,calculus_1d,"\int e^{2x} \sin(3x) \, dx",,"\frac{e^{2x}(2\sin(3x) - 3\cos(3x))}{13} + C","calculus.integral.by_parts_cyclic",default,indefinite_integral,detailed,,,integrals;ibp;cyclic
+INT-047,calculus_1d,"\int e^{-x} \cos(2x) \, dx",,"\frac{e^{-x}(2\sin(2x) - \cos(2x))}{5} + C","calculus.integral.by_parts_cyclic",default,indefinite_integral,detailed,,,integrals;ibp;cyclic
+INT-048,calculus_1d,"\int \frac{1}{x^2 - 1} \, dx","x>1","\frac{1}{2}\ln(x - 1) - \frac{1}{2}\ln(x + 1) + C","calculus.integral.partial_fractions",default,indefinite_integral,detailed,,,integrals;partial_fractions
+INT-049,calculus_1d,"\int \frac{1}{x(x + 1)} \, dx","x>0","\ln(x) - \ln(x + 1) + C","calculus.integral.partial_fractions",default,indefinite_integral,detailed,,,integrals;partial_fractions
+INT-050,calculus_1d,"\int \frac{1}{(x + 1)^2} \, dx",,"-\frac{1}{x + 1} + C","calculus.integral.u_substitution",default,indefinite_integral,detailed,,,integrals;rational
+INT-051,calculus_1d,"\int \sin^2(x) \, dx",,"\frac{x}{2} - \frac{\sin(2x)}{4} + C","calculus.integral.trig_identity",default,indefinite_integral,detailed,,,integrals;trig_identity
+INT-052,calculus_1d,"\int \cos^2(x) \, dx",,"\frac{x}{2} + \frac{\sin(2x)}{4} + C","calculus.integral.trig_identity",default,indefinite_integral,detailed,,,integrals;trig_identity
+INT-053,calculus_1d,"\int \tan^2(x) \, dx",,"\tan(x) - x + C","calculus.integral.trig_identity",default,indefinite_integral,detailed,,,integrals;trig_identity
+INT-054,calculus_1d,"\int_{0}^{1} x^2 \, dx",,"\frac{1}{3}","calculus.integral.newton_leibniz",default,definite_integral,detailed,,,integrals;definite;smoke
+INT-055,calculus_1d,"\int_{0}^{\pi} \sin(x) \, dx",,"2","calculus.integral.newton_leibniz",default,definite_integral,detailed,,,integrals;definite;trig
+INT-056,calculus_1d,"\int_{0}^{1} 2x e^{x^2} \, dx",,"e - 1","calculus.integral.u_substitution;calculus.integral.newton_leibniz",default,definite_integral,detailed,,,integrals;definite;u_sub;smoke
+INT-057,calculus_1d,"\int_{0}^{1} x e^x \, dx",,"1","calculus.integral.by_parts;calculus.integral.newton_leibniz",default,definite_integral,detailed,,,integrals;definite;ibp;smoke
+INT-058,calculus_1d,"\int_{1}^{e} \frac{1}{x} \, dx",,"1","calculus.integral.reciprocal;calculus.integral.newton_leibniz",default,definite_integral,detailed,,,integrals;definite;reciprocal
+INT-059,calculus_1d,"\int_{0}^{\infty} e^{-x} \, dx",,"1","calculus.integral.improper_limit;calculus.integral.improper_eval",default,definite_integral,detailed,,,integrals;improper;smoke
+INT-060,calculus_1d,"\int_{1}^{\infty} \frac{1}{x^2} \, dx",,"1","calculus.integral.improper_limit;calculus.integral.improper_eval",default,definite_integral,detailed,,,integrals;improper
+INT-061,calculus_1d,"\int e^{-x^2} \, dx",,"\frac{\sqrt{\pi}\operatorname{erf}(x)}{2} + C",,default,indefinite_integral,detailed,,,integrals;fallback_3a
+INT-062,calculus_1d,"\int_{0}^{1} e^{-x^2} \, dx",,"\frac{\sqrt{\pi}\operatorname{erf}(1)}{2}",,default,definite_integral,detailed,,,integrals;fallback_3a;smoke

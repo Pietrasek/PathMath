@@ -7,6 +7,7 @@ import { ContextualKeyboards } from "@/components/editor/ContextualKeyboards";
 import { LatexRawInput } from "@/components/editor/LatexRawInput";
 import { MathEditor } from "@/components/editor/MathEditor";
 import { ModeCards } from "@/components/layout/ModeCards";
+import { PlotRenderer } from "@/components/plots/PlotRenderer";
 import { StepList } from "@/components/steps/StepList";
 import { cancelJob, submitSolveRequest } from "@/lib/api-client";
 import { translate } from "@/lib/i18n";
@@ -19,7 +20,7 @@ import type {
   SolutionDocument,
 } from "@shared/generated";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const DEFAULT_CONVENTIONS: ConventionProfile = {
   fourier: "physics_angular",
@@ -75,6 +76,14 @@ export function SolverShell({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLatex(initialLatex);
+  }, [initialLatex]);
+
+  useEffect(() => {
+    setOperation(initialOperation);
+  }, [initialOperation]);
 
   const insertFnRef = useRef<(snippet: string) => void>((snippet: string) => {
     setLatex((prev) => `${prev}${snippet}`);
@@ -331,6 +340,8 @@ export function SolverShell({
       )}
 
       <StepList locale={locale} document={document} />
+
+      <PlotRenderer locale={locale} plots={document?.plots ?? []} />
     </main>
   );
 }

@@ -13,6 +13,7 @@ from math_engine.ast.nodes import (
     ConstantNode,
     DerivativeNode,
     EquationNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
     FuncCallNode,
@@ -132,6 +133,7 @@ def ast_to_sympy(
                 "zeta": sp.zeta,
                 "erf": sp.erf,
                 "erfc": sp.erfc,
+                "Si": sp.Si,
             }
             if node.name == "log":
                 if node.subscript == "10":
@@ -162,6 +164,20 @@ def ast_to_sympy(
                 return None
             return sp.Integral(integrand, (var, lo, hi))
         return sp.Integral(integrand, var)
+    if isinstance(node, EvalBoundsNode):
+        inner = ast_to_sympy(node.expr, assumptions, conventions)
+        lo = ast_to_sympy(node.lower, assumptions, conventions)
+        hi = ast_to_sympy(node.upper, assumptions, conventions)
+        if inner is None or lo is None or hi is None:
+            return None
+        var = sp.Symbol(node.variable, **assumptions.to_sympy_assumptions(node.variable))
+        upper_val = (
+            sp.limit(inner, var, hi, dir="-") if hi in (sp.oo, -sp.oo) else inner.subs(var, hi)
+        )
+        lower_val = (
+            sp.limit(inner, var, lo, dir="+") if lo in (sp.oo, -sp.oo) else inner.subs(var, lo)
+        )
+        return upper_val - lower_val
     if isinstance(node, LimitNode):
         inner = ast_to_sympy(node.expr, assumptions, conventions)
         target = ast_to_sympy(node.target, assumptions, conventions)
@@ -195,6 +211,9 @@ _SYMPY_FUNC_MAP: list[tuple[Any, str]] = [
     (sp.log, "ln"),
     (sp.exp, "exp"),
     (sp.Abs, "abs"),
+    (sp.erf, "erf"),
+    (sp.erfc, "erfc"),
+    (sp.Si, "Si"),
 ]
 
 
@@ -430,12 +449,14 @@ def verify_symbolic_equivalence(
 
         lhs_eval = (
             lhs.doit()
-            if isinstance(lhs, (sp.Limit, sp.Derivative)) or lhs.has(sp.Limit, sp.Derivative)
+            if isinstance(lhs, (sp.Limit, sp.Derivative, sp.Integral))
+            or lhs.has(sp.Limit, sp.Derivative, sp.Integral)
             else lhs
         )
         rhs_eval = (
             rhs.doit()
-            if isinstance(rhs, (sp.Limit, sp.Derivative)) or rhs.has(sp.Limit, sp.Derivative)
+            if isinstance(rhs, (sp.Limit, sp.Derivative, sp.Integral))
+            or rhs.has(sp.Limit, sp.Derivative, sp.Integral)
             else rhs
         )
         passed = _are_sympy_exprs_equal(lhs_eval, rhs_eval)

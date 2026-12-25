@@ -6,7 +6,9 @@ from math_engine.ast.latex_printer import to_latex
 from math_engine.ast.nodes import (
     BinaryOpNode,
     DerivativeNode,
+    EvalBoundsNode,
     ExprNode,
+    IntegralNode,
     LimitNode,
     NumberNode,
     SymbolNode,
@@ -64,7 +66,7 @@ class ConstEvalRule(BaseRule):
     granularity_min = "standard"
 
     def matches(self, node: ExprNode, ctx: RuleContext) -> bool:
-        if isinstance(node, (LimitNode, DerivativeNode)):
+        if isinstance(node, (LimitNode, DerivativeNode, IntegralNode, EvalBoundsNode)):
             return False
         if ctx.operation == "factor":
             return False
@@ -141,7 +143,7 @@ class IdentityEliminationRule(BaseRule):
     granularity_min = "standard"
 
     def matches(self, node: ExprNode, ctx: RuleContext) -> bool:
-        if isinstance(node, (LimitNode, DerivativeNode)):
+        if isinstance(node, (LimitNode, DerivativeNode, IntegralNode, EvalBoundsNode)):
             return False
         if ctx.operation in ("factor",):
             return False
@@ -208,7 +210,7 @@ class CombineLikeTermsRule(BaseRule):
     granularity_min = "standard"
 
     def matches(self, node: ExprNode, ctx: RuleContext) -> bool:
-        if isinstance(node, (LimitNode, DerivativeNode)):
+        if isinstance(node, (LimitNode, DerivativeNode, IntegralNode, EvalBoundsNode)):
             return False
         if ctx.operation == "factor":
             return False

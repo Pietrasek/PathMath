@@ -11,6 +11,7 @@ from math_engine.rules.algebra import (
 )
 from math_engine.rules.base import BaseRule
 from math_engine.rules.calculus_1d.derivatives import build_derivative_rules
+from math_engine.rules.calculus_1d.integrals import build_integral_rules
 from math_engine.rules.calculus_1d.limits import build_limit_rules
 
 
@@ -37,11 +38,12 @@ class RuleRegistry:
 
 
 def build_default_registry() -> RuleRegistry:
-    """Build the default Sprint 02 registry (algebra + limits + 1D derivatives)."""
+    """Build the default Sprint 03 registry (algebra + limits + derivatives + integrals)."""
     rules: list[BaseRule] = [
         *build_algebra_rules(),
         *build_limit_rules(),
         *build_derivative_rules(),
+        *build_integral_rules(),
     ]
     return RuleRegistry(rules=rules)
 

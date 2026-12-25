@@ -8,6 +8,7 @@ from shared_schemas import (
     DetailLevel,
     DiagnosticsInfo,
     DimensionalErrorDetail,
+    PlotSpec,
     ProblemSpec,
     ResultSpec,
     SolutionDocument,
@@ -45,6 +46,7 @@ def build_solution_document(
     cache_hit: bool = False,
     error: DimensionalErrorDetail | None = None,
     domain_conditions: list[str] | None = None,
+    plots: list[PlotSpec] | None = None,
 ) -> SolutionDocument:
     """Construct a fully validated, language-independent SolutionDocument v1.0.0."""
     result_spec = (
@@ -82,7 +84,7 @@ def build_solution_document(
             final_check_status=final_check_status,
             max_numeric_error=max_numeric_error,
         ),
-        plots=[],
+        plots=plots or [],
         diagnostics=DiagnosticsInfo(
             execution_ms=max(0, execution_ms),
             worker_pool=worker_pool,

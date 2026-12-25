@@ -7,6 +7,7 @@ from math_engine.ast.nodes import (
     ConstantNode,
     DerivativeNode,
     EquationNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
     FuncCallNode,
@@ -55,6 +56,7 @@ _FUNC_MAP = {
     "zeta": "\\zeta",
     "erf": "\\operatorname{erf}",
     "erfc": "\\operatorname{erfc}",
+    "Si": "\\operatorname{Si}",
     "Beta": "B",
     "B": "B",
     "J": "J",
@@ -151,7 +153,17 @@ def to_latex(node: ExprNode) -> str:
         bounds = ""
         if node.lower is not None and node.upper is not None:
             bounds = f"_{{{to_latex(node.lower)}}}^{{{to_latex(node.upper)}}}"
-        return f"\\int{bounds} {to_latex(node.integrand)} \\, d{node.variable}"
+        body = (
+            f"\\left({to_latex(node.integrand)}\\right)"
+            if isinstance(node.integrand, BinaryOpNode) and node.integrand.op in ("+", "-")
+            else to_latex(node.integrand)
+        )
+        return f"\\int{bounds} {body} \\, d{node.variable}"
+    if isinstance(node, EvalBoundsNode):
+        return (
+            f"\\left[{to_latex(node.expr)}\\right]"
+            f"_{{{to_latex(node.lower)}}}^{{{to_latex(node.upper)}}}"
+        )
     if isinstance(node, DerivativeNode):
         sym = "\\partial" if node.partial else "d"
         body = (

@@ -75,6 +75,16 @@ class IntegralNode:
 
 
 @dataclass(frozen=True, slots=True)
+class EvalBoundsNode:
+    """Unevaluated definite-integral boundary evaluation [F(x)]_a^b."""
+
+    expr: ExprNode
+    variable: str
+    lower: ExprNode
+    upper: ExprNode
+
+
+@dataclass(frozen=True, slots=True)
 class DerivativeNode:
     expr: ExprNode
     variable: str
@@ -151,6 +161,7 @@ type ExprNode = (
     | SqrtNode
     | FuncCallNode
     | IntegralNode
+    | EvalBoundsNode
     | DerivativeNode
     | LimitNode
     | TransformNode

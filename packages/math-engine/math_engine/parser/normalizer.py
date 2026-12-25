@@ -25,6 +25,7 @@ _UNICODE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
 _SPACING_CMDS_RE = re.compile(r"\\[,;:!]|\\quad|\\qquad")
 _LEFT_RIGHT_PAREN_RE = re.compile(r"\\left\s*([()\[\]|])|\\right\s*([()\[\]|])")
 _LEFT_RIGHT_BRACE_RE = re.compile(r"\\left\s*\\\{|\\right\s*\\\}")
+_FRAC_DIFF_RE = re.compile(r"\\(?:d|t)?frac\s*\{\s*d\s*([a-zA-Z])\s*\}\s*\{([^{}]+)\}")
 
 
 def normalize_latex(raw: str) -> str:
@@ -35,5 +36,6 @@ def normalize_latex(raw: str) -> str:
     text = _SPACING_CMDS_RE.sub(" ", text)
     text = _LEFT_RIGHT_BRACE_RE.sub(lambda m: r"\{" if "left" in m.group(0) else r"\}", text)
     text = _LEFT_RIGHT_PAREN_RE.sub(lambda m: m.group(1) or m.group(2) or "", text)
+    text = _FRAC_DIFF_RE.sub(r"\\frac{1}{\2} d\1", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text

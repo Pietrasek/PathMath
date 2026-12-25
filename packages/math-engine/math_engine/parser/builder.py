@@ -149,9 +149,24 @@ class _AstTransformer(Transformer[Token, Any]):
         lower, upper, (integrand, var) = items
         return IntegralNode(integrand=integrand, variable=var, lower=lower, upper=upper)
 
+    def definite_integral_swapped(self, items: list[Any]) -> IntegralNode:
+        upper, lower, (integrand, var) = items
+        return IntegralNode(integrand=integrand, variable=var, lower=lower, upper=upper)
+
+    def definite_unit_integral(self, items: list[Any]) -> IntegralNode:
+        lower, upper, var = items
+        return IntegralNode(integrand=NumberNode("1"), variable=str(var), lower=lower, upper=upper)
+
+    def definite_unit_integral_swapped(self, items: list[Any]) -> IntegralNode:
+        upper, lower, var = items
+        return IntegralNode(integrand=NumberNode("1"), variable=str(var), lower=lower, upper=upper)
+
     def indefinite_integral(self, items: list[Any]) -> IntegralNode:
         (integrand, var) = items[0]
         return IntegralNode(integrand=integrand, variable=var)
+
+    def indefinite_unit_integral(self, items: list[Any]) -> IntegralNode:
+        return IntegralNode(integrand=NumberNode("1"), variable=str(items[0]))
 
     def first_derivative(self, items: list[Any]) -> DerivativeNode:
         # [FRAC_CMD, op1, op2, var, expr]
@@ -250,6 +265,13 @@ class _AstTransformer(Transformer[Token, Any]):
     def bessel_call(self, items: list[Any]) -> FuncCallNode:
         name, sub, args = str(items[0]), str(items[1]), items[2]
         return FuncCallNode(name=name, subscript=sub, args=args)
+
+    def latex_func_pow(self, items: list[Any]) -> BinaryOpNode:
+        name, exp, args = str(items[0]), items[1], items[2]
+        return BinaryOpNode(op="^", left=FuncCallNode(name=name, args=args), right=exp)
+
+    def latex_func_abs(self, items: list[Any]) -> FuncCallNode:
+        return FuncCallNode(name=str(items[0]), args=(items[1],))
 
     def latex_func(self, items: list[Any]) -> FuncCallNode:
         name = str(items[0])

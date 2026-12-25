@@ -189,6 +189,9 @@ importers:
       next:
         specifier: ^15.1.0
         version: 15.5.31(@babel/core@7.29.21(supports-color@7.2.0))(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      plotly.js-dist-min:
+        specifier: ^4.4.0
+        version: 4.4.0
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -2472,6 +2475,9 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  plotly.js-dist-min@4.4.0:
+    resolution: {integrity: sha512-fDNnss2sNruUso6CKHhwX8twyOCdAB4b1FbVls8A1L6tg7tIpdEdOGaIBx9NF/d1szCxJvWB7WPn1l14htOQ4w==}
 
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
@@ -5154,6 +5160,8 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  plotly.js-dist-min@4.4.0: {}
 
   possible-typed-array-names@1.1.0: {}
 

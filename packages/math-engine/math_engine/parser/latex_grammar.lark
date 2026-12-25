@@ -77,7 +77,11 @@ sqrt: "\\sqrt" "[" expr "]" "{" expr "}" -> nth_root
     | "\\sqrt" "{" expr "}" -> sqrt_node
 
 integral: "\\int" "_" bound "^" bound integral_body -> definite_integral
+        | "\\int" "^" bound "_" bound integral_body -> definite_integral_swapped
+        | "\\int" "_" bound "^" bound diff_var -> definite_unit_integral
+        | "\\int" "^" bound "_" bound diff_var -> definite_unit_integral_swapped
         | "\\int" integral_body -> indefinite_integral
+        | "\\int" diff_var -> indefinite_unit_integral
 
 bound: "{" expr "}" | atom
 integral_body: expr diff_var
@@ -116,11 +120,15 @@ matrix_row: expr ("&" expr)*
 bessel_call: BESSEL_NAME "_" subscript_val "(" arg_list ")"
 BESSEL_NAME: "J" | "Y" | "I" | "K"
 
-func_call: "\\" KNOWN_FUNC ("_" subscript_val)? "(" arg_list ")" -> latex_func
+func_call: "\\" KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow
+         | "\\" KNOWN_FUNC ("_" subscript_val)? "(" arg_list ")" -> latex_func
+         | "\\" KNOWN_FUNC abs_expr -> latex_func_abs
          | "\\operatorname" "{" OP_NAME "}" "(" arg_list ")" -> op_func
          | "B" "(" arg_list ")" -> beta_func
          | "log" "_" subscript_val "(" arg_list ")" -> log_sub_func
+         | KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow
          | KNOWN_FUNC "(" arg_list ")" -> bare_func
+         | KNOWN_FUNC abs_expr -> latex_func_abs
 
 KNOWN_FUNC: "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
           | "arcsin" | "arccos" | "arctan"

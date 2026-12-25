@@ -7,12 +7,15 @@ import json
 import time
 from pathlib import Path
 
+import sympy as sp
+
 from math_engine.ast.hashing import ast_hash
 from math_engine.ast.latex_printer import to_latex
 from math_engine.ast.nodes import (
     BinaryOpNode,
     DerivativeNode,
     EquationNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
     FuncCallNode,
@@ -21,6 +24,7 @@ from math_engine.ast.nodes import (
     MatrixNode,
     QuantityNode,
     SqrtNode,
+    SymbolNode,
     TransformNode,
     UnaryOpNode,
     VectorOpNode,
@@ -31,11 +35,21 @@ from math_engine.narration.null_adapter import NullNarrationAdapter
 from math_engine.narration.port import OptionalNarrationPort
 from math_engine.parser.builder import LatexParseError, parse_latex
 from math_engine.parser.security_guard import SecurityGuardError, SecurityLimits
+from math_engine.plots.plot_spec_builder import build_plots_for_solution
 from math_engine.rules.base import RuleContext, SubstepDraft
 from math_engine.rules.registry import RuleRegistry, build_default_registry
 from math_engine.serializer.solution_serializer import build_solution_document
 from math_engine.telemetry.missing_rules import record_missing_rule
 from math_engine.verifier.fallback import run_verified_fallback
+from math_engine.verifier.integral_verifier import (
+    verify_definite_integral,
+    verify_indefinite_integral,
+)
+from math_engine.verifier.symbolic_sympy import (
+    ast_to_sympy,
+    sympy_to_ast,
+    verify_symbolic_equivalence,
+)
 from shared_schemas import (
     AssumptionItem,
     ConventionProfile,
@@ -48,7 +62,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.2.0"
+ENGINE_VERSION = "0.3.0"
 
 
 def detect_module_and_operation(
@@ -214,6 +228,57 @@ def _find_first_derivative(node: ExprNode) -> DerivativeNode | None:
     return None
 
 
+def _find_first_integral(node: ExprNode) -> IntegralNode | None:
+    """Return the leftmost IntegralNode in pre-order traversal (including inside LimitNode)."""
+    if isinstance(node, IntegralNode):
+        return node
+    if isinstance(node, LimitNode):
+        return _find_first_integral(node.expr)
+    if isinstance(node, EvalBoundsNode):
+        return _find_first_integral(node.expr)
+    if isinstance(node, UnaryOpNode):
+        return _find_first_integral(node.operand)
+    if isinstance(node, BinaryOpNode):
+        left = _find_first_integral(node.left)
+        return left if left is not None else _find_first_integral(node.right)
+    if isinstance(node, FracNode):
+        num = _find_first_integral(node.numerator)
+        return num if num is not None else _find_first_integral(node.denominator)
+    if isinstance(node, SqrtNode):
+        return _find_first_integral(node.radicand)
+    if isinstance(node, FuncCallNode):
+        for arg in node.args:
+            hit = _find_first_integral(arg)
+            if hit is not None:
+                return hit
+        return None
+    if isinstance(node, EquationNode):
+        lhs = _find_first_integral(node.lhs)
+        return lhs if lhs is not None else _find_first_integral(node.rhs)
+    return None
+
+
+def _contains_eval_bounds(node: ExprNode) -> bool:
+    """Return True if any EvalBoundsNode remains in the AST."""
+    if isinstance(node, EvalBoundsNode):
+        return True
+    if isinstance(node, LimitNode):
+        return _contains_eval_bounds(node.expr)
+    if isinstance(node, UnaryOpNode):
+        return _contains_eval_bounds(node.operand)
+    if isinstance(node, BinaryOpNode):
+        return _contains_eval_bounds(node.left) or _contains_eval_bounds(node.right)
+    if isinstance(node, FracNode):
+        return _contains_eval_bounds(node.numerator) or _contains_eval_bounds(node.denominator)
+    if isinstance(node, SqrtNode):
+        return _contains_eval_bounds(node.radicand)
+    if isinstance(node, FuncCallNode):
+        return any(_contains_eval_bounds(arg) for arg in node.args)
+    if isinstance(node, EquationNode):
+        return _contains_eval_bounds(node.lhs) or _contains_eval_bounds(node.rhs)
+    return False
+
+
 class StepEngine:
     """Deterministic step-by-step rule engine with hard verification and fallback 3A."""
 
@@ -343,6 +408,7 @@ class StepEngine:
 
         for _ in range(self.max_steps):
             first_deriv = _find_first_derivative(current)
+            first_int = _find_first_integral(current)
             matched_rule = None
             for rule in rules:
                 if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
@@ -354,10 +420,21 @@ class StepEngine:
                     and not rule.matches(first_deriv, ctx)
                 ):
                     continue
+                if (
+                    first_int is not None
+                    and rule.rule_id.startswith("calculus.integral.")
+                    and rule.rule_id
+                    not in (
+                        "calculus.integral.newton_leibniz",
+                        "calculus.integral.improper_eval",
+                    )
+                    and not rule.matches(first_int, ctx)
+                ):
+                    continue
                 if rule.matches(current, ctx):
                     matched_rule = rule
                     break
-            if matched_rule is None and first_deriv is not None:
+            if matched_rule is None and (first_deriv is not None or first_int is not None):
                 for rule in rules:
                     if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                         continue
@@ -436,9 +513,167 @@ class StepEngine:
             visited_hashes.add(next_hash)
             current = application.after
 
-        # If rules produced steps, return solved directly.
-        if steps:
+        # If an integral was not completely resolved (residual \int or EvalBoundsNode),
+        # route the original integral through Decision 3A verified fallback.
+        unresolved_integral = isinstance(ast_node, IntegralNode) and (
+            _find_first_integral(current) is not None or _contains_eval_bounds(current)
+        )
+
+        # If rules produced steps and fully resolved the input, finalize and return solved.
+        if steps and not unresolved_integral:
+            if isinstance(ast_node, IntegralNode):
+                if ast_node.lower is None or ast_node.upper is None:
+                    with_c = BinaryOpNode("+", current, SymbolNode("C"))
+                    c_verif = verify_indefinite_integral(
+                        ast_node.integrand,
+                        with_c,
+                        ast_node.variable,
+                        assumption_ctx,
+                        effective_conventions,
+                    )
+                    methods_used.add(c_verif.method)
+                    if c_verif.numeric_max_error is not None and (
+                        max_numeric_error is None or c_verif.numeric_max_error > max_numeric_error
+                    ):
+                        max_numeric_error = c_verif.numeric_max_error
+                    if c_verif.status != "passed":
+                        return build_solution_document(
+                            engine_version=ENGINE_VERSION,
+                            rule_pack_hash=self.rule_pack_hash,
+                            request_fingerprint=fingerprint,
+                            status="verification_failed",
+                            raw_latex=raw_latex,
+                            canonical_latex=canonical_latex,
+                            module=detected_module,
+                            operation=detected_op,
+                            assumptions=assumption_ctx.as_sorted_list(),
+                            conventions=effective_conventions,
+                            detail_level=detail_level,
+                            result_latex=None,
+                            steps=steps,
+                            methods_used=sorted(methods_used),
+                            final_check_status="failed",
+                            all_steps_verified=False,
+                            max_numeric_error=c_verif.numeric_max_error,
+                            execution_ms=int((time.perf_counter() - started) * 1000),
+                            worker_pool=worker_pool,  # type: ignore[arg-type]
+                            fallback_used=False,
+                            error=DimensionalErrorDetail(
+                                code="STEP_VERIFICATION_FAILED",
+                                message_key="errors.verification.failed",
+                                message_params={"rule_id": "calculus.integral.add_constant_c"},
+                            ),
+                        )
+                    step_idx = len(steps) + 1
+                    steps.append(
+                        StepNode(
+                            step_id=f"step_{step_idx:03d}",
+                            index=step_idx,
+                            level=0,
+                            rule_id="calculus.integral.add_constant_c",
+                            rule_category="integration",
+                            granularity_min="standard",
+                            explanation_key="rules.calculus.integral.add_constant_c",
+                            explanation_params={},
+                            before_latex=to_latex(current),
+                            after_latex=to_latex(with_c),
+                            equation_line_latex=f"{to_latex(ast_node)} = {to_latex(with_c)}",
+                            substeps=[],
+                            domain_conditions_added=[],
+                            verification=c_verif,
+                        )
+                    )
+                    current = with_c
+                else:
+                    cur_sp = ast_to_sympy(current, assumption_ctx, effective_conventions)
+                    if cur_sp is not None and isinstance(current, BinaryOpNode):
+                        simp_sp = sp.simplify(cur_sp)
+                        simp_ast = sympy_to_ast(simp_sp)
+                        if (
+                            simp_ast is not None
+                            and ast_hash(simp_ast) != ast_hash(current)
+                            and to_latex(simp_ast) != to_latex(current)
+                            and len(to_latex(simp_ast)) < len(to_latex(current))
+                        ):
+                            simp_ver = verify_symbolic_equivalence(
+                                current, simp_ast, assumption_ctx, effective_conventions
+                            )
+                            if simp_ver.status == "passed":
+                                methods_used.add(simp_ver.method)
+                                step_idx = len(steps) + 1
+                                b_lx = to_latex(current)
+                                a_lx = to_latex(simp_ast)
+                                steps.append(
+                                    StepNode(
+                                        step_id=f"step_{step_idx:03d}",
+                                        index=step_idx,
+                                        level=0,
+                                        rule_id="algebra.combine_like_terms",
+                                        rule_category="simplification",
+                                        granularity_min="standard",
+                                        explanation_key="rules.algebra.combine_like_terms",
+                                        explanation_params={"before": b_lx, "after": a_lx},
+                                        before_latex=b_lx,
+                                        after_latex=a_lx,
+                                        equation_line_latex=f"{b_lx} = {a_lx}",
+                                        substeps=[],
+                                        domain_conditions_added=[],
+                                        verification=simp_ver,
+                                    )
+                                )
+                                current = simp_ast
+                    def_verif = verify_definite_integral(
+                        ast_node.integrand,
+                        current,
+                        ast_node.variable,
+                        ast_node.lower,
+                        ast_node.upper,
+                        assumption_ctx,
+                        effective_conventions,
+                    )
+                    methods_used.add(def_verif.method)
+                    if def_verif.numeric_max_error is not None and (
+                        max_numeric_error is None or def_verif.numeric_max_error > max_numeric_error
+                    ):
+                        max_numeric_error = def_verif.numeric_max_error
+                    if def_verif.status != "passed":
+                        return build_solution_document(
+                            engine_version=ENGINE_VERSION,
+                            rule_pack_hash=self.rule_pack_hash,
+                            request_fingerprint=fingerprint,
+                            status="verification_failed",
+                            raw_latex=raw_latex,
+                            canonical_latex=canonical_latex,
+                            module=detected_module,
+                            operation=detected_op,
+                            assumptions=assumption_ctx.as_sorted_list(),
+                            conventions=effective_conventions,
+                            detail_level=detail_level,
+                            result_latex=None,
+                            steps=steps,
+                            methods_used=sorted(methods_used),
+                            final_check_status="failed",
+                            all_steps_verified=False,
+                            max_numeric_error=def_verif.numeric_max_error,
+                            execution_ms=int((time.perf_counter() - started) * 1000),
+                            worker_pool=worker_pool,  # type: ignore[arg-type]
+                            fallback_used=False,
+                            error=DimensionalErrorDetail(
+                                code="STEP_VERIFICATION_FAILED",
+                                message_key="errors.verification.failed",
+                                message_params={"rule_id": "calculus.integral.newton_leibniz"},
+                            ),
+                        )
+
             domain_conditions = _collect_domain_conditions(steps)
+            plots = build_plots_for_solution(
+                ast_node,
+                current,
+                detected_module,
+                detected_op,
+                assumption_ctx,
+                effective_conventions,
+            )
             doc = build_solution_document(
                 engine_version=ENGINE_VERSION,
                 rule_pack_hash=self.rule_pack_hash,
@@ -461,11 +696,13 @@ class StepEngine:
                 worker_pool=worker_pool,  # type: ignore[arg-type]
                 fallback_used=False,
                 domain_conditions=domain_conditions,
+                plots=plots,
             )
             return self.narration_port.enrich(doc)
 
         # Otherwise execute Decision 3A verified fallback & record missing-rule telemetry.
-        fallback = run_verified_fallback(current, assumption_ctx, effective_conventions)
+        fallback_target = ast_node if unresolved_integral else current
+        fallback = run_verified_fallback(fallback_target, assumption_ctx, effective_conventions)
         methods_used.add(fallback.verification.method)
         if self.telemetry_path is not None:
             record_missing_rule(
@@ -478,6 +715,14 @@ class StepEngine:
             )
 
         if fallback.status == "solved_with_fallback" and fallback.result_latex is not None:
+            plots = build_plots_for_solution(
+                ast_node,
+                fallback.candidate_ast,
+                detected_module,
+                detected_op,
+                assumption_ctx,
+                effective_conventions,
+            )
             doc = build_solution_document(
                 engine_version=ENGINE_VERSION,
                 rule_pack_hash=self.rule_pack_hash,
@@ -500,6 +745,7 @@ class StepEngine:
                 worker_pool=worker_pool,  # type: ignore[arg-type]
                 fallback_used=True,
                 fallback_warning_key="errors.fallback.steps_unavailable_verified",
+                plots=plots,
             )
             return self.narration_port.enrich(doc)
 

@@ -1,0 +1,76 @@
+"use client";
+
+import { buildPlotly2DFigure } from "@/components/plots/plotly-2d-adapter";
+import { translate } from "@/lib/i18n";
+import type { ClientLocale, PlotSpec } from "@shared/generated";
+import { useEffect, useRef } from "react";
+
+interface PlotCanvasClientProps {
+  plot: PlotSpec;
+  locale: ClientLocale;
+}
+
+/** Client-only Plotly.js canvas with zoom/pan/hover and PNG/SVG export buttons. */
+export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const plotlyRef = useRef<typeof import("plotly.js-dist-min") | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    const figure = buildPlotly2DFigure(plot, locale);
+
+    void import("plotly.js-dist-min").then((Plotly) => {
+      if (cancelled || !containerRef.current) return;
+      plotlyRef.current = Plotly;
+      void Plotly.newPlot(containerRef.current, figure.data, figure.layout, figure.config);
+    });
+
+    return () => {
+      cancelled = true;
+      if (plotlyRef.current && el) {
+        plotlyRef.current.purge(el);
+      }
+    };
+  }, [plot, locale]);
+
+  const handleExport = (format: "png" | "svg") => {
+    const el = containerRef.current;
+    const Plotly = plotlyRef.current;
+    if (!el || !Plotly) return;
+    void Plotly.downloadImage(el, {
+      format,
+      filename: plot.plot_id,
+      width: 960,
+      height: 540,
+    });
+  };
+
+  return (
+    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => handleExport("png")}
+          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
+        >
+          {translate(locale, "plots.export_png")}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleExport("svg")}
+          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
+        >
+          {translate(locale, "plots.export_svg")}
+        </button>
+      </div>
+      <div
+        ref={containerRef}
+        data-testid={`plot-canvas-${plot.plot_id}`}
+        className="w-full min-h-[360px]"
+      />
+    </div>
+  );
+}

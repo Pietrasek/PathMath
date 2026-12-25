@@ -11,6 +11,7 @@ from math_engine.ast.nodes import (
     BinaryOpNode,
     DerivativeNode,
     EquationNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
     FuncCallNode,
@@ -135,6 +136,19 @@ def replace_first_matching(
                     FuncCallNode(name=node.name, args=new_args, subscript=node.subscript),
                     hit_a[1],
                 )
+        return None
+    if isinstance(node, EvalBoundsNode):
+        hit_e = replace_first_matching(node.expr, rewriter, descend_into_limit=descend_into_limit)
+        if hit_e is not None:
+            return (
+                EvalBoundsNode(
+                    expr=hit_e[0],
+                    variable=node.variable,
+                    lower=node.lower,
+                    upper=node.upper,
+                ),
+                hit_e[1],
+            )
         return None
     if isinstance(node, DerivativeNode):
         hit_e = replace_first_matching(node.expr, rewriter, descend_into_limit=descend_into_limit)

@@ -11,6 +11,7 @@ from math_engine.ast.nodes import (
     ConstantNode,
     DerivativeNode,
     EquationNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
     FuncCallNode,
@@ -72,6 +73,14 @@ def _node_to_canonical_data(node: ExprNode) -> dict[str, Any]:
             "v": node.variable,
             "lo": _node_to_canonical_data(node.lower) if node.lower else None,
             "hi": _node_to_canonical_data(node.upper) if node.upper else None,
+        }
+    if isinstance(node, EvalBoundsNode):
+        return {
+            "t": "eval_b",
+            "f": _node_to_canonical_data(node.expr),
+            "v": node.variable,
+            "lo": _node_to_canonical_data(node.lower),
+            "hi": _node_to_canonical_data(node.upper),
         }
     if isinstance(node, DerivativeNode):
         return {
@@ -151,7 +160,7 @@ def collect_symbols(node: ExprNode) -> set[str]:
     symbols: set[str] = set()
     if isinstance(node, (SymbolNode, VectorNode)):
         symbols.add(node.name)
-    elif isinstance(node, (IntegralNode, DerivativeNode, LimitNode)):
+    elif isinstance(node, (IntegralNode, EvalBoundsNode, DerivativeNode, LimitNode)):
         symbols.add(node.variable)
     for child in _iter_children(node):
         symbols.update(collect_symbols(child))
@@ -194,6 +203,8 @@ def _iter_children(node: ExprNode) -> list[ExprNode]:
         if node.upper is not None:
             items.append(node.upper)
         return items
+    if isinstance(node, EvalBoundsNode):
+        return [node.expr, node.lower, node.upper]
     if isinstance(node, DerivativeNode):
         return [node.expr]
     if isinstance(node, LimitNode):

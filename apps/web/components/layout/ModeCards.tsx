@@ -19,7 +19,12 @@ const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string
     sample: "\\frac{d}{dx} \\log_{10}(x^2 + 1)",
     href: "derivatives",
   },
-  { id: "integrals", labelKey: "ui.modes.integrals", sample: "\\int_{0}^{\\infty} x^{3} e^{-ax} \\, dx" },
+  {
+    id: "integrals",
+    labelKey: "ui.modes.integrals",
+    sample: "\\int_{0}^{1} 2x e^{x^2} \\, dx",
+    href: "integrals",
+  },
   { id: "ode", labelKey: "ui.modes.ode", sample: "y' + y = 0" },
   { id: "matrices", labelKey: "ui.modes.matrices", sample: "\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}" },
   { id: "series", labelKey: "ui.modes.series", sample: "x + x" },

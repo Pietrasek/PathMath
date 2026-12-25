@@ -10,8 +10,10 @@ from math_engine.ast.latex_printer import to_latex
 from math_engine.ast.nodes import (
     BinaryOpNode,
     DerivativeNode,
+    EvalBoundsNode,
     ExprNode,
     FracNode,
+    IntegralNode,
     LimitNode,
     UnaryOpNode,
 )
@@ -279,7 +281,7 @@ class CommonDenominatorRule(BaseRule):
 
 
 def _contains_operator(node: ExprNode) -> bool:
-    if isinstance(node, (DerivativeNode, LimitNode)):
+    if isinstance(node, (DerivativeNode, LimitNode, IntegralNode, EvalBoundsNode)):
         return True
     if isinstance(node, BinaryOpNode):
         return _contains_operator(node.left) or _contains_operator(node.right)
@@ -321,7 +323,7 @@ class FractionMultiplyRule(BaseRule):
     granularity_min = "standard"
 
     def matches(self, node: ExprNode, ctx: RuleContext) -> bool:
-        if isinstance(node, (LimitNode, DerivativeNode)):
+        if isinstance(node, (LimitNode, DerivativeNode, IntegralNode, EvalBoundsNode)):
             return False
         if ctx.operation == "factor":
             return False

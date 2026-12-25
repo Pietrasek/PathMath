@@ -57,6 +57,11 @@
   "ui.page.limits.subtitle": "Podstawienie, rozkład na czynniki, sprzężenie, granice specjalne, reguła de l'Hospitala i rozwinięcie Taylora.",
   "ui.page.derivatives.heading": "Pochodne funkcji jednej zmiennej",
   "ui.page.derivatives.subtitle": "Reguła iloczynu, ilorazu, łańcuchowa, logarytmiczna, pochodne wyższych rzędów oraz funkcje uwikłane.",
+  "ui.page.integrals.heading": "Całki nieoznaczone, oznaczone i niewłaściwe",
+  "ui.page.integrals.subtitle": "Podstawienie, całkowanie przez części (LIATE i cykliczne), ułamki proste, podstawienia trygonometryczne, Weierstrass, Newton–Leibniz i wykresy 2D.",
+  "ui.integrals.lower_bound": "Dolna granica (a)",
+  "ui.integrals.upper_bound": "Górna granica (b)",
+  "ui.integrals.variable": "Zmienna",
   "ui.op.auto": "Automatycznie",
   "ui.op.evaluate": "Uprość / Oblicz",
   "ui.op.expand": "Rozwiń",
@@ -67,5 +72,7 @@
   "ui.op.limit_taylor": "Granica (szereg Taylora)",
   "ui.op.derivative": "Pochodna",
   "ui.op.implicit_derivative": "Pochodna funkcji uwikłanej",
+  "ui.op.indefinite_integral": "Całka nieoznaczona",
+  "ui.op.definite_integral": "Całka oznaczona",
   "ui.op.back_home": "Wszystkie tryby"
 }

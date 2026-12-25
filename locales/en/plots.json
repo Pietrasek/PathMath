@@ -1,3 +1,12 @@
 {
-  "plots.integrand_area.title": "Integrand plot ({param})"
+  "plots.section_heading": "Plots",
+  "plots.integrand_area.title": "Integrand plot ({param})",
+  "plots.indefinite.title": "Integrand and antiderivative ({var}, C = 0)",
+  "plots.series.integrand": "f(x) — integrand",
+  "plots.series.antiderivative": "F(x) — antiderivative (C = 0)",
+  "plots.series.area": "Integral area",
+  "plots.export_png": "Export PNG",
+  "plots.export_svg": "Export SVG",
+  "plots.loading": "Loading plot…",
+  "plots.asymptote": "Vertical asymptote"
 }
