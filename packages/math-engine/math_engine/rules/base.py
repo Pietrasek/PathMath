@@ -19,6 +19,7 @@ from math_engine.ast.nodes import (
     IntegralNode,
     LimitNode,
     MatrixNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SqrtNode,
@@ -26,6 +27,7 @@ from math_engine.ast.nodes import (
     TransformNode,
     UnaryOpNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 from math_engine.context.assumptions import AssumptionContext
 from shared_schemas import ConventionProfile, DetailLevel, VerificationResult
@@ -215,6 +217,8 @@ def replace_first_matching(
             MatrixNode,
             QuantityNode,
             VectorOpNode,
+            VectorTupleNode,
+            PartialDerivNode,
             SeriesNode,
             SystemNode,
             FactorialNode,

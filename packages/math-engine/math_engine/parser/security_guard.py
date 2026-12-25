@@ -88,6 +88,9 @@ ALLOWED_LATEX_COMMANDS: frozenset[str] = frozenset(
         "ldots",
         "cdots",
         "array",
+        "langle",
+        "rangle",
+        "mapsto",
     }
 )
 

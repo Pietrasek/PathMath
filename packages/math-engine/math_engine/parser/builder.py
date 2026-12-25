@@ -20,6 +20,7 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SqrtNode,
@@ -31,6 +32,7 @@ from math_engine.ast.nodes import (
     UnitNode,
     VectorNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 from math_engine.parser.normalizer import normalize_latex
 from math_engine.parser.security_guard import (
@@ -250,6 +252,15 @@ class _AstTransformer(Transformer[Token, Any]):
 
     def indefinite_unit_integral(self, items: list[Any]) -> IntegralNode:
         return IntegralNode(integrand=NumberNode("1"), variable=str(items[0]))
+
+    def mixed_partial_deriv(self, items: list[Any]) -> PartialDerivNode:
+        # [FRAC_CMD, order, var1, var2, ..., expr]
+        expr = items[-1]
+        var_names = tuple(str(v) for v in items[2:-1])
+        return PartialDerivNode(expr=expr, variables=var_names)
+
+    def vec_tuple(self, items: list[Any]) -> VectorTupleNode:
+        return VectorTupleNode(components=tuple(items))
 
     def leibniz_first_deriv(self, items: list[Any]) -> DerivativeNode:
         # [FRAC_CMD, op1, dep_var, op2, indep_var]

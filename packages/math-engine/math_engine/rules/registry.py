@@ -16,6 +16,7 @@ from math_engine.rules.calculus_1d.integrals import build_integral_rules
 from math_engine.rules.calculus_1d.limits import build_limit_rules
 from math_engine.rules.calculus_1d.ode import build_ode_rules
 from math_engine.rules.calculus_1d.series import build_series_rules
+from math_engine.rules.multivar import build_multivar_rules
 
 
 class RuleRegistry:
@@ -41,7 +42,7 @@ class RuleRegistry:
 
 
 def build_default_registry() -> RuleRegistry:
-    """Build default Sprint 04 registry (algebra, matrices, 1D calculus, ODE, series)."""
+    """Build default Sprint 05 registry (algebra, matrices, 1D calculus, ODE, series, multivar)."""
     rules: list[BaseRule] = [
         *build_algebra_rules(),
         *build_matrix_rules(),
@@ -50,6 +51,7 @@ def build_default_registry() -> RuleRegistry:
         *build_integral_rules(),
         *build_ode_rules(),
         *build_series_rules(),
+        *build_multivar_rules(),
     ]
     return RuleRegistry(rules=rules)
 

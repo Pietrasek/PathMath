@@ -22,11 +22,13 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     SeriesNode,
     SolutionSetNode,
     SqrtNode,
     SymbolNode,
     UnaryOpNode,
+    VectorTupleNode,
 )
 from math_engine.context.assumptions import AssumptionContext
 from shared_schemas import ConventionProfile, VerificationResult
@@ -149,6 +151,18 @@ def ast_to_sympy(
         if len(args) == 2 and node.name in ("Beta", "B"):
             return sp.beta(args[0], args[1])
         return None
+    if isinstance(node, PartialDerivNode):
+        inner = ast_to_sympy(node.expr, assumptions, conventions)
+        if inner is None:
+            return None
+        vars_sp = [sp.Symbol(v, **assumptions.to_sympy_assumptions(v)) for v in node.variables]
+        # Right-to-left Leibniz order: d^2 / (dx dy) means d/dx(d/dy(f))
+        return sp.Derivative(inner, *reversed(vars_sp))
+    if isinstance(node, VectorTupleNode):
+        comps = [ast_to_sympy(c, assumptions, conventions) for c in node.components]
+        if any(c is None for c in comps):
+            return None
+        return sp.Matrix([[c] for c in comps])
     if isinstance(node, DerivativeNode):
         inner = ast_to_sympy(node.expr, assumptions, conventions)
         if inner is None:

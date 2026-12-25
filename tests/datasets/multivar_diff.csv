@@ -1,0 +1,41 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+MV-001,multivar,"\frac{\partial}{\partial x}(x^3 y^2 + y)",,"3 x^2 y^2","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;poly
+MV-002,multivar,"\frac{\partial}{\partial y}(x^3 y^2 + y)",,"2 x^3 y + 1","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;poly
+MV-003,multivar,"\frac{\partial}{\partial x}(\sin(x y))",,"y \cos(x y)","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;trig
+MV-004,multivar,"\frac{\partial}{\partial y}(e^{x y} + x^2)",,"x e^{x y}","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;exp
+MV-005,multivar,"\frac{\partial}{\partial z}(x y^2 z^3)",,"3 x y^2 z^2","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;3d
+MV-006,multivar,"\frac{\partial^2}{\partial x^2}(x^4 y + x y^2)",,"12 x^2 y","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;higher
+MV-007,multivar,"\frac{\partial^2}{\partial x \partial y}(x^3 y^2)",,"6 x^2 y","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;mixed
+MV-008,multivar,"\frac{\partial^2}{\partial y \partial x}(x^3 y^2)",,"6 x^2 y","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;mixed;schwarz
+MV-009,multivar,"\frac{\partial^2}{\partial x \partial y}(\sin(x) \cos(y))",,"-\cos(x)\sin(y)","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;mixed;trig
+MV-010,multivar,"\frac{\partial^3}{\partial x \partial y \partial z}(x^2 y^2 z^2)",,"8 x y z","multivar.partial.differentiate",default,partial_derivative,standard,,,partial;mixed;3d
+MV-011,multivar,"\nabla(x^2 + y^2)",,"\left( 2x, \; 2y \right)","multivar.gradient.definition;multivar.gradient.component;multivar.gradient.assemble",default,gradient,standard,,,gradient;2d
+MV-012,multivar,"\nabla(x^2 y + y^3)",,"\left( 2xy, \; x^2 + 3y^2 \right)","multivar.gradient.definition;multivar.gradient.assemble",default,gradient,standard,,,gradient;2d
+MV-013,multivar,"\nabla(x^2 y + z^3)",,"\left( 2xy, \; x^2, \; 3z^2 \right)","multivar.gradient.definition;multivar.gradient.assemble",default,gradient,standard,,,gradient;3d
+MV-014,multivar,"\nabla(e^{x y} + z)",,"\left( y e^{x y}, \; x e^{x y}, \; 1 \right)","multivar.gradient.definition;multivar.gradient.assemble",default,gradient,standard,,,gradient;3d;exp
+MV-015,multivar,"\operatorname{grad}(x \sin(y))",,"\left( \sin(y), \; x \cos(y) \right)","multivar.gradient.definition;multivar.gradient.assemble",default,gradient,standard,,,gradient;trig
+MV-016,multivar,"\nabla \cdot \langle x^2, y^2 \rangle",,"2x + 2y","multivar.divergence.definition;multivar.divergence.component;multivar.divergence.sum",default,divergence,standard,,,divergence;2d
+MV-017,multivar,"\nabla \cdot \langle x^2, y^2, z^2 \rangle",,"2x + 2y + 2z","multivar.divergence.definition;multivar.divergence.sum",default,divergence,standard,,,divergence;3d
+MV-018,multivar,"\nabla \cdot \langle -y, x \rangle",,"0","multivar.divergence.definition;multivar.divergence.sum",default,divergence,standard,,,divergence;solenoidal;2d
+MV-019,multivar,"\nabla \cdot \langle y z, x z, x y \rangle",,"0","multivar.divergence.definition;multivar.divergence.sum",default,divergence,standard,,,divergence;solenoidal;3d
+MV-020,multivar,"\operatorname{div}(\langle x y, y z, x z \rangle)",,"y + z + x","multivar.divergence.definition;multivar.divergence.sum",default,divergence,standard,,,divergence;3d
+MV-021,multivar,"\nabla \cdot \langle \sin(x), \cos(y) \rangle",,"\cos(x) - \sin(y)","multivar.divergence.definition;multivar.divergence.sum",default,divergence,standard,,,divergence;trig
+MV-022,multivar,"\nabla \times \langle y z, x z, x y \rangle",,"\left( 0, \; 0, \; 0 \right)","multivar.curl.determinant_setup;multivar.curl.minor_expansion;multivar.curl.assemble",default,curl,standard,,,curl;irrotational
+MV-023,multivar,"\nabla \times \langle -y, x, 0 \rangle",,"\left( 0, \; 0, \; 2 \right)","multivar.curl.determinant_setup;multivar.curl.minor_expansion;multivar.curl.assemble",default,curl,standard,,,curl;rotation
+MV-024,multivar,"\nabla \times \langle y z, x z, x y^2 \rangle",,"\left( 2xy - x, \; y - y^2, \; 0 \right)","multivar.curl.determinant_setup;multivar.curl.minor_expansion;multivar.curl.assemble",default,curl,standard,,,curl;3d
+MV-025,multivar,"\operatorname{curl}(\langle 0, 0, x^2 + y^2 \rangle)",,"\left( 2y, \; -2x, \; 0 \right)","multivar.curl.determinant_setup;multivar.curl.assemble",default,curl,standard,,,curl;3d
+MV-026,multivar,"\nabla \times \langle x^2, y^2, z^2 \rangle",,"\left( 0, \; 0, \; 0 \right)","multivar.curl.determinant_setup;multivar.curl.assemble",default,curl,standard,,,curl;irrotational
+MV-027,multivar,"\nabla \times \langle x, y \rangle",,,,default,curl,standard,,CURL_REQUIRES_3D,curl;negative;error
+MV-028,multivar,"\operatorname{jacobian}((2u + v, u - 3v), (u, v))",,"-7","multivar.jacobian.definition;multivar.jacobian.matrix;multivar.jacobian.determinant",default,jacobian,standard,,,jacobian;linear
+MV-029,multivar,"\operatorname{jacobian}((r\cos(\theta), r\sin(\theta)), (r, \theta))",,"r","multivar.jacobian.definition;multivar.jacobian.matrix;multivar.jacobian.determinant",default,jacobian,standard,,,jacobian;polar
+MV-030,multivar,"\operatorname{jacobian}((r\sin(\theta)\cos(\phi), r\sin(\theta)\sin(\phi), r\cos(\theta)), (r, \theta, \phi))",,"r^2 \sin(\theta)","multivar.jacobian.definition;multivar.jacobian.matrix;multivar.jacobian.determinant",default,jacobian,standard,,,jacobian;spherical
+MV-031,multivar,"\operatorname{jacobian}((x^2, x y), (x, y))",,"2 x^2","multivar.jacobian.definition;multivar.jacobian.matrix;multivar.jacobian.determinant",default,jacobian,standard,,,jacobian;poly
+MV-032,multivar,"\operatorname{jacobian}((x + y, x - y, x y), (x, y))",,"\begin{bmatrix} 1 & 1 \\ 1 & -1 \\ y & x \end{bmatrix}","multivar.jacobian.definition;multivar.jacobian.matrix",default,jacobian,standard,,,jacobian;nonsquare
+MV-033,multivar,"\operatorname{hessian}(x^2 + y^2)",,"\begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}","multivar.hessian.matrix",default,hessian,standard,,,hessian;2d
+MV-034,multivar,"\operatorname{hessian}(x^2 y + y^3)",,"\begin{bmatrix} 2 y & 2 x \\ 2 x & 6 y \end{bmatrix}","multivar.hessian.matrix",default,hessian,standard,,,hessian;2d
+MV-035,multivar,"\operatorname{extrema}(x^2 + y^2)",,"(0, 0): \text{min}","multivar.extrema.stationary_system;multivar.hessian.matrix;multivar.extrema.evaluate_hessian;multivar.extrema.classify_min",default,extrema,standard,,,extrema;min
+MV-036,multivar,"\operatorname{extrema}(-x^2 - y^2)",,"(0, 0): \text{max}","multivar.extrema.stationary_system;multivar.hessian.matrix;multivar.extrema.classify_max",default,extrema,standard,,,extrema;max
+MV-037,multivar,"\operatorname{extrema}(x^2 - y^2)",,"(0, 0): \text{saddle}","multivar.extrema.stationary_system;multivar.hessian.matrix;multivar.extrema.classify_saddle",default,extrema,standard,,,extrema;saddle
+MV-038,multivar,"\operatorname{extrema}(x^3 - 3x + y^2)",,"(-1, 0): \text{saddle}; \; (1, 0): \text{min}","multivar.extrema.stationary_system;multivar.hessian.matrix;multivar.extrema.classify_saddle;multivar.extrema.classify_min",default,extrema,standard,,,extrema;mixed
+MV-039,multivar,"\operatorname{extrema}(x^4 + y^4)",,"(0, 0): \text{inconclusive}","multivar.extrema.stationary_system;multivar.hessian.matrix;multivar.extrema.classify_inconclusive",default,extrema,standard,,,extrema;inconclusive
+MV-040,multivar,"\operatorname{taylor}(e^{x+y}, (x, y), (0, 0), 2)",,"1 + x + y + \frac{x^2}{2} + x y + \frac{y^2}{2}","multivar.taylor.formula;multivar.taylor.value_at_center;multivar.taylor.order_term;multivar.taylor.assemble",default,taylor_multivar,standard,,,taylor;exp

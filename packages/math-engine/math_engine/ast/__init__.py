@@ -21,6 +21,7 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SolutionSetNode,
@@ -32,6 +33,7 @@ from math_engine.ast.nodes import (
     UnitNode,
     VectorNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 
 __all__ = [
@@ -48,6 +50,7 @@ __all__ = [
     "LimitNode",
     "MatrixNode",
     "NumberNode",
+    "PartialDerivNode",
     "QuantityNode",
     "SeriesNode",
     "SolutionSetNode",
@@ -59,6 +62,7 @@ __all__ = [
     "UnitNode",
     "VectorNode",
     "VectorOpNode",
+    "VectorTupleNode",
     "ast_depth",
     "ast_hash",
     "collect_symbols",

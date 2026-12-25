@@ -9,5 +9,7 @@
   "errors.network.unavailable": "Nie udało się połączyć z API obliczeniowym.",
   "errors.job.cancelled": "Zadanie obliczeniowe zostało anulowane.",
   "errors.matrix.singular": "Macierz {n}×{n} jest osobliwa (det(A) = 0) — macierz odwrotna nie istnieje.",
-  "errors.matrix.non_square": "Operacja wymaga macierzy kwadratowej, otrzymano wymiar {rows}×{cols}."
+  "errors.matrix.non_square": "Operacja wymaga macierzy kwadratowej, otrzymano wymiar {rows}×{cols}.",
+  "errors.multivar.curl_requires_3d": "Rotacja jest zdefiniowana wyłącznie dla pól wektorowych w przestrzeni 3D, otrzymano wymiar {dim}D.",
+  "errors.multivar.invalid_vector_dim": "Nieprawidłowy wymiar wektora lub rząd rozwinięcia: {dim}."
 }

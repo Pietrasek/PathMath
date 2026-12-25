@@ -38,7 +38,12 @@ const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string
     sample: "\\sum_{n=1}^{\\infty} \\frac{1}{n^2}",
     href: "series",
   },
-  { id: "multivariable", labelKey: "ui.modes.multivariable", sample: "\\nabla \\times \\vec{F}" },
+  {
+    id: "multivariable",
+    labelKey: "ui.modes.multivariable",
+    sample: "\\nabla \\times \\langle y z, x z, x y^2 \\rangle",
+    href: "multivariable",
+  },
   { id: "special_functions", labelKey: "ui.modes.special_functions", sample: "\\Gamma(4)" },
   { id: "transforms", labelKey: "ui.modes.transforms", sample: "\\mathcal{F}\\{e^{-t}\\}" },
   { id: "physics", labelKey: "ui.modes.physics", sample: "2\\,\\mathrm{kJ}" },

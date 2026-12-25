@@ -166,6 +166,21 @@ class FactorialNode:
 
 
 @dataclass(frozen=True, slots=True)
+class PartialDerivNode:
+    """Mixed or higher-order partial derivative d^k f / (dx dy ...)."""
+
+    expr: ExprNode
+    variables: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class VectorTupleNode:
+    """Explicit 2D/3D/nD vector or coordinate tuple (c1, c2, ...) or <c1, c2, ...>."""
+
+    components: tuple[ExprNode, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class SolutionSetNode:
     """Clean representation of equation or inequality solution sets in R."""
 
@@ -187,11 +202,13 @@ type ExprNode = (
     | IntegralNode
     | EvalBoundsNode
     | DerivativeNode
+    | PartialDerivNode
     | LimitNode
     | SeriesNode
     | TransformNode
     | MatrixNode
     | VectorNode
+    | VectorTupleNode
     | VectorOpNode
     | UnitNode
     | QuantityNode

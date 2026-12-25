@@ -20,6 +20,7 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SolutionSetNode,
@@ -31,6 +32,7 @@ from math_engine.ast.nodes import (
     UnitNode,
     VectorNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 
 
@@ -143,6 +145,17 @@ def _node_to_canonical_data(node: ExprNode) -> dict[str, Any]:
         }
     if isinstance(node, FactorialNode):
         return {"t": "fact", "x": _node_to_canonical_data(node.operand)}
+    if isinstance(node, PartialDerivNode):
+        return {
+            "t": "pderiv",
+            "f": _node_to_canonical_data(node.expr),
+            "vars": list(node.variables),
+        }
+    if isinstance(node, VectorTupleNode):
+        return {
+            "t": "vtuple",
+            "c": [_node_to_canonical_data(c) for c in node.components],
+        }
     if isinstance(node, SolutionSetNode):
         return {
             "t": "solset",
@@ -178,6 +191,8 @@ def collect_symbols(node: ExprNode) -> set[str]:
     symbols: set[str] = set()
     if isinstance(node, (SymbolNode, VectorNode)):
         symbols.add(node.name)
+    elif isinstance(node, PartialDerivNode):
+        symbols.update(node.variables)
     elif isinstance(node, (IntegralNode, EvalBoundsNode, DerivativeNode, LimitNode, SeriesNode)):
         symbols.add(node.variable)
     for child in _iter_children(node):
@@ -223,7 +238,7 @@ def _iter_children(node: ExprNode) -> list[ExprNode]:
         return items
     if isinstance(node, EvalBoundsNode):
         return [node.expr, node.lower, node.upper]
-    if isinstance(node, DerivativeNode):
+    if isinstance(node, (DerivativeNode, PartialDerivNode)):
         return [node.expr]
     if isinstance(node, LimitNode):
         return [node.expr, node.target]
@@ -233,6 +248,8 @@ def _iter_children(node: ExprNode) -> list[ExprNode]:
         return [node.expr]
     if isinstance(node, MatrixNode):
         return [cell for row in node.rows for cell in row]
+    if isinstance(node, VectorTupleNode):
+        return list(node.components)
     if isinstance(node, VectorOpNode):
         return [node.operand]
     if isinstance(node, QuantityNode):

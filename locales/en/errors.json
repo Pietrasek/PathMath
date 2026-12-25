@@ -9,5 +9,7 @@
   "errors.network.unavailable": "Could not reach the computation API.",
   "errors.job.cancelled": "The computation job was cancelled.",
   "errors.matrix.singular": "Matrix {n}×{n} is singular (det(A) = 0) — the inverse does not exist.",
-  "errors.matrix.non_square": "This operation requires a square matrix, got dimensions {rows}×{cols}."
+  "errors.matrix.non_square": "This operation requires a square matrix, got dimensions {rows}×{cols}.",
+  "errors.multivar.curl_requires_3d": "Curl is only defined for 3D vector fields, got {dim}D.",
+  "errors.multivar.invalid_vector_dim": "Invalid vector dimension or expansion order: {dim}."
 }

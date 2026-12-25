@@ -16,6 +16,7 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SolutionSetNode,
@@ -27,6 +28,7 @@ from math_engine.ast.nodes import (
     UnitNode,
     VectorNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 
 _CONST_MAP = {
@@ -203,6 +205,19 @@ def to_latex(node: ExprNode) -> str:
     if isinstance(node, MatrixNode):
         rows_str = " \\\\ ".join(" & ".join(to_latex(cell) for cell in row) for row in node.rows)
         return f"\\begin{{{node.delimiter}}} {rows_str} \\end{{{node.delimiter}}}"
+    if isinstance(node, PartialDerivNode):
+        body = (
+            f"\\left({to_latex(node.expr)}\\right)"
+            if isinstance(node.expr, BinaryOpNode) and node.expr.op in ("+", "-")
+            else to_latex(node.expr)
+        )
+        if len(node.variables) == 1:
+            return f"\\frac{{\\partial}}{{\\partial {node.variables[0]}}} {body}"
+        denom = " ".join(f"\\partial {v}" for v in node.variables)
+        return f"\\frac{{\\partial^{{{len(node.variables)}}}}}{{{denom}}} {body}"
+    if isinstance(node, VectorTupleNode):
+        items = ", \\; ".join(to_latex(c) for c in node.components)
+        return f"\\left( {items} \\right)"
     if isinstance(node, VectorNode):
         return f"\\vec{{{node.name}}}"
     if isinstance(node, VectorOpNode):

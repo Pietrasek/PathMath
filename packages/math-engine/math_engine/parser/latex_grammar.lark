@@ -68,6 +68,7 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
                  | transform_expr
                  | vector_op
                  | vector_expr
+                 | vector_tuple
                  | matrix_expr
                  | "(" expr ")" "!" -> paren_fact
                  | "(" expr ")" ("^" superscript)? -> maybe_pow_paren
@@ -91,6 +92,7 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
      | transform_expr
      | vector_op
      | vector_expr
+     | vector_tuple
      | matrix_expr
      | quantity_unit
      | "(" expr ")"
@@ -120,7 +122,8 @@ bound: "{" expr "}" | atom
 integral_body: expr diff_var
 diff_var: "d" VAR_NAME
 
-derivative.5: FRAC_CMD "{" DERIV_OP VAR_NAME "}" "{" DERIV_OP VAR_NAME "}" -> leibniz_first_deriv
+derivative.5: FRAC_CMD "{" "\\partial" "^" INT_OR_BRACE "}" "{" "\\partial" VAR_NAME ("\\partial" VAR_NAME)+ "}" expr -> mixed_partial_deriv
+            | FRAC_CMD "{" DERIV_OP VAR_NAME "}" "{" DERIV_OP VAR_NAME "}" -> leibniz_first_deriv
             | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE VAR_NAME "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" -> leibniz_nth_deriv
             | FRAC_CMD "{" DERIV_OP "}" "{" DERIV_OP VAR_NAME "}" expr -> first_derivative
             | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" expr -> nth_derivative
@@ -150,6 +153,9 @@ vector_op: "\\nabla" "\\cdot" expr -> vop_div
          | "\\nabla" "^" "{" "2" "}" expr -> vop_laplacian
          | "\\nabla" "^" "2" expr -> vop_laplacian
          | "\\nabla" expr -> vop_grad
+
+vector_tuple: "\\langle" expr ("," expr)+ "\\rangle" -> vec_tuple
+            | "(" expr "," expr ("," expr)* ")" -> vec_tuple
 
 vector_expr: "\\vec" "{" VAR_NAME "}"
            | "\\mathbf" "{" VAR_NAME "}"

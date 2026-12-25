@@ -23,6 +23,7 @@ from math_engine.ast.nodes import (
     LimitNode,
     MatrixNode,
     NumberNode,
+    PartialDerivNode,
     QuantityNode,
     SeriesNode,
     SqrtNode,
@@ -31,6 +32,7 @@ from math_engine.ast.nodes import (
     TransformNode,
     UnaryOpNode,
     VectorOpNode,
+    VectorTupleNode,
 )
 from math_engine.context.assumptions import AssumptionContext
 from math_engine.context.conventions import resolve_conventions
@@ -65,7 +67,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.4.0"
+ENGINE_VERSION = "0.5.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:
@@ -105,6 +107,9 @@ def detect_module_and_operation(
             else:
                 module = "matrices"
                 op = requested_op or "linear_system"
+        elif isinstance(node, PartialDerivNode):
+            module = "multivar"
+            op = requested_op or "partial_derivative"
         elif isinstance(node, SeriesNode):
             module = "series"
             if requested_op:
@@ -113,6 +118,42 @@ def detect_module_and_operation(
                 op = "radius_of_convergence"
             else:
                 op = "series_convergence"
+        elif (
+            isinstance(node, FuncCallNode)
+            and node.name == "taylor"
+            and len(node.args) == 4
+            and isinstance(node.args[1], VectorTupleNode)
+        ):
+            module = "multivar"
+            op = requested_op or "taylor_multivar"
+        elif isinstance(node, FuncCallNode) and node.name in (
+            "grad",
+            "gradient",
+            "div",
+            "divergence",
+            "curl",
+            "rot",
+            "jacobian",
+            "jac",
+            "hessian",
+            "extrema",
+            "taylormv",
+        ):
+            module = "multivar"
+            op_map = {
+                "grad": "gradient",
+                "gradient": "gradient",
+                "div": "divergence",
+                "divergence": "divergence",
+                "curl": "curl",
+                "rot": "curl",
+                "jacobian": "jacobian",
+                "jac": "jacobian",
+                "hessian": "hessian",
+                "extrema": "extrema",
+                "taylormv": "taylor_multivar",
+            }
+            op = requested_op or op_map[node.name]
         elif isinstance(node, FuncCallNode) and node.name in ("taylor", "maclaurin"):
             module = "series"
             op = requested_op or node.name
@@ -166,7 +207,13 @@ def detect_module_and_operation(
             op = requested_op or ("determinant" if node.delimiter == "vmatrix" else "rref")
         elif isinstance(node, VectorOpNode):
             module = "multivar"
-            op = requested_op or node.kind
+            vop_map = {
+                "grad": "gradient",
+                "div": "divergence",
+                "curl": "curl",
+                "laplacian": "laplacian",
+            }
+            op = requested_op or vop_map[node.kind]
         elif isinstance(node, QuantityNode):
             module = "physics_dimensional"
             op = requested_op or "evaluate_with_units"
@@ -489,7 +536,9 @@ class StepEngine:
                 for rule in rules:
                     if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                         continue
-                    if detected_module == "ode" and rule.rule_id.startswith("calculus.derivative."):
+                    if detected_module in ("ode", "multivar") and rule.rule_id.startswith(
+                        "calculus.derivative."
+                    ):
                         continue
                     if (
                         first_deriv is not None
@@ -516,7 +565,7 @@ class StepEngine:
                     for rule in rules:
                         if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                             continue
-                        if detected_module == "ode" and rule.rule_id.startswith(
+                        if detected_module in ("ode", "multivar") and rule.rule_id.startswith(
                             "calculus.derivative."
                         ):
                             continue

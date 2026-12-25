@@ -218,6 +218,23 @@ def test_golden_dataset_row(
                 f"{case_id} ({detail_level}): got '{doc.result.latex}', "
                 f"expected '{row.expected_latex}'"
             )
+    elif row.module == "multivar":
+        assert "multivar_symbolic_numeric" in doc.verification_summary.methods_used, (
+            f"{case_id} ({detail_level}): expected multivar_symbolic_numeric verification"
+        )
+        if row.operation == "extrema":
+            assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        else:
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            ver = verify_symbolic_equivalence(actual_ast, expected_ast, assumption_ctx, conventions)
+            assert ver.status == "passed", (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}' (verify={ver})"
+            )
     elif row.operation == "indefinite_integral":
         assert "+ C" in doc.result.latex or "+C" in doc.result.latex.replace(" ", ""), (
             f"{case_id} ({detail_level}): missing '+ C' in result '{doc.result.latex}'"

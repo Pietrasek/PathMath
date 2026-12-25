@@ -23,11 +23,14 @@ _UNICODE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("\u2211", r"\sum "),
     ("\u2032", "'"),
     ("\u2033", "''"),
+    ("\u27e8", r"\langle "),
+    ("\u27e9", r" \rangle"),
 )
 
 _SPACING_CMDS_RE = re.compile(r"\\[,;:!]|\\quad|\\qquad")
 _LEFT_RIGHT_PAREN_RE = re.compile(r"\\left\s*([()\[\]|])|\\right\s*([()\[\]|])")
 _LEFT_RIGHT_BRACE_RE = re.compile(r"\\left\s*\\\{|\\right\s*\\\}")
+_LEFT_RIGHT_ANGLE_RE = re.compile(r"\\left\s*\\langle|\\right\s*\\rangle")
 _FRAC_DIFF_RE = re.compile(
     r"\\(?:d|t)?frac\s*\{\s*d\s*([a-zA-Z])\s*\}\s*\{(?!\s*d\s*[a-zA-Z]\s*\})([^{}]+)\}"
 )
@@ -39,6 +42,9 @@ def normalize_latex(raw: str) -> str:
     for src, dst in _UNICODE_REPLACEMENTS:
         text = text.replace(src, dst)
     text = _SPACING_CMDS_RE.sub(" ", text)
+    text = _LEFT_RIGHT_ANGLE_RE.sub(
+        lambda m: r"\langle " if "left" in m.group(0) else r" \rangle", text
+    )
     text = _LEFT_RIGHT_BRACE_RE.sub(lambda m: r"\{" if "left" in m.group(0) else r"\}", text)
     text = _LEFT_RIGHT_PAREN_RE.sub(lambda m: m.group(1) or m.group(2) or "", text)
     text = _FRAC_DIFF_RE.sub(r"\\frac{1}{\2} d\1", text)
