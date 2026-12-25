@@ -76,12 +76,16 @@ def parse_convention_spec(raw: str) -> ConventionProfile:
             key, val = part.split("=", 1)
             k = key.strip()
             v = val.strip()
-            if k in ("fourier", "spherical", "imaginary_unit", "log_base"):
-                kwargs[k] = v
+            if k in ("fourier", "spherical", "imaginary_unit", "log_base", "z_transform"):
+                kwargs[k] = "engineering_freq" if (k == "fourier" and v == "engineering_hz") else v
         elif part in ("ln", "log10"):
             kwargs["log_base"] = part
-        elif part in ("physics_angular", "engineering_hz", "math_unitary"):
+        elif part in ("physics_angular", "engineering_freq", "math_unitary"):
             kwargs["fourier"] = part
+        elif part == "engineering_hz":
+            kwargs["fourier"] = "engineering_freq"
+        elif part in ("unilateral", "bilateral"):
+            kwargs["z_transform"] = part
     return ConventionProfile(**kwargs)  # type: ignore[arg-type]
 
 

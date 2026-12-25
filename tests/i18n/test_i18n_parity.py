@@ -89,7 +89,7 @@ def test_registered_rule_keys_exist_in_locales() -> None:
         referenced_keys.update(key_re.findall(source))
 
     # Also catch dynamically returned key literals in derivatives/basic.py
-    dyn_re = re.compile(r'"(rules\.(?:algebra|calculus|multivar|special)\.[a-z0-9_.]+)"')
+    dyn_re = re.compile(r'"(rules\.(?:algebra|calculus|multivar|special|transforms)\.[a-z0-9_.]+)"')
     for py_file in sorted(rules_dir.rglob("*.py")):
         source = py_file.read_text(encoding="utf-8")
         referenced_keys.update(dyn_re.findall(source))

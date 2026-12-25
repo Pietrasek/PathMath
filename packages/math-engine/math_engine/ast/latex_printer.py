@@ -68,6 +68,13 @@ _FUNC_MAP = {
     "Y": "Y",
     "I": "I",
     "K": "K",
+    "delta": "\\delta",
+    "DiracDelta": "\\delta",
+    "Heaviside": "u",
+    "u": "u",
+    "rect": "\\operatorname{rect}",
+    "sinc": "\\operatorname{sinc}",
+    "sgn": "\\operatorname{sgn}",
 }
 
 _TRANSFORM_MAP = {
@@ -154,7 +161,7 @@ def to_latex(node: ExprNode) -> str:
             return f"\\left|{to_latex(node.args[0])}\\right|"
         if node.name == "det" and len(node.args) == 1:
             return f"\\det\\left({to_latex(node.args[0])}\\right)"
-        if node.name == "y" or node.name.endswith("'"):
+        if node.name in ("y", "F", "G", "X", "Y", "f", "g") or node.name.endswith("'"):
             args = ", ".join(to_latex(arg) for arg in node.args)
             return f"{node.name}\\left({args}\\right)"
         fn_name = _FUNC_MAP.get(node.name, f"\\operatorname{{{node.name}}}")

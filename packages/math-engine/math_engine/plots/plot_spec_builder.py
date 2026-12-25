@@ -337,6 +337,10 @@ def build_plots_for_solution(
         from math_engine.plots.special_plots import build_special_plots
 
         return build_special_plots(ast_node, assumptions, conventions)
+    if module == "transforms":
+        from math_engine.plots.transform_plots import build_transform_plots
+
+        return build_transform_plots(ast_node, result_node, operation, assumptions, conventions)
     if isinstance(ast_node, FuncCallNode) and ast_node.name in ("taylor", "maclaurin"):
         return _build_taylor_plots(ast_node, assumptions, conventions)
     if not isinstance(ast_node, IntegralNode):

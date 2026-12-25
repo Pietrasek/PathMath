@@ -162,5 +162,22 @@
   "ui.special.bessel_kind_label": "Function kind",
   "ui.special.bessel_order_label": "Order ν",
   "ui.special.erf_variant_label": "Variant",
-  "ui.special.raw_label": "Expression (LaTeX)"
+  "ui.special.raw_label": "Expression (LaTeX)",
+  "ui.page.transforms.heading": "Integral Transforms (Fourier, Laplace, Z) & Spectra",
+  "ui.page.transforms.subtitle": "Three switchable Fourier conventions, unilateral Laplace and inverse (PFD, completing the square, ODEs), Z-transform with explicit ROC, and amplitude/phase spectra.",
+  "ui.transforms.family_fourier": "Fourier",
+  "ui.transforms.family_laplace": "Laplace",
+  "ui.transforms.family_laplace_ode": "Laplace ODE (IVP)",
+  "ui.transforms.family_z": "Z-transform",
+  "ui.transforms.dir_forward": "Forward",
+  "ui.transforms.dir_inverse": "Inverse",
+  "ui.transforms.convention_label": "Fourier convention",
+  "ui.transforms.z_mode_label": "Z-transform variant",
+  "ui.op.fourier": "Fourier transform",
+  "ui.op.inv_fourier": "Inverse Fourier",
+  "ui.op.laplace": "Laplace transform",
+  "ui.op.inv_laplace": "Inverse Laplace",
+  "ui.op.laplace_ode": "Laplace ODE",
+  "ui.op.z": "Z-transform",
+  "ui.op.inv_z": "Inverse Z"
 }

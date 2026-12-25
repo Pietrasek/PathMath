@@ -32,6 +32,8 @@ declare module "plotly.js-dist-min" {
       dash?: "solid" | "dash" | "dot" | "dashdot";
     };
     hovertemplate?: string;
+    xaxis?: string;
+    yaxis?: string;
   }
 
   export interface PlotlyShape {
@@ -61,23 +63,25 @@ declare module "plotly.js-dist-min" {
     yanchor?: "top" | "middle" | "bottom";
   }
 
+  export interface PlotlyAxis {
+    title?: { text: string };
+    range?: [number, number];
+    domain?: [number, number];
+    anchor?: string;
+    matches?: string;
+    showticklabels?: boolean;
+    zeroline?: boolean;
+    zerolinecolor?: string;
+    gridcolor?: string;
+    scaleanchor?: string;
+  }
+
   export interface PlotlyLayout {
     title?: { text: string; font?: { size?: number; color?: string } };
-    xaxis?: {
-      title?: { text: string };
-      range?: [number, number];
-      zeroline?: boolean;
-      zerolinecolor?: string;
-      gridcolor?: string;
-      scaleanchor?: string;
-    };
-    yaxis?: {
-      title?: { text: string };
-      range?: [number, number];
-      zeroline?: boolean;
-      zerolinecolor?: string;
-      gridcolor?: string;
-    };
+    xaxis?: PlotlyAxis;
+    yaxis?: PlotlyAxis;
+    xaxis2?: PlotlyAxis;
+    yaxis2?: PlotlyAxis;
     scene?: {
       xaxis?: { title?: { text: string } };
       yaxis?: { title?: { text: string } };

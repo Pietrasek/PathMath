@@ -50,7 +50,12 @@ const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string
     sample: "\\Gamma(-\\frac{1}{2})",
     href: "special-functions",
   },
-  { id: "transforms", labelKey: "ui.modes.transforms", sample: "\\mathcal{F}\\{e^{-t}\\}" },
+  {
+    id: "transforms",
+    labelKey: "ui.modes.transforms",
+    sample: "\\mathcal{F}\\{e^{-2|t|}\\}",
+    href: "transforms",
+  },
   { id: "physics", labelKey: "ui.modes.physics", sample: "2\\,\\mathrm{kJ}" },
 ];
 

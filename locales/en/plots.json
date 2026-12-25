@@ -32,5 +32,8 @@
   "plots.special.beta.title": "Beta function slice B(x, {y0})",
   "plots.special.series.beta": "B(x, {y0})",
   "plots.special.bessel.title": "Bessel function {kind} of order ν = {nu}",
-  "plots.special.series.bessel": "{kind}({nu}, x)"
+  "plots.special.series.bessel": "{kind}({nu}, x)",
+  "plots.spectrum.title": "Amplitude & Phase Spectrum ({axis}, {convention})",
+  "plots.series.amplitude": "Amplitude |F|",
+  "plots.series.phase": "Phase arg(F) [rad]"
 }

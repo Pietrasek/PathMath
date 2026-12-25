@@ -68,7 +68,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.7.0"
+ENGINE_VERSION = "0.8.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:
@@ -249,7 +249,17 @@ def detect_module_and_operation(
 
     module = requested_module
     op = requested_op or "evaluate"
+    if module == "transforms":
+        if isinstance(node, TransformNode):
+            op = requested_op or node.kind
+        elif isinstance(node, (SystemNode, EquationNode)) or (
+            isinstance(node, FuncCallNode) and node.name == "laplaceode"
+        ):
+            op = requested_op or "laplace_ode"
+        return module, op
     if module == "auto":
+        if isinstance(node, FuncCallNode) and node.name == "laplaceode":
+            return "transforms", requested_op or "laplace_ode"
         if isinstance(node, SystemNode):
             if any(_node_has_derivative(eq) for eq in node.equations):
                 module = "ode"
@@ -707,6 +717,8 @@ class StepEngine:
                 for rule in rules:
                     if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                         continue
+                    if detected_module == "transforms" and rule.domain != "transforms":
+                        continue
                     if detected_module in ("ode", "multivar") and rule.rule_id.startswith(
                         "calculus.derivative."
                     ):
@@ -742,6 +754,8 @@ class StepEngine:
                         break
                 if matched_rule is None and (first_deriv is not None or first_int is not None):
                     for rule in rules:
+                        if detected_module == "transforms" and rule.domain != "transforms":
+                            continue
                         if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                             continue
                         if detected_module in ("ode", "multivar") and rule.rule_id.startswith(

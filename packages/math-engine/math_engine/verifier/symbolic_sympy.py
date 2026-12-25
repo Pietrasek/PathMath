@@ -139,6 +139,17 @@ def ast_to_sympy(
                 "erf": sp.erf,
                 "erfc": sp.erfc,
                 "Si": sp.Si,
+                "Heaviside": sp.Heaviside,
+                "u": sp.Heaviside,
+                "delta": sp.DiracDelta,
+                "DiracDelta": sp.DiracDelta,
+                "sinc": sp.sinc,
+                "sgn": sp.sign,
+                "rect": sp.Function("rect"),
+                "F": sp.Function("F"),
+                "G": sp.Function("G"),
+                "X": sp.Function("X"),
+                "Y": sp.Function("Y"),
             }
             if node.name == "log":
                 if node.subscript == "10":
@@ -273,6 +284,10 @@ _SYMPY_FUNC_MAP: list[tuple[Any, str]] = [
     (sp.erf, "erf"),
     (sp.erfc, "erfc"),
     (sp.Si, "Si"),
+    (sp.Heaviside, "u"),
+    (sp.DiracDelta, "delta"),
+    (sp.sinc, "sinc"),
+    (sp.sign, "sgn"),
 ]
 
 
@@ -447,6 +462,24 @@ def sympy_to_ast(expr: Any) -> ExprNode | None:
             if arg_ast is None:
                 return None
             return FuncCallNode(name=ast_name, args=(arg_ast,))
+    if isinstance(expr, sp.Function) and getattr(expr.func, "__name__", None) in (
+        "rect",
+        "F",
+        "G",
+        "X",
+        "Y",
+        "f",
+        "g",
+        "x",
+        "y",
+    ):
+        arg_asts: list[ExprNode] = []
+        for arg in expr.args:
+            arg_ast = sympy_to_ast(arg)
+            if arg_ast is None:
+                return None
+            arg_asts.append(arg_ast)
+        return FuncCallNode(name=str(expr.func.__name__), args=tuple(arg_asts))
     return None
 
 

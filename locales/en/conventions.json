@@ -8,5 +8,7 @@
   "conventions.spherical.iso_physics": "ISO / Physics (r, θ polar, φ azimuthal)",
   "conventions.spherical.math_us": "US Calculus (ρ, θ azimuthal, φ polar)",
   "conventions.imaginary.i": "Imaginary unit i",
-  "conventions.imaginary.j": "Imaginary unit j"
+  "conventions.imaginary.j": "Imaginary unit j",
+  "conventions.z_transform.unilateral": "Z-transform: unilateral (n ≥ 0)",
+  "conventions.z_transform.bilateral": "Z-transform: bilateral (n ∈ ℤ)"
 }

@@ -1,0 +1,51 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+TRN-F01,transforms,"\mathcal{F}\{e^{-2 |t|}\}",,"\frac{4}{\omega^2 + 4}","transforms.fourier.definition;transforms.fourier.exp_abs",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F02,transforms,"\mathcal{F}\{e^{-2 |t|}\}",,"\frac{4}{\sqrt{2\pi}(\omega^2 + 4)}","transforms.fourier.definition;transforms.fourier.exp_abs;transforms.fourier.convention_scale",fourier=math_unitary,fourier,detailed,,,transforms;fourier
+TRN-F03,transforms,"\mathcal{F}\{e^{-2 |t|}\}",,"\frac{4}{4\pi^2 f^2 + 4}","transforms.fourier.definition;transforms.fourier.exp_abs;transforms.fourier.convention_scale",fourier=engineering_freq,fourier,detailed,,,transforms;fourier
+TRN-F04,transforms,"\mathcal{F}\{e^{-t^2}\}",,"\sqrt{\pi} e^{-\frac{\omega^2}{4}}","transforms.fourier.definition;transforms.fourier.gaussian",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F05,transforms,"\mathcal{F}\{e^{-t^2}\}",,"\frac{1}{\sqrt{2}} e^{-\frac{\omega^2}{4}}","transforms.fourier.definition;transforms.fourier.gaussian",fourier=math_unitary,fourier,detailed,,,transforms;fourier
+TRN-F06,transforms,"\mathcal{F}\{e^{-t^2}\}",,"\sqrt{\pi} e^{-\pi^2 f^2}","transforms.fourier.definition;transforms.fourier.gaussian",fourier=engineering_freq,fourier,detailed,,,transforms;fourier
+TRN-F07,transforms,"\mathcal{F}\{e^{-a |t|}\}","a>0","\frac{2a}{a^2 + \omega^2}","transforms.fourier.exp_abs",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F08,transforms,"\mathcal{F}\{e^{-2 t} u(t)\}",,"\frac{1}{2 + i \omega}","transforms.fourier.causal_exp",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F09,transforms,"\mathcal{F}\{e^{-2 t} u(t)\}",,"\frac{1}{2 + 2 i \pi f}","transforms.fourier.causal_exp",fourier=engineering_freq,fourier,detailed,,,transforms;fourier
+TRN-F10,transforms,"\mathcal{F}\{\operatorname{rect}(t)\}",,"\frac{2\sin(\frac{\omega}{2})}{\omega}","transforms.fourier.rect",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F11,transforms,"\mathcal{F}\{\operatorname{rect}(t)\}",,"\frac{\sin(\pi f)}{\pi f}","transforms.fourier.rect",fourier=engineering_freq,fourier,detailed,,,transforms;fourier
+TRN-F12,transforms,"\mathcal{F}\{\operatorname{rect}(t)\}",,"\sqrt{\frac{2}{\pi}}\frac{\sin(\frac{\omega}{2})}{\omega}","transforms.fourier.rect",fourier=math_unitary,fourier,detailed,,,transforms;fourier
+TRN-F13,transforms,"\mathcal{F}\{\delta(t)\}",,"1","transforms.fourier.dirac",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F14,transforms,"\mathcal{F}\{\delta(t - 3)\}",,"e^{-3 i \omega}","transforms.fourier.dirac",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F15,transforms,"\mathcal{F}\{1\}",,"2\pi \delta(\omega)","transforms.fourier.constant",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F16,transforms,"\mathcal{F}\{1\}",,"\delta(f)","transforms.fourier.constant",fourier=engineering_freq,fourier,detailed,,,transforms;fourier
+TRN-F17,transforms,"\mathcal{F}\{\cos(2 t)\}",,"\pi \delta(\omega - 2) + \pi \delta(\omega + 2)","transforms.fourier.trig",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F18,transforms,"\mathcal{F}\{e^{-|t|} + 2 e^{-2|t|}\}",,"\frac{2}{\omega^2 + 1} + \frac{8}{\omega^2 + 4}","transforms.fourier.linearity",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F19,transforms,"\mathcal{F}\{f(t - 2)\}",,"e^{-2 i \omega} F(\omega)","transforms.fourier.time_shift",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F20,transforms,"\mathcal{F}\{f(3 t)\}",,"\frac{1}{3} F(\frac{\omega}{3})","transforms.fourier.scaling",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F21,transforms,"\mathcal{F}\{e^{2 i t} e^{-|t|}\}",,"\frac{2}{(\omega - 2)^2 + 1}","transforms.fourier.freq_shift",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F22,transforms,"\mathcal{F}\{\operatorname{conv}(f, g)\}",,"F(\omega) G(\omega)","transforms.fourier.convolution",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-F23,transforms,"\mathcal{F}\{\frac{d}{dt} f(t)\}",,"i \omega F(\omega)","transforms.fourier.derivative",fourier=physics_angular,fourier,detailed,,,transforms;fourier
+TRN-IF01,transforms,"\mathcal{F}^{-1}\{\frac{4}{4 + \omega^2}\}",,"e^{-2 |t|}","transforms.inv_fourier.definition;transforms.inv_fourier.table_lookup",fourier=physics_angular,inv_fourier,detailed,,,transforms;fourier
+TRN-IF02,transforms,"\mathcal{F}^{-1}\{e^{-\frac{\omega^2}{4}}\}",,"\frac{1}{\sqrt{\pi}} e^{-t^2}","transforms.inv_fourier.gaussian",fourier=physics_angular,inv_fourier,detailed,,,transforms;fourier
+TRN-IF03,transforms,"\mathcal{F}^{-1}\{\frac{1}{2 + i \omega}\}",,"e^{-2 t} u(t)","transforms.inv_fourier.table_lookup",fourier=physics_angular,inv_fourier,detailed,,,transforms;fourier
+TRN-IF04,transforms,"\mathcal{F}^{-1}\{\frac{2\sin(\frac{\omega}{2})}{\omega}\}",,"\operatorname{rect}(t)","transforms.inv_fourier.table_lookup",fourier=physics_angular,inv_fourier,detailed,,,transforms;fourier
+TRN-IF05,transforms,"\mathcal{F}^{-1}\{\frac{\sin(\pi f)}{\pi f}\}",,"\operatorname{rect}(t)","transforms.inv_fourier.table_lookup",fourier=engineering_freq,inv_fourier,detailed,,,transforms;fourier
+TRN-L01,transforms,"\mathcal{L}\{1\}",,"\frac{1}{s}","transforms.laplace.definition;transforms.laplace.table_lookup;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L02,transforms,"\mathcal{L}\{t^3\}",,"\frac{6}{s^4}","transforms.laplace.table_lookup;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L03,transforms,"\mathcal{L}\{e^{3 t}\}",,"\frac{1}{s - 3}","transforms.laplace.table_lookup;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L04,transforms,"\mathcal{L}\{\sin(2 t)\}",,"\frac{2}{s^2 + 4}","transforms.laplace.table_lookup;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L05,transforms,"\mathcal{L}\{\cos(3 t)\}",,"\frac{s}{s^2 + 9}","transforms.laplace.table_lookup;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L06,transforms,"\mathcal{L}\{e^{-2 t} \sin(3 t)\}",,"\frac{3}{(s + 2)^2 + 9}","transforms.laplace.first_shift;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L07,transforms,"\mathcal{L}\{t e^{-t}\}",,"\frac{1}{(s + 1)^2}","transforms.laplace.first_shift;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L08,transforms,"\mathcal{L}\{\delta(t - 2)\}",,"e^{-2 s}","transforms.laplace.dirac;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L09,transforms,"\mathcal{L}\{u(t - 3)\}",,"\frac{e^{-3 s}}{s}","transforms.laplace.heaviside;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L10,transforms,"\mathcal{L}\{(t - 2) u(t - 2)\}",,"\frac{e^{-2 s}}{s^2}","transforms.laplace.second_shift;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-L11,transforms,"\mathcal{L}\{2 + 3 e^{-t}\}",,"\frac{2}{s} + \frac{3}{s + 1}","transforms.laplace.linearity;transforms.laplace.roc",default,laplace,detailed,,,transforms;laplace
+TRN-IL01,transforms,"\mathcal{L}^{-1}\{\frac{2s + 3}{(s + 1)(s + 2)}\}",,"e^{-t} + e^{-2 t}","transforms.inv_laplace.partial_fractions;transforms.inv_laplace.pfd_ansatz;transforms.inv_laplace.pfd_solve_coeffs",default,inv_laplace,detailed,,,transforms;laplace
+TRN-IL02,transforms,"\mathcal{L}^{-1}\{\frac{1}{(s + 1)^2}\}",,"t e^{-t}","transforms.inv_laplace.table_lookup",default,inv_laplace,detailed,,,transforms;laplace
+TRN-IL03,transforms,"\mathcal{L}^{-1}\{\frac{1}{s^2 + 2s + 5}\}",,"\frac{1}{2} e^{-t} \sin(2 t)","transforms.inv_laplace.complete_square;transforms.inv_laplace.table_lookup",default,inv_laplace,detailed,,,transforms;laplace
+TRN-IL04,transforms,"\mathcal{L}^{-1}\{\frac{e^{-2 s}}{s}\}",,"u(t - 2)","transforms.inv_laplace.second_shift",default,inv_laplace,detailed,,,transforms;laplace
+TRN-LO01,transforms,"y'' + 3y' + 2y = 0; y(0) = 1; y'(0) = 0",,"y(x) = 2 e^{-x} - e^{-2 x}","transforms.laplace_ode.take_laplace;transforms.laplace_ode.substitute_ics;transforms.laplace_ode.solve_for_Y;transforms.inv_laplace.partial_fractions",default,laplace_ode,detailed,,,transforms;laplace
+TRN-Z01,transforms,"\mathcal{Z}\{\delta(n)\}",,"1","transforms.z.definition;transforms.z.dirac;transforms.z.roc",z_transform=unilateral,z,detailed,,,transforms;z
+TRN-Z02,transforms,"\mathcal{Z}\{a^n u(n)\}","a>0","\frac{z}{z - a}","transforms.z.table_lookup;transforms.z.roc",z_transform=unilateral,z,detailed,,,transforms;z
+TRN-Z03,transforms,"\mathcal{Z}\{n u(n)\}",,"\frac{z}{(z - 1)^2}","transforms.z.diff_z;transforms.z.roc",z_transform=unilateral,z,detailed,,,transforms;z
+TRN-Z04,transforms,"\mathcal{Z}\{u(n - 2)\}",,"\frac{1}{z(z - 1)}","transforms.z.time_shift;transforms.z.roc",z_transform=unilateral,z,detailed,,,transforms;z
+TRN-Z05,transforms,"\mathcal{Z}\{-a^n u(-n - 1)\}","a>0","\frac{z}{z - a}","transforms.z.anticausal;transforms.z.roc",z_transform=bilateral,z,detailed,,,transforms;z
+TRN-IZ01,transforms,"\mathcal{Z}^{-1}\{\frac{z}{(z - 1)(z - 0.5)}\}",,"2 u(n) - 2 (0.5)^n u(n)","transforms.inv_z.divide_by_z;transforms.inv_z.partial_fractions;transforms.inv_z.roc",z_transform=unilateral,inv_z,detailed,,,transforms;z

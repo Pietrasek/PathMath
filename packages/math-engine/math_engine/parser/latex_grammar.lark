@@ -184,6 +184,7 @@ KNOWN_FUNC: "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
           | "arcsin" | "arccos" | "arctan"
           | "sinh" | "cosh" | "tanh"
           | "ln" | "log" | "exp" | "Gamma" | "zeta" | "erf" | "erfc"
+          | "delta" | "Heaviside" | "DiracDelta" | "rect" | "sinc" | "sgn"
 OP_NAME: /[a-zA-Z]+/
 subscript_val: "{" /[^}]+/ "}" | /[a-zA-Z0-9+-]+/
 arg_list: expr ("," expr)*

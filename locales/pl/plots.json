@@ -32,5 +32,8 @@
   "plots.special.beta.title": "Przekrój funkcji Beta B(x, {y0})",
   "plots.special.series.beta": "B(x, {y0})",
   "plots.special.bessel.title": "Funkcja Bessela {kind} rzędu ν = {nu}",
-  "plots.special.series.bessel": "{kind}({nu}, x)"
+  "plots.special.series.bessel": "{kind}({nu}, x)",
+  "plots.spectrum.title": "Widmo amplitudowe i fazowe ({axis}, {convention})",
+  "plots.series.amplitude": "Amplituda |F|",
+  "plots.series.phase": "Faza arg(F) [rad]"
 }

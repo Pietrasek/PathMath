@@ -8,5 +8,7 @@
   "conventions.spherical.iso_physics": "ISO / Fizyczna (r, θ polarny, φ azymutalny)",
   "conventions.spherical.math_us": "Matematyczna USA (ρ, θ azymutalny, φ polarny)",
   "conventions.imaginary.i": "Jednostka urojona i",
-  "conventions.imaginary.j": "Jednostka urojona j"
+  "conventions.imaginary.j": "Jednostka urojona j",
+  "conventions.z_transform.unilateral": "Transformata Z: jednostronna (n ≥ 0)",
+  "conventions.z_transform.bilateral": "Transformata Z: dwustronna (n ∈ ℤ)"
 }

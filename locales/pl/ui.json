@@ -162,5 +162,22 @@
   "ui.special.bessel_kind_label": "Rodzaj funkcji",
   "ui.special.bessel_order_label": "Rząd ν",
   "ui.special.erf_variant_label": "Wariant",
-  "ui.special.raw_label": "Wyrażenie (LaTeX)"
+  "ui.special.raw_label": "Wyrażenie (LaTeX)",
+  "ui.page.transforms.heading": "Transformaty całkowe (Fourier, Laplace, Z) i widma",
+  "ui.page.transforms.subtitle": "Trzy przełączane konwencje transformaty Fouriera, transformata Laplace'a i odwrotna (ułamki proste, dopełnienie do kwadratu, ODE), transformata Z z ROC oraz widma amplitudowo-fazowe.",
+  "ui.transforms.family_fourier": "Fourier",
+  "ui.transforms.family_laplace": "Laplace",
+  "ui.transforms.family_laplace_ode": "Laplace ODE (IVP)",
+  "ui.transforms.family_z": "Transformata Z",
+  "ui.transforms.dir_forward": "Prosta",
+  "ui.transforms.dir_inverse": "Odwrotna",
+  "ui.transforms.convention_label": "Konwencja Fouriera",
+  "ui.transforms.z_mode_label": "Wariant transformaty Z",
+  "ui.op.fourier": "Transformata Fouriera",
+  "ui.op.inv_fourier": "Odwrotna Fouriera",
+  "ui.op.laplace": "Transformata Laplace'a",
+  "ui.op.inv_laplace": "Odwrotna Laplace'a",
+  "ui.op.laplace_ode": "ODE metodą Laplace'a",
+  "ui.op.z": "Transformata Z",
+  "ui.op.inv_z": "Odwrotna Z"
 }

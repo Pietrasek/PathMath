@@ -53,6 +53,9 @@ interface SolverShellProps {
   pageSubtitleKey?: string;
   operations?: SolverOperationOption[];
   examples?: SolverExampleItem[];
+  conventionsOverride?: Partial<ConventionProfile>;
+  onConventionsChange?: (next: ConventionProfile) => void;
+  autoResolveOnConventionChange?: boolean;
 }
 
 export function SolverShell({
@@ -64,18 +67,32 @@ export function SolverShell({
   pageSubtitleKey,
   operations,
   examples,
+  conventionsOverride,
+  onConventionsChange,
+  autoResolveOnConventionChange = false,
 }: SolverShellProps) {
   const [latex, setLatex] = useState(initialLatex);
   const [mode, setMode] = useState(initialModule);
   const [operation, setOperation] = useState<string | null>(initialOperation);
   const [assumptions, setAssumptions] = useState<AssumptionItem[]>([]);
-  const [conventions, setConventions] = useState<ConventionProfile>(DEFAULT_CONVENTIONS);
+  const [conventions, setConventions] = useState<ConventionProfile>({
+    ...DEFAULT_CONVENTIONS,
+    ...conventionsOverride,
+  });
   const [detailLevel, setDetailLevel] = useState<DetailLevel>("detailed");
   const [document, setDocument] = useState<SolutionDocument | null>(null);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const updateConventions = useCallback(
+    (next: ConventionProfile) => {
+      setConventions(next);
+      onConventionsChange?.(next);
+    },
+    [onConventionsChange],
+  );
 
   useEffect(() => {
     setLatex(initialLatex);
@@ -84,6 +101,8 @@ export function SolverShell({
   useEffect(() => {
     setOperation(initialOperation);
   }, [initialOperation]);
+
+  const prevOverrideRef = useRef<string>(JSON.stringify(conventionsOverride ?? {}));
 
   const insertFnRef = useRef<(snippet: string) => void>((snippet: string) => {
     setLatex((prev) => `${prev}${snippet}`);
@@ -94,7 +113,7 @@ export function SolverShell({
     insertFnRef.current = fn;
   }, []);
 
-  const handleSolve = async () => {
+  const handleSolve = useCallback(async (overrideConvs?: ConventionProfile) => {
     if (unsubRef.current) {
       unsubRef.current();
       unsubRef.current = null;
@@ -109,7 +128,7 @@ export function SolverShell({
         module: mode,
         operation: operation && operation !== "auto" ? operation : null,
         assumptions,
-        conventions,
+        conventions: overrideConvs ?? conventions,
         detail_level: detailLevel,
         client_locale: locale,
       });
@@ -155,7 +174,19 @@ export function SolverShell({
       setActiveJobId(null);
       setStatusMessage(null);
     }
-  };
+  }, [assumptions, conventions, detailLevel, latex, locale, mode, operation]);
+
+  useEffect(() => {
+    const serialized = JSON.stringify(conventionsOverride ?? {});
+    if (serialized === prevOverrideRef.current) return;
+    prevOverrideRef.current = serialized;
+    if (!conventionsOverride) return;
+    const merged: ConventionProfile = { ...conventions, ...conventionsOverride };
+    setConventions(merged);
+    if (autoResolveOnConventionChange && document && latex.trim()) {
+      void handleSolve(merged);
+    }
+  }, [autoResolveOnConventionChange, conventions, conventionsOverride, document, handleSolve, latex]);
 
   const handleCancel = async () => {
     if (activeJobId) {
@@ -219,7 +250,8 @@ export function SolverShell({
                     setDetailLevel(ex.detailLevel);
                   }
                   if (ex.conventions) {
-                    setConventions((prev) => ({ ...prev, ...ex.conventions }));
+                    const nextConvs = { ...conventions, ...ex.conventions };
+                    updateConventions(nextConvs);
                   }
                 }}
                 className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
@@ -285,7 +317,7 @@ export function SolverShell({
           <ConventionBadges
             locale={locale}
             conventions={conventions}
-            onChange={setConventions}
+            onChange={updateConventions}
           />
         </div>
 

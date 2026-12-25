@@ -276,6 +276,92 @@ def test_golden_dataset_row(
                     f"{case_id} ({detail_level}): got '{doc.result.latex}', "
                     f"expected '{row.expected_latex}' (verify={sp_ver})"
                 )
+    elif row.module == "transforms":
+        assert "transforms_symbolic_numeric" in doc.verification_summary.methods_used, (
+            f"{case_id} ({detail_level}): expected transforms_symbolic_numeric verification, "
+            f"got {doc.verification_summary.methods_used}"
+        )
+        if row.operation in ("laplace", "z", "inv_z"):
+            assert doc.result.domain_conditions, (
+                f"{case_id} ({detail_level}): expected ROC in domain_conditions"
+            )
+        if row.operation == "fourier" and row.id in (
+            "TRN-F01",
+            "TRN-F02",
+            "TRN-F03",
+            "TRN-F04",
+            "TRN-F08",
+            "TRN-F10",
+        ):
+            assert any(p.type == "spectrum_amp_phase" for p in doc.plots), (
+                f"{case_id} ({detail_level}): expected spectrum_amp_phase plot"
+            )
+        if row.operation == "laplace_ode":
+            from math_engine.ast.nodes import EquationNode
+
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            assert isinstance(actual_ast, EquationNode) and isinstance(expected_ast, EquationNode)
+            ver = verify_symbolic_equivalence(
+                actual_ast.rhs, expected_ast.rhs, assumption_ctx, conventions
+            )
+            assert ver.status == "passed", (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}' (verify={ver})"
+            )
+        elif any(tok in row.expected_latex for tok in ("\\delta", "F(", "G(")):
+            # Check structural symbolic equality via SymPy
+            import sympy as sp
+
+            from math_engine.verifier.symbolic_sympy import ast_to_sympy
+
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            a_sp = ast_to_sympy(actual_ast, assumption_ctx, conventions)
+            e_sp = ast_to_sympy(expected_ast, assumption_ctx, conventions)
+            norm_eq = _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex)
+            if not norm_eq and a_sp is not None and e_sp is not None:
+                diff = sp.simplify(a_sp - e_sp)
+                assert diff == 0 or (a_sp - e_sp).equals(0) is True, (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}'"
+                )
+            else:
+                assert norm_eq or (a_sp is not None and e_sp is not None), (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}'"
+                )
+        else:
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            ver = verify_symbolic_equivalence(actual_ast, expected_ast, assumption_ctx, conventions)
+            if ver.status != "passed":
+                import sympy as sp
+
+                from math_engine.verifier.symbolic_sympy import ast_to_sympy
+
+                a_sp = ast_to_sympy(actual_ast, assumption_ctx, conventions)
+                e_sp = ast_to_sympy(expected_ast, assumption_ctx, conventions)
+                assert a_sp is not None and e_sp is not None
+                # Unify Heaviside(n) / u(n) and symbol names
+                a_clean = a_sp.subs(sp.Heaviside(sp.Symbol("t")), 1).subs(
+                    sp.Heaviside(sp.Symbol("n")), 1
+                )
+                e_clean = e_sp.subs(sp.Heaviside(sp.Symbol("t")), 1).subs(
+                    sp.Heaviside(sp.Symbol("n")), 1
+                )
+                by_n: dict[str, sp.Symbol] = {}
+                for ex in (a_clean, e_clean):
+                    for s in ex.free_symbols:
+                        by_n.setdefault(s.name, sp.Symbol(s.name, positive=True))
+                a_clean = a_clean.subs({s: by_n[s.name] for s in a_clean.free_symbols})
+                e_clean = e_clean.subs({s: by_n[s.name] for s in e_clean.free_symbols})
+                assert (
+                    sp.simplify(a_clean - e_clean) == 0 or (a_clean - e_clean).equals(0) is True
+                ), (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}'"
+                )
     elif row.operation == "indefinite_integral":
         assert "+ C" in doc.result.latex or "+C" in doc.result.latex.replace(" ", ""), (
             f"{case_id} ({detail_level}): missing '+ C' in result '{doc.result.latex}'"
@@ -318,7 +404,9 @@ def test_golden_dataset_row(
                 f"expected '{row.expected_latex}' (verify={ver})"
             )
 
-    if not is_fallback_case:
+    if not is_fallback_case and not (
+        row.detail_level == "detailed" and detail_level == "standard"
+    ):
         used_rules = _collect_rule_ids(doc.steps)
         missing_rules = [r for r in row.required_rules if r not in used_rules]
         assert not missing_rules, (

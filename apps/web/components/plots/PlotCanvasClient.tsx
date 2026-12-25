@@ -2,6 +2,7 @@
 
 import { buildPlotly2DFigure } from "@/components/plots/plotly-2d-adapter";
 import { buildPlotly3DFigure } from "@/components/plots/plotly-3d-adapter";
+import { buildPlotlySpectrumFigure } from "@/components/plots/plotly-spectrum-adapter";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, PlotSpec } from "@shared/generated";
 import { useEffect, useRef } from "react";
@@ -28,9 +29,12 @@ export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
     if (!el) return;
 
     let cancelled = false;
-    const figure = THREE_D_TYPES.has(plot.type)
-      ? buildPlotly3DFigure(plot, locale)
-      : buildPlotly2DFigure(plot, locale);
+    const figure =
+      plot.type === "spectrum_amp_phase"
+        ? buildPlotlySpectrumFigure(plot, locale)
+        : THREE_D_TYPES.has(plot.type)
+          ? buildPlotly3DFigure(plot, locale)
+          : buildPlotly2DFigure(plot, locale);
 
     void import("plotly.js-dist-min").then((Plotly) => {
       if (cancelled || !containerRef.current) return;
