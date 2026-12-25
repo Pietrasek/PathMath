@@ -44,7 +44,12 @@ const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string
     sample: "\\nabla \\times \\langle y z, x z, x y^2 \\rangle",
     href: "multivariable",
   },
-  { id: "special_functions", labelKey: "ui.modes.special_functions", sample: "\\Gamma(4)" },
+  {
+    id: "special_functions",
+    labelKey: "ui.modes.special_functions",
+    sample: "\\Gamma(-\\frac{1}{2})",
+    href: "special-functions",
+  },
   { id: "transforms", labelKey: "ui.modes.transforms", sample: "\\mathcal{F}\\{e^{-t}\\}" },
   { id: "physics", labelKey: "ui.modes.physics", sample: "2\\,\\mathrm{kJ}" },
 ];

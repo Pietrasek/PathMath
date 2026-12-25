@@ -118,6 +118,8 @@ def to_latex(node: ExprNode) -> str:
     if isinstance(node, ConstantNode):
         return _CONST_MAP[node.name]
     if isinstance(node, UnaryOpNode):
+        if isinstance(node.operand, BinaryOpNode) and node.operand.op == "*":
+            return f"{node.op}{to_latex(node.operand)}"
         operand = _wrap(node.operand, 3)
         return f"{node.op}{operand}"
     if isinstance(node, BinaryOpNode):

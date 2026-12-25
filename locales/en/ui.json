@@ -147,5 +147,20 @@
   "ui.multivar.height_label": "Height H",
   "ui.multivar.param_curve_label": "Curve parametrization r(t) (comma-separated)",
   "ui.multivar.param_range_label": "Range of t (a, b)",
-  "ui.multivar.raw_integral_label": "Multiple integral expression (LaTeX)"
+  "ui.multivar.raw_integral_label": "Multiple integral expression (LaTeX)",
+  "ui.page.special.heading": "Special Functions (Γ, B, Bessel, erf, ζ)",
+  "ui.page.special.subtitle": "Gamma function and Euler reflection formula, Beta function, Bessel functions (J, Y, I, K), error functions erf/erfc, Riemann zeta, and pole-safe 2D plots.",
+  "ui.special.family_gamma": "Gamma Γ(z)",
+  "ui.special.family_beta": "Beta B(x, y)",
+  "ui.special.family_bessel": "Bessel (J, Y, I, K)",
+  "ui.special.family_erf": "erf / erfc / Gaussian",
+  "ui.special.family_zeta": "Riemann zeta ζ(s)",
+  "ui.special.arg_z_label": "Argument z",
+  "ui.special.arg_x_label": "Argument x",
+  "ui.special.arg_y_label": "Argument y",
+  "ui.special.arg_s_label": "Argument s",
+  "ui.special.bessel_kind_label": "Function kind",
+  "ui.special.bessel_order_label": "Order ν",
+  "ui.special.erf_variant_label": "Variant",
+  "ui.special.raw_label": "Expression (LaTeX)"
 }

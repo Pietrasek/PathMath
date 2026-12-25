@@ -406,6 +406,12 @@ class _AstTransformer(Transformer[Token, Any]):
     def arg_list(self, items: list[Any]) -> tuple[ExprNode, ...]:
         return tuple(items)
 
+    def bessel_call_expr(self, items: list[Any]) -> FuncCallNode:
+        from math_engine.ast.latex_printer import to_latex
+
+        name, sub_node, args = str(items[0]), items[1], items[2]
+        return FuncCallNode(name=name, subscript=to_latex(sub_node), args=args)
+
     def bessel_call(self, items: list[Any]) -> FuncCallNode:
         name, sub, args = str(items[0]), str(items[1]), items[2]
         return FuncCallNode(name=name, subscript=sub, args=args)

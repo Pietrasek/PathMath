@@ -21,5 +21,16 @@
   "plots.series.contour": "Contours",
   "plots.series.vector_field": "Vector field",
   "plots.series.extrema_markers": "Stationary points",
-  "plots.series.curve": "Curve C"
+  "plots.series.curve": "Curve C",
+  "plots.special.gamma.title": "Gamma function Γ(x) with pole asymptotes",
+  "plots.special.series.gamma": "Γ(x)",
+  "plots.special.zeta.title": "Riemann zeta function ζ(x) (pole at x = 1)",
+  "plots.special.series.zeta": "ζ(x)",
+  "plots.special.erf.title": "Error function erf(x) and complementary erfc(x)",
+  "plots.special.series.erf": "erf(x)",
+  "plots.special.series.erfc": "erfc(x)",
+  "plots.special.beta.title": "Beta function slice B(x, {y0})",
+  "plots.special.series.beta": "B(x, {y0})",
+  "plots.special.bessel.title": "Bessel function {kind} of order ν = {nu}",
+  "plots.special.series.bessel": "{kind}({nu}, x)"
 }

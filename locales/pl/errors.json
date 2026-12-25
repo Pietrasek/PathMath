@@ -11,5 +11,9 @@
   "errors.matrix.singular": "Macierz {n}×{n} jest osobliwa (det(A) = 0) — macierz odwrotna nie istnieje.",
   "errors.matrix.non_square": "Operacja wymaga macierzy kwadratowej, otrzymano wymiar {rows}×{cols}.",
   "errors.multivar.curl_requires_3d": "Rotacja jest zdefiniowana wyłącznie dla pól wektorowych w przestrzeni 3D, otrzymano wymiar {dim}D.",
-  "errors.multivar.invalid_vector_dim": "Nieprawidłowy wymiar wektora lub rząd rozwinięcia: {dim}."
+  "errors.multivar.invalid_vector_dim": "Nieprawidłowy wymiar wektora lub rząd rozwinięcia: {dim}.",
+  "errors.special.gamma_pole": "Funkcja Gamma ma biegun prosty w niedodatniej liczbie całkowitej z = {z}.",
+  "errors.special.beta_pole": "Funkcja Beta ma biegun dla niedodatnich argumentów całkowitych ({x}, {y}).",
+  "errors.special.zeta_pole": "Funkcja dzeta Riemanna ma biegun prosty w s = {s} (szereg Dirichleta jest zbieżny dla Re(s) > 1).",
+  "errors.special.bessel_singularity": "Funkcja Bessela {fn} ma osobliwość (rozbieżność) w punkcie x = 0."
 }

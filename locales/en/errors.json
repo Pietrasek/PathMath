@@ -11,5 +11,9 @@
   "errors.matrix.singular": "Matrix {n}×{n} is singular (det(A) = 0) — the inverse does not exist.",
   "errors.matrix.non_square": "This operation requires a square matrix, got dimensions {rows}×{cols}.",
   "errors.multivar.curl_requires_3d": "Curl is only defined for 3D vector fields, got {dim}D.",
-  "errors.multivar.invalid_vector_dim": "Invalid vector dimension or expansion order: {dim}."
+  "errors.multivar.invalid_vector_dim": "Invalid vector dimension or expansion order: {dim}.",
+  "errors.special.gamma_pole": "The Gamma function has a simple pole at non-positive integer z = {z}.",
+  "errors.special.beta_pole": "The Beta function has a pole for non-positive integer arguments ({x}, {y}).",
+  "errors.special.zeta_pole": "The Riemann zeta function has a simple pole at s = {s} (the Dirichlet series converges for Re(s) > 1).",
+  "errors.special.bessel_singularity": "The Bessel function {fn} has a singularity at x = 0."
 }

@@ -165,7 +165,8 @@ MATRIX_ENV: "bmatrix" | "pmatrix" | "vmatrix"
 matrix_rows: matrix_row ("\\\\" matrix_row)*
 matrix_row: expr ("&" expr)*
 
-bessel_call: BESSEL_NAME "_" subscript_val "(" arg_list ")"
+bessel_call: BESSEL_NAME "_" "{" expr "}" "(" arg_list ")" -> bessel_call_expr
+           | BESSEL_NAME "_" subscript_val "(" arg_list ")"
 BESSEL_NAME: "J" | "Y" | "I" | "K"
 
 func_call: "\\" KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow
@@ -182,7 +183,7 @@ func_call: "\\" KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow
 KNOWN_FUNC: "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
           | "arcsin" | "arccos" | "arctan"
           | "sinh" | "cosh" | "tanh"
-          | "ln" | "log" | "exp" | "Gamma" | "zeta"
+          | "ln" | "log" | "exp" | "Gamma" | "zeta" | "erf" | "erfc"
 OP_NAME: /[a-zA-Z]+/
 subscript_val: "{" /[^}]+/ "}" | /[a-zA-Z0-9+-]+/
 arg_list: expr ("," expr)*

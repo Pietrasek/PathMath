@@ -250,6 +250,32 @@ def test_golden_dataset_row(
                 f"{case_id} ({detail_level}): got '{doc.result.latex}', "
                 f"expected '{row.expected_latex}' (verify={ver})"
             )
+    elif row.module == "special_functions":
+        assert "special_mpmath_50" in doc.verification_summary.methods_used, (
+            f"{case_id} ({detail_level}): expected special_mpmath_50 verification, "
+            f"got {doc.verification_summary.methods_used}"
+        )
+        if row.expected_latex.startswith("y(x)"):
+            assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        else:
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            ver = verify_symbolic_equivalence(actual_ast, expected_ast, assumption_ctx, conventions)
+            if ver.status != "passed":
+                from math_engine.verifier.special_verifier import verify_special_equality
+                from math_engine.verifier.symbolic_sympy import ast_to_sympy
+
+                a_sp = ast_to_sympy(actual_ast, assumption_ctx, conventions)
+                e_sp = ast_to_sympy(expected_ast, assumption_ctx, conventions)
+                assert a_sp is not None and e_sp is not None
+                sp_ver = verify_special_equality(a_sp, e_sp)
+                assert sp_ver.status == "passed", (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}' (verify={sp_ver})"
+                )
     elif row.operation == "indefinite_integral":
         assert "+ C" in doc.result.latex or "+C" in doc.result.latex.replace(" ", ""), (
             f"{case_id} ({detail_level}): missing '+ C' in result '{doc.result.latex}'"

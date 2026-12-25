@@ -147,5 +147,20 @@
   "ui.multivar.height_label": "Wysokość H",
   "ui.multivar.param_curve_label": "Parametryzacja r(t) (po przecinku)",
   "ui.multivar.param_range_label": "Zakres t (a, b)",
-  "ui.multivar.raw_integral_label": "Wyrażenie całki wielokrotnej (LaTeX)"
+  "ui.multivar.raw_integral_label": "Wyrażenie całki wielokrotnej (LaTeX)",
+  "ui.page.special.heading": "Funkcje specjalne (Γ, B, Bessel, erf, ζ)",
+  "ui.page.special.subtitle": "Funkcja Gamma i wzór odbicia Eulera, funkcja Beta, funkcje Bessela (J, Y, I, K), funkcja błędu erf/erfc, dzeta Riemanna oraz wykresy 2D z obsługą biegunów.",
+  "ui.special.family_gamma": "Gamma Γ(z)",
+  "ui.special.family_beta": "Beta B(x, y)",
+  "ui.special.family_bessel": "Bessel (J, Y, I, K)",
+  "ui.special.family_erf": "erf / erfc / Gauss",
+  "ui.special.family_zeta": "Dzeta Riemanna ζ(s)",
+  "ui.special.arg_z_label": "Argument z",
+  "ui.special.arg_x_label": "Argument x",
+  "ui.special.arg_y_label": "Argument y",
+  "ui.special.arg_s_label": "Argument s",
+  "ui.special.bessel_kind_label": "Rodzaj funkcji",
+  "ui.special.bessel_order_label": "Rząd ν",
+  "ui.special.erf_variant_label": "Wariant",
+  "ui.special.raw_label": "Wyrażenie (LaTeX)"
 }

@@ -146,10 +146,32 @@ def ast_to_sympy(
                 if node.subscript:
                     return sp.log(arg, _number_to_sympy(node.subscript))
                 return sp.log(arg, 10) if conventions.log_base == "log10" else sp.log(arg)
+            if node.name in ("J", "Y", "I", "K") and node.subscript is not None:
+                from math_engine.parser.builder import parse_latex
+
+                nu_ast = parse_latex(node.subscript)
+                nu_sp = ast_to_sympy(nu_ast, assumptions, conventions)
+                if nu_sp is None:
+                    return None
+                bessel_map = {
+                    "J": sp.besselj,
+                    "Y": sp.bessely,
+                    "I": sp.besseli,
+                    "K": sp.besselk,
+                }
+                return bessel_map[node.name](nu_sp, arg)
             fn = simple_map.get(node.name)
             return fn(arg) if fn is not None else None
         if len(args) == 2 and node.name in ("Beta", "B"):
             return sp.beta(args[0], args[1])
+        if len(args) == 2 and node.name in ("BesselJ", "BesselY", "BesselI", "BesselK"):
+            bessel_2_map = {
+                "BesselJ": sp.besselj,
+                "BesselY": sp.bessely,
+                "BesselI": sp.besseli,
+                "BesselK": sp.besselk,
+            }
+            return bessel_2_map[node.name](args[0], args[1])
         return None
     if isinstance(node, PartialDerivNode):
         inner = ast_to_sympy(node.expr, assumptions, conventions)
@@ -392,6 +414,33 @@ def sympy_to_ast(expr: Any) -> ExprNode | None:
         if arg_ast is None:
             return None
         return FactorialNode(operand=arg_ast)
+    if isinstance(expr, sp.gamma):
+        arg_ast = sympy_to_ast(expr.args[0])
+        return FuncCallNode(name="Gamma", args=(arg_ast,)) if arg_ast is not None else None
+    if isinstance(expr, sp.zeta):
+        arg_ast = sympy_to_ast(expr.args[0])
+        return FuncCallNode(name="zeta", args=(arg_ast,)) if arg_ast is not None else None
+    if isinstance(expr, sp.beta):
+        a_ast = sympy_to_ast(expr.args[0])
+        b_ast = sympy_to_ast(expr.args[1])
+        if a_ast is None or b_ast is None:
+            return None
+        return FuncCallNode(name="B", args=(a_ast, b_ast))
+    bessel_rev_map = (
+        (sp.besselj, "J"),
+        (sp.bessely, "Y"),
+        (sp.besseli, "I"),
+        (sp.besselk, "K"),
+    )
+    for sp_fn, b_name in bessel_rev_map:
+        if isinstance(expr, sp_fn):
+            from math_engine.ast.latex_printer import to_latex
+
+            nu_ast = sympy_to_ast(expr.args[0])
+            x_ast = sympy_to_ast(expr.args[1])
+            if nu_ast is None or x_ast is None:
+                return None
+            return FuncCallNode(name=b_name, subscript=to_latex(nu_ast), args=(x_ast,))
     for sp_fn, ast_name in _SYMPY_FUNC_MAP:
         if isinstance(expr, sp_fn):
             arg_ast = sympy_to_ast(expr.args[0])

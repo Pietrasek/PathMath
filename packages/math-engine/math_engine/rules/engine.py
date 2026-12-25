@@ -13,6 +13,7 @@ from math_engine.ast.hashing import ast_hash
 from math_engine.ast.latex_printer import to_latex
 from math_engine.ast.nodes import (
     BinaryOpNode,
+    ConstantNode,
     DerivativeNode,
     EquationNode,
     EvalBoundsNode,
@@ -67,7 +68,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.6.0"
+ENGINE_VERSION = "0.7.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:
@@ -88,6 +89,155 @@ def _series_has_free_x(node: SeriesNode) -> bool:
 
     syms = collect_symbols(node.term) - {node.variable}
     return len(syms) > 0
+
+
+_SPECIAL_FUNC_NAMES: frozenset[str] = frozenset(
+    {
+        "Gamma",
+        "gamma",
+        "Beta",
+        "B",
+        "zeta",
+        "erf",
+        "erfc",
+        "J",
+        "Y",
+        "I",
+        "K",
+        "BesselJ",
+        "BesselY",
+        "BesselI",
+        "BesselK",
+    }
+)
+
+
+def _node_has_func(node: ExprNode, names: frozenset[str]) -> bool:
+    if isinstance(node, FuncCallNode):
+        if node.name in names:
+            return True
+        return any(_node_has_func(arg, names) for arg in node.args)
+    if isinstance(node, UnaryOpNode):
+        return _node_has_func(node.operand, names)
+    if isinstance(node, BinaryOpNode):
+        return _node_has_func(node.left, names) or _node_has_func(node.right, names)
+    if isinstance(node, FracNode):
+        return _node_has_func(node.numerator, names) or _node_has_func(node.denominator, names)
+    if isinstance(node, SqrtNode):
+        return _node_has_func(node.radicand, names)
+    if isinstance(node, DerivativeNode):
+        return _node_has_func(node.expr, names)
+    if isinstance(node, LimitNode):
+        return _node_has_func(node.expr, names)
+    return False
+
+
+def _is_special_integral_auto(node: IntegralNode) -> bool:
+    """Auto-route Gamma integrals (x^p e^{-ax} on [0,oo), p!=0) & infinite Gaussians."""
+    if node.lower is None or node.upper is None:
+        return False
+    is_inf_upper = isinstance(node.upper, ConstantNode) and node.upper.name == "infty"
+    if not is_inf_upper:
+        return False
+    lo_is_zero = isinstance(node.lower, NumberNode) and node.lower.value == "0"
+    lo_is_neg_inf = (
+        isinstance(node.lower, UnaryOpNode)
+        and node.lower.op == "-"
+        and isinstance(node.lower.operand, ConstantNode)
+        and node.lower.operand.name == "infty"
+    )
+    if not (lo_is_zero or lo_is_neg_inf):
+        return False
+    # Check using lightweight SymPy matching on the integrand
+    from math_engine.context.assumptions import AssumptionContext
+    from shared_schemas import ConventionProfile
+
+    ig = ast_to_sympy(node.integrand, AssumptionContext.from_list([]), ConventionProfile())
+    if ig is None:
+        return False
+    v = sp.Symbol(node.variable, real=True)
+    ig = ig.subs({s: v for s in ig.free_symbols if s.name == node.variable})
+    exp_terms = list(ig.atoms(sp.exp))
+    if not exp_terms:
+        return False
+    # Infinite Gaussian: exp(-a * x^2) on [0, oo) or (-oo, oo)
+    for et in exp_terms:
+        arg = sp.expand(et.args[0])
+        if sp.Poly(arg, v).degree() == 2 if arg.is_polynomial(v) else False:
+            return True
+    # Gamma integral: x^p * exp(-a * x) on [0, oo) with p != 0 (keep int_0^oo e^-x in Sprint 03)
+    if lo_is_zero and isinstance(ig, sp.Mul):
+        has_power = any(
+            (f == v) or (isinstance(f, sp.Pow) and f.base == v and f.exp != 0) for f in ig.args
+        )
+        if has_power and any(
+            e.args[0].is_polynomial(v) and sp.Poly(e.args[0], v).degree() == 1 for e in exp_terms
+        ):
+            return True
+    return False
+
+
+def _is_special_deriv_or_limit(node: ExprNode) -> bool:
+    if isinstance(node, DerivativeNode) and _node_has_func(node.expr, _SPECIAL_FUNC_NAMES):
+        return True
+    return isinstance(node, LimitNode) and _node_has_func(node.expr, frozenset({"erf", "erfc"}))
+
+
+def _is_bessel_ode_node(node: EquationNode) -> bool:
+    if not _node_has_derivative(node):
+        return False
+    d = _find_first_derivative(node)
+    if d is None or not isinstance(d.expr, SymbolNode):
+        return False
+    # Check quickly via SymPy pattern: x^2 y'' + x y' + (x^2 - nu^2) y = 0
+    if (
+        isinstance(node.lhs, BinaryOpNode)
+        and isinstance(node.rhs, NumberNode)
+        and node.rhs.value == "0"
+    ):
+        return "order=2" in repr(node.lhs) and "order=1" in repr(node.lhs) and "^" in repr(node.lhs)
+    return False
+
+
+def _is_special_module_expr(node: ExprNode) -> bool:
+    if isinstance(node, FuncCallNode) and node.name in _SPECIAL_FUNC_NAMES:
+        return True
+    if isinstance(node, (BinaryOpNode, FracNode)) and _node_has_func(
+        node, frozenset({"Gamma", "gamma", "Beta", "B", "erf", "erfc", "zeta", "J", "Y", "I", "K"})
+    ):
+        # Avoid hijacking algebraic combos unless top-level is pure special-function expression
+        return not _node_has_derivative(node) and _find_first_integral(node) is None
+    return False
+
+
+def _detect_special_op(node: ExprNode, requested_op: str | None) -> str:
+    if requested_op:
+        return requested_op
+    if isinstance(node, DerivativeNode):
+        return "special_derivative"
+    if isinstance(node, LimitNode):
+        return "special_limit"
+    if isinstance(node, IntegralNode):
+        return "definite_integral" if node.lower is not None else "indefinite_integral"
+    if isinstance(node, EquationNode):
+        return "bessel_ode"
+    return "evaluate"
+
+
+def _route_special_check(node: ExprNode, requested_op: str | None) -> tuple[str, str] | None:
+    if _is_special_deriv_or_limit(node):
+        return ("special_functions", _detect_special_op(node, requested_op))
+    if isinstance(node, IntegralNode) and _is_special_integral_auto(node):
+        return ("special_functions", _detect_special_op(node, requested_op))
+    if isinstance(node, EquationNode) and _is_bessel_ode_node(node):
+        # Only route if strictly matches Bessel ODE coefficients
+        from math_engine.rules.special.bessel import is_bessel_ode_ast
+
+        if is_bessel_ode_ast(node):
+            return ("special_functions", requested_op or "bessel_ode")
+    if _is_special_module_expr(node):
+        return ("special_functions", _detect_special_op(node, requested_op))
+    return None
 
 
 def detect_module_and_operation(
@@ -208,6 +358,8 @@ def detect_module_and_operation(
         ):
             module = "matrices"
             op = requested_op or "inverse"
+        elif (special_hit := _route_special_check(node, requested_op)) is not None:
+            module, op = special_hit
         elif isinstance(node, IntegralNode):
             if isinstance(node.integrand, IntegralNode):
                 module = "multivar"
@@ -251,21 +403,6 @@ def detect_module_and_operation(
         elif isinstance(node, QuantityNode):
             module = "physics_dimensional"
             op = requested_op or "evaluate_with_units"
-        elif isinstance(node, FuncCallNode) and node.name in (
-            "Gamma",
-            "gamma",
-            "Beta",
-            "B",
-            "zeta",
-            "erf",
-            "erfc",
-            "J",
-            "Y",
-            "I",
-            "K",
-        ):
-            module = "special_functions"
-            op = requested_op or "evaluate"
         else:
             module = "algebra"
             op = requested_op or "evaluate"
@@ -578,6 +715,10 @@ class StepEngine:
                         "calculus.integral."
                     ):
                         continue
+                    if detected_module == "special_functions" and rule.rule_id.startswith(
+                        ("calculus.derivative.", "calculus.integral.", "calculus.limit.")
+                    ):
+                        continue
                     if (
                         first_deriv is not None
                         and rule.rule_id.startswith("calculus.derivative.")
@@ -609,6 +750,10 @@ class StepEngine:
                             continue
                         if detected_module == "multivar" and rule.rule_id.startswith(
                             "calculus.integral."
+                        ):
+                            continue
+                        if detected_module == "special_functions" and rule.rule_id.startswith(
+                            ("calculus.derivative.", "calculus.integral.", "calculus.limit.")
                         ):
                             continue
                         if rule.matches(current, ctx):
@@ -828,13 +973,16 @@ class StepEngine:
         # route the original integral through Decision 3A verified fallback.
         unresolved_integral = (
             isinstance(ast_node, IntegralNode)
-            and detected_module != "multivar"
+            and detected_module not in ("multivar", "special_functions")
             and (_find_first_integral(current) is not None or _contains_eval_bounds(current))
         )
 
         # If rules produced steps and fully resolved the input, finalize and return solved.
         if steps and not unresolved_integral:
-            if isinstance(ast_node, IntegralNode) and detected_module != "multivar":
+            if isinstance(ast_node, IntegralNode) and detected_module not in (
+                "multivar",
+                "special_functions",
+            ):
                 if ast_node.lower is None or ast_node.upper is None:
                     with_c = BinaryOpNode("+", current, SymbolNode("C"))
                     c_verif = verify_indefinite_integral(

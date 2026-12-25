@@ -21,5 +21,16 @@
   "plots.series.contour": "Poziomice",
   "plots.series.vector_field": "Pole wektorowe",
   "plots.series.extrema_markers": "Punkty stacjonarne",
-  "plots.series.curve": "Krzywa C"
+  "plots.series.curve": "Krzywa C",
+  "plots.special.gamma.title": "Funkcja Gamma Γ(x) z asymptotami w biegunach",
+  "plots.special.series.gamma": "Γ(x)",
+  "plots.special.zeta.title": "Funkcja dzeta Riemanna ζ(x) (biegun w x = 1)",
+  "plots.special.series.zeta": "ζ(x)",
+  "plots.special.erf.title": "Funkcja błędu erf(x) i funkcja dopełniająca erfc(x)",
+  "plots.special.series.erf": "erf(x)",
+  "plots.special.series.erfc": "erfc(x)",
+  "plots.special.beta.title": "Przekrój funkcji Beta B(x, {y0})",
+  "plots.special.series.beta": "B(x, {y0})",
+  "plots.special.bessel.title": "Funkcja Bessela {kind} rzędu ν = {nu}",
+  "plots.special.series.bessel": "{kind}({nu}, x)"
 }

@@ -328,11 +328,15 @@ def build_plots_for_solution(
     assumptions: AssumptionContext,
     conventions: ConventionProfile,
 ) -> list[PlotSpec]:
-    """Generate declarative 2D/3D PlotSpec entries for integrals, Taylor, and multivariable ops."""
+    """Generate declarative 2D/3D PlotSpec entries for integrals, Taylor, multivar, and special."""
     if module == "multivar":
         from math_engine.plots.multivar_plots import build_multivar_plots
 
         return build_multivar_plots(ast_node, module, operation, assumptions, conventions)
+    if module == "special_functions":
+        from math_engine.plots.special_plots import build_special_plots
+
+        return build_special_plots(ast_node, assumptions, conventions)
     if isinstance(ast_node, FuncCallNode) and ast_node.name in ("taylor", "maclaurin"):
         return _build_taylor_plots(ast_node, assumptions, conventions)
     if not isinstance(ast_node, IntegralNode):

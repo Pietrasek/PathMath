@@ -1,0 +1,50 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+GAM-001,special_functions,"\int_{0}^{\infty} x^3 e^{-a x}\,dx","a>0;x in R","\frac{6}{a^{4}}","calculus.integral.u_substitution;special.gamma.definition_integral;special.gamma.recurrence_integer",default,definite_integral,detailed,,,smoke;special_functions;gamma
+GAM-002,special_functions,"\Gamma(1)",,"1","special.gamma.base_one",default,auto,detailed,,,special_functions;gamma
+GAM-003,special_functions,"\Gamma(4)",,"6","special.gamma.recurrence_integer",default,auto,detailed,,,special_functions;gamma
+GAM-004,special_functions,"\Gamma(5)",,"24","special.gamma.recurrence_integer",default,auto,detailed,,,special_functions;gamma
+GAM-005,special_functions,"\Gamma(\frac{1}{2})",,"\sqrt{\pi}","special.gamma.half_integer_base",default,auto,detailed,,,special_functions;gamma
+GAM-006,special_functions,"\Gamma(\frac{3}{2})",,"\frac{\sqrt{\pi}}{2}","special.gamma.recurrence;special.gamma.half_integer_base",default,auto,detailed,,,special_functions;gamma
+GAM-007,special_functions,"\Gamma(\frac{5}{2})",,"\frac{3\sqrt{\pi}}{4}","special.gamma.recurrence;special.gamma.half_integer_base",default,auto,detailed,,,special_functions;gamma
+GAM-008,special_functions,"\Gamma(-\frac{1}{2})",,"-2\sqrt{\pi}","special.gamma.euler_reflection",default,auto,detailed,,,special_functions;gamma
+GAM-009,special_functions,"\Gamma(-\frac{3}{2})",,"\frac{4\sqrt{\pi}}{3}","special.gamma.euler_reflection",default,auto,detailed,,,special_functions;gamma
+GAM-010,special_functions,"\Gamma(\frac{1}{3}) \cdot \Gamma(\frac{2}{3})",,"\frac{2\pi}{\sqrt{3}}","special.gamma.euler_reflection",default,auto,detailed,,,special_functions;gamma
+GAM-011,special_functions,"\Gamma(\frac{1}{4}) \cdot \Gamma(\frac{3}{4})",,"\sqrt{2}\pi","special.gamma.euler_reflection",default,auto,detailed,,,special_functions;gamma
+GAM-012,special_functions,"\Gamma(1) \cdot \Gamma(\frac{3}{2})",,"\frac{\sqrt{\pi}}{2}","special.gamma.legendre_duplication",default,auto,detailed,,,special_functions;gamma
+GAM-013,special_functions,"\frac{\Gamma(5)}{\Gamma(3)}",,"12","special.gamma.recurrence",default,auto,detailed,,,special_functions;gamma
+GAM-014,special_functions,"\int_{0}^{\infty} x^2 e^{-x}\,dx",,"2","special.gamma.definition_integral;special.gamma.recurrence_integer",default,definite_integral,detailed,,,special_functions;gamma
+GAM-015,special_functions,"\Gamma(0)",,,,default,auto,standard,,GAMMA_POLE,special_functions;gamma;negative
+GAM-016,special_functions,"\Gamma(-2)",,,,default,auto,standard,,GAMMA_POLE,special_functions;gamma;negative
+BET-001,special_functions,"B(2, 3)",,"\frac{1}{12}","special.beta.gamma_relation;special.beta.eval_numerator;special.beta.eval_denominator",default,auto,detailed,,,special_functions;beta
+BET-002,special_functions,"B(3, 2)",,"\frac{1}{12}","special.beta.symmetry;special.beta.gamma_relation;special.beta.simplify",default,auto,detailed,,,special_functions;beta
+BET-003,special_functions,"B(\frac{1}{2}, \frac{1}{2})",,"\pi","special.beta.gamma_relation;special.beta.simplify",default,auto,detailed,,,special_functions;beta
+BET-004,special_functions,"B(\frac{3}{2}, \frac{5}{2})",,"\frac{\pi}{16}","special.beta.gamma_relation;special.beta.eval_numerator;special.beta.eval_denominator",default,auto,detailed,,,special_functions;beta
+BET-005,special_functions,"\int_{0}^{1} x^2 (1 - x)^3 \, dx",,"\frac{1}{60}","special.beta.definition_integral;special.beta.gamma_relation",default,definite_integral,detailed,,,special_functions;beta
+BET-006,special_functions,"\int_{0}^{\frac{\pi}{2}} \sin^2(x) \cos^2(x) \, dx",,"\frac{\pi}{16}","special.beta.trig_form;special.beta.gamma_relation",default,definite_integral,detailed,,,special_functions;beta
+BET-007,special_functions,"B(0, 2)",,,,default,auto,standard,,BETA_POLE,special_functions;beta;negative
+BET-008,special_functions,"B(2, -1)",,,,default,auto,standard,,BETA_POLE,special_functions;beta;negative
+BES-001,special_functions,"J_{0}(0)",,"1","special.bessel.value_at_zero",default,auto,detailed,,,special_functions;bessel
+BES-002,special_functions,"J_{2}(0)",,"0","special.bessel.value_at_zero",default,auto,detailed,,,special_functions;bessel
+BES-003,special_functions,"J_{\frac{1}{2}}(x)",,"\sqrt{\frac{2}{\pi x}}\sin(x)","special.bessel.half_integer",default,auto,detailed,,,special_functions;bessel
+BES-004,special_functions,"J_{-\frac{1}{2}}(x)",,"\sqrt{\frac{2}{\pi x}}\cos(x)","special.bessel.half_integer",default,auto,detailed,,,special_functions;bessel
+BES-005,special_functions,"J_{\frac{3}{2}}(x)",,"\sqrt{\frac{2}{\pi x}}\left(\frac{\sin(x)}{x} - \cos(x)\right)","special.bessel.recurrence;special.bessel.half_integer",default,auto,detailed,,,special_functions;bessel
+BES-006,special_functions,"J_{-2}(x)",,"J_{2}(x)","special.bessel.negative_order",default,auto,detailed,,,special_functions;bessel
+BES-007,special_functions,"\frac{d}{dx}(J_{0}(x))",,"-J_{1}(x)","special.bessel.derivative_zero",default,derivative,detailed,,,special_functions;bessel
+BES-008,special_functions,"\frac{d}{dx}(x J_{1}(x))",,"x J_{0}(x)","special.bessel.derivative_weighted",default,derivative,detailed,,,special_functions;bessel
+BES-009,special_functions,"Y_{0}(0)",,,,default,auto,standard,,BESSEL_SINGULARITY,special_functions;bessel;negative
+BES-010,special_functions,"K_{1}(0)",,,,default,auto,standard,,BESSEL_SINGULARITY,special_functions;bessel;negative
+BES-011,special_functions,"x^2 y'' + x y' + (x^2 - 4) y = 0",,"y(x) = C_{1} J_{2}(x) + C_{2} Y_{2}(x)","special.bessel.ode_recognition",default,auto,detailed,,,special_functions;bessel
+ERF-001,special_functions,"\operatorname{erf}(0)",,"0","special.erf.value_zero",default,auto,detailed,,,special_functions;erf
+ERF-002,special_functions,"\operatorname{erfc}(0)",,"1","special.erf.value_zero",default,auto,detailed,,,special_functions;erf
+ERF-003,special_functions,"\operatorname{erf}(x) + \operatorname{erfc}(x)",,"1","special.erfc.complement",default,auto,detailed,,,special_functions;erf
+ERF-004,special_functions,"\operatorname{erf}(-x)",,"-\operatorname{erf}(x)","special.erf.odd_symmetry",default,auto,detailed,,,special_functions;erf
+ERF-005,special_functions,"\lim_{x \to \infty} \operatorname{erf}(x)",,"1","special.erf.limit_infinity",default,auto,detailed,,,special_functions;erf
+ERF-006,special_functions,"\frac{d}{dx}(\operatorname{erf}(x))",,"\frac{2}{\sqrt{\pi}} e^{-x^2}","special.erf.derivative",default,derivative,detailed,,,special_functions;erf
+ERF-007,special_functions,"\int_{0}^{\infty} e^{-x^2}\,dx",,"\frac{\sqrt{\pi}}{2}","special.erf.gaussian_integral",default,definite_integral,detailed,,,special_functions;erf
+ERF-008,special_functions,"\int_{-\infty}^{\infty} e^{-a x^2}\,dx","a>0","\sqrt{\frac{\pi}{a}}","special.erf.gaussian_integral",default,definite_integral,detailed,,,special_functions;erf
+ZET-001,special_functions,"\zeta(2)",,"\frac{\pi^2}{6}","special.zeta.series_domain;special.zeta.even_bernoulli",default,auto,detailed,,,special_functions;zeta
+ZET-002,special_functions,"\zeta(4)",,"\frac{\pi^4}{90}","special.zeta.series_domain;special.zeta.even_bernoulli",default,auto,detailed,,,special_functions;zeta
+ZET-003,special_functions,"\zeta(0)",,"-\frac{1}{2}","special.zeta.analytic_continuation_zero",default,auto,detailed,,,special_functions;zeta
+ZET-004,special_functions,"\zeta(-1)",,"-\frac{1}{12}","special.zeta.negative_bernoulli",default,auto,detailed,,,special_functions;zeta
+ZET-005,special_functions,"\zeta(-2)",,"0","special.zeta.trivial_zero",default,auto,detailed,,,special_functions;zeta
+ZET-006,special_functions,"\zeta(1)",,,,default,auto,standard,,ZETA_POLE,special_functions;zeta;negative
