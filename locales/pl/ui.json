@@ -135,5 +135,17 @@
   "ui.multivar.funcs_label": "Funkcje transformacji (po przecinku)",
   "ui.multivar.partial_vars_label": "Zmienne różniczkowania (np. x, y)",
   "ui.multivar.center_label": "Punkt rozwinięcia P₀",
-  "ui.multivar.order_label": "Rząd N (0–4)"
+  "ui.multivar.order_label": "Rząd N (0–4)",
+  "ui.op.double_integral": "Całka podwójna",
+  "ui.op.triple_integral": "Całka potrójna",
+  "ui.op.polar_integral": "Całka biegunowa",
+  "ui.op.cylindrical_integral": "Całka walcowa",
+  "ui.op.spherical_integral": "Całka sferyczna",
+  "ui.op.line_integral_scalar": "Krzywoliniowa I (ds)",
+  "ui.op.line_integral_vector": "Krzywoliniowa II (F·dr)",
+  "ui.multivar.radius_label": "Promień R",
+  "ui.multivar.height_label": "Wysokość H",
+  "ui.multivar.param_curve_label": "Parametryzacja r(t) (po przecinku)",
+  "ui.multivar.param_range_label": "Zakres t (a, b)",
+  "ui.multivar.raw_integral_label": "Wyrażenie całki wielokrotnej (LaTeX)"
 }

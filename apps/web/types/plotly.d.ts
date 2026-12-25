@@ -3,11 +3,29 @@ declare module "plotly.js-dist-min" {
     type?: string;
     mode?: string;
     name?: string;
-    x?: Array<number | null>;
-    y?: Array<number | null>;
+    x?: Array<number | null> | number[][];
+    y?: Array<number | null> | number[][];
+    z?: Array<number | null> | Array<Array<number | null>>;
+    u?: number[];
+    v?: number[];
+    w?: number[];
+    text?: string[];
     fill?: "none" | "tozeroy" | "tonexty";
     fillcolor?: string;
     connectgaps?: boolean;
+    colorscale?: string;
+    showscale?: boolean;
+    opacity?: number;
+    sizemode?: string;
+    sizeref?: number;
+    anchor?: string;
+    contours?: Record<string, unknown>;
+    marker?: {
+      size?: number;
+      color?: string;
+      symbol?: string;
+      line?: { color?: string; width?: number };
+    };
     line?: {
       color?: string;
       width?: number;
@@ -36,6 +54,8 @@ declare module "plotly.js-dist-min" {
     yref?: "paper" | "y";
     text: string;
     showarrow?: boolean;
+    ax?: number;
+    ay?: number;
     font?: { size?: number; color?: string };
     xanchor?: "left" | "center" | "right";
     yanchor?: "top" | "middle" | "bottom";
@@ -49,6 +69,7 @@ declare module "plotly.js-dist-min" {
       zeroline?: boolean;
       zerolinecolor?: string;
       gridcolor?: string;
+      scaleanchor?: string;
     };
     yaxis?: {
       title?: { text: string };
@@ -56,6 +77,12 @@ declare module "plotly.js-dist-min" {
       zeroline?: boolean;
       zerolinecolor?: string;
       gridcolor?: string;
+    };
+    scene?: {
+      xaxis?: { title?: { text: string } };
+      yaxis?: { title?: { text: string } };
+      zaxis?: { title?: { text: string } };
+      aspectmode?: string;
     };
     margin?: { l?: number; r?: number; t?: number; b?: number };
     legend?: { orientation?: "h" | "v"; y?: number };

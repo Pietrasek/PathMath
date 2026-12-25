@@ -1,0 +1,219 @@
+import type { PlotlyFigure } from "@/components/plots/plotly-2d-adapter";
+import { translate } from "@/lib/i18n";
+import type { ClientLocale, PlotSpec } from "@shared/generated";
+import type { PlotlyConfig, PlotlyLayout, PlotlyTrace } from "plotly.js-dist-min";
+
+interface RawSeries3D {
+  name_key?: string;
+  name_params?: Record<string, string | number>;
+  kind?: string;
+  x?: Array<number | null> | number[][];
+  y?: Array<number | null> | number[][];
+  z?: Array<number | null> | Array<Array<number | null>>;
+  u?: number[];
+  v?: number[];
+  w?: number[];
+  labels?: string[];
+  colorscale?: string;
+  opacity?: number;
+}
+
+function buildQuiver2DTraces(series: RawSeries3D, label: string): PlotlyTrace[] {
+  const xs = (series.x ?? []) as number[];
+  const ys = (series.y ?? []) as number[];
+  const us = series.u ?? [];
+  const vs = series.v ?? [];
+  if (xs.length === 0) return [];
+
+  let maxMag = 0;
+  for (let i = 0; i < xs.length; i += 1) {
+    const mag = Math.hypot(us[i] ?? 0, vs[i] ?? 0);
+    if (mag > maxMag) maxMag = mag;
+  }
+  const uniqueX = Array.from(new Set(xs)).sort((a, b) => a - b);
+  const cellStep =
+    uniqueX.length > 1 ? Math.max(uniqueX[1]! - uniqueX[0]!, 0.1) : 0.6;
+  const scale = maxMag > 1e-9 ? (0.72 * cellStep) / maxMag : 1;
+
+  const lineX: Array<number | null> = [];
+  const lineY: Array<number | null> = [];
+  const headX: number[] = [];
+  const headY: number[] = [];
+  for (let i = 0; i < xs.length; i += 1) {
+    const x0 = xs[i] ?? 0;
+    const y0 = ys[i] ?? 0;
+    const dx = (us[i] ?? 0) * scale;
+    const dy = (vs[i] ?? 0) * scale;
+    lineX.push(x0, x0 + dx, null);
+    lineY.push(y0, y0 + dy, null);
+    headX.push(x0 + dx);
+    headY.push(y0 + dy);
+  }
+  return [
+    {
+      type: "scatter",
+      mode: "lines",
+      name: label,
+      x: lineX,
+      y: lineY,
+      connectgaps: false,
+      line: { color: "#2563eb", width: 1.6 },
+    },
+    {
+      type: "scatter",
+      mode: "markers",
+      name: label,
+      x: headX,
+      y: headY,
+      marker: { size: 5, color: "#1d4ed8", symbol: "triangle-up" },
+    },
+  ];
+}
+
+/** Pure adapter transforming declarative PlotSpec (3D/contour/vector fields) to Plotly.js. */
+export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): PlotlyFigure {
+  const seriesList = (plot.series ?? []) as RawSeries3D[];
+  const data: PlotlyTrace[] = [];
+
+  for (const s of seriesList) {
+    const label = s.name_key ? translate(locale, s.name_key, s.name_params ?? {}) : "";
+    if (s.kind === "surface") {
+      data.push({
+        type: "surface",
+        name: label,
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        colorscale: s.colorscale ?? "Viridis",
+        opacity: s.opacity ?? 0.92,
+        showscale: true,
+      });
+    } else if (s.kind === "contour") {
+      data.push({
+        type: "contour",
+        name: label,
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        colorscale: s.colorscale ?? "Viridis",
+        showscale: true,
+        contours: { coloring: "heatmap", showlabels: true },
+      });
+    } else if (s.kind === "quiver_2d") {
+      data.push(...buildQuiver2DTraces(s, label));
+    } else if (s.kind === "cone_3d") {
+      data.push({
+        type: "cone",
+        name: label,
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        u: s.u,
+        v: s.v,
+        w: s.w,
+        colorscale: s.colorscale ?? "Viridis",
+        sizemode: "scaled",
+        sizeref: 0.6,
+        anchor: "tail",
+        showscale: true,
+      });
+    } else if (s.kind === "markers_3d") {
+      data.push({
+        type: "scatter3d",
+        mode: "markers+text",
+        name: label,
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        text: s.labels ?? [],
+        marker: { size: 6, color: "#dc2626", symbol: "circle" },
+      });
+    } else if (s.kind === "markers_2d") {
+      data.push({
+        type: "scatter",
+        mode: "markers+text",
+        name: label,
+        x: s.x,
+        y: s.y,
+        text: s.labels ?? [],
+        marker: { size: 8, color: "#dc2626", symbol: "x" },
+      });
+    } else if (s.kind === "curve_3d") {
+      data.push({
+        type: "scatter3d",
+        mode: "lines",
+        name: label,
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        line: { color: "#dc2626", width: 4 },
+      });
+    } else if (s.kind === "curve_2d") {
+      data.push({
+        type: "scatter",
+        mode: "lines",
+        name: label,
+        x: s.x,
+        y: s.y,
+        line: { color: "#dc2626", width: 2.5 },
+      });
+    }
+  }
+
+  const axes = (plot.axes ?? {}) as {
+    x_label?: string;
+    y_label?: string;
+    z_label?: string;
+    x_range?: [number, number];
+    y_range?: [number, number];
+  };
+  const title = translate(locale, plot.title_key, plot.title_params ?? {});
+  const is3D = plot.type === "surface_3d" || plot.type === "vector_field_3d";
+
+  const layout: PlotlyLayout = is3D
+    ? {
+        title: { text: title, font: { size: 14, color: "#0f172a" } },
+        scene: {
+          xaxis: { title: { text: axes.x_label ?? "x" } },
+          yaxis: { title: { text: axes.y_label ?? "y" } },
+          zaxis: { title: { text: axes.z_label ?? "z" } },
+          aspectmode: "auto",
+        },
+        margin: { l: 12, r: 12, t: 44, b: 12 },
+        paper_bgcolor: "#ffffff",
+        autosize: true,
+        height: 420,
+      }
+    : {
+        title: { text: title, font: { size: 14, color: "#0f172a" } },
+        xaxis: {
+          title: { text: axes.x_label ?? "x" },
+          ...(axes.x_range ? { range: axes.x_range } : {}),
+          zeroline: true,
+          zerolinecolor: "#94a3b8",
+          gridcolor: "#e2e8f0",
+        },
+        yaxis: {
+          title: { text: axes.y_label ?? "y" },
+          ...(axes.y_range ? { range: axes.y_range } : {}),
+          zeroline: true,
+          zerolinecolor: "#94a3b8",
+          gridcolor: "#e2e8f0",
+        },
+        margin: { l: 52, r: 24, t: 44, b: 48 },
+        hovermode: "closest",
+        paper_bgcolor: "#ffffff",
+        plot_bgcolor: "#f8fafc",
+        autosize: true,
+        height: 380,
+      };
+
+  const config: PlotlyConfig = {
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    scrollZoom: true,
+  };
+
+  return { data, layout, config };
+}

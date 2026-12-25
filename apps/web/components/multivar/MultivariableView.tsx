@@ -13,7 +13,14 @@ type MultivarMode =
   | "jacobian"
   | "hessian"
   | "extrema"
-  | "taylor_multivar";
+  | "taylor_multivar"
+  | "double_integral"
+  | "triple_integral"
+  | "polar_integral"
+  | "cylindrical_integral"
+  | "spherical_integral"
+  | "line_integral_scalar"
+  | "line_integral_vector";
 
 const EXAMPLES: SolverExampleItem[] = [
   {
@@ -27,19 +34,9 @@ const EXAMPLES: SolverExampleItem[] = [
     operation: "gradient",
   },
   {
-    label: "∇·⟨x², y², z²⟩",
-    latex: "\\nabla \\cdot \\langle x^2, y^2, z^2 \\rangle",
-    operation: "divergence",
-  },
-  {
     label: "∇×⟨yz, xz, xy²⟩",
     latex: "\\nabla \\times \\langle y z, x z, x y^2 \\rangle",
     operation: "curl",
-  },
-  {
-    label: "Jacobian polar (r, θ)",
-    latex: "\\operatorname{jacobian}((r\\cos(\\theta), r\\sin(\\theta)), (r, \\theta))",
-    operation: "jacobian",
   },
   {
     label: "Extrema x³ − 3x + y²",
@@ -47,14 +44,39 @@ const EXAMPLES: SolverExampleItem[] = [
     operation: "extrema",
   },
   {
-    label: "Hessian x²y + y³",
-    latex: "\\operatorname{hessian}(x^2 y + y^3)",
-    operation: "hessian",
+    label: "∬ (x² + y) dy dx",
+    latex: "\\int_{0}^{1} \\int_{0}^{2} (x^2 + y) \\, dy \\, dx",
+    operation: "double_integral",
   },
   {
-    label: "Taylor e^{x+y} at (0,0), N=2",
-    latex: "\\operatorname{taylor}(e^{x+y}, (x, y), (0, 0), 2)",
-    operation: "taylor_multivar",
+    label: "∭ xyz dz dy dx",
+    latex: "\\int_{0}^{1} \\int_{0}^{1} \\int_{0}^{1} x y z \\, dz \\, dy \\, dx",
+    operation: "triple_integral",
+  },
+  {
+    label: "Polar ∬ (x²+y²) dA, R=2",
+    latex: "\\operatorname{polarint}(x^2 + y^2, 0, 2, 0, 2\\pi)",
+    operation: "polar_integral",
+  },
+  {
+    label: "Cylindrical ∭ (x²+y²) dV",
+    latex: "\\operatorname{cylindricalint}(x^2 + y^2, 2, 3)",
+    operation: "cylindrical_integral",
+  },
+  {
+    label: "Spherical ∭ (x²+y²+z²) dV",
+    latex: "\\operatorname{sphericalint}(x^2 + y^2 + z^2, 2)",
+    operation: "spherical_integral",
+  },
+  {
+    label: "Line I: ∫ (x+y) ds",
+    latex: "\\operatorname{lineint}(x + y, (t, t^2), t, 0, 1)",
+    operation: "line_integral_scalar",
+  },
+  {
+    label: "Line II: ∫ (-y, x)·dr",
+    latex: "\\operatorname{lineintvec}((-y, x), (\\cos(t), \\sin(t)), t, 0, 2\\pi)",
+    operation: "line_integral_vector",
   },
 ];
 
@@ -74,24 +96,22 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
   const [jacVars, setJacVars] = useState("r, \\theta");
   const [taylorCenter, setTaylorCenter] = useState("0, 0");
   const [taylorOrder, setTaylorOrder] = useState("2");
+  const [rawIntegral, setRawIntegral] = useState("\\int_{0}^{1} \\int_{0}^{2} (x^2 + y) \\, dy \\, dx");
+  const [radiusExpr, setRadiusExpr] = useState("2");
+  const [heightExpr, setHeightExpr] = useState("3");
+  const [curveExpr, setCurveExpr] = useState("\\cos(t), \\sin(t)");
+  const [paramRange, setParamRange] = useState("0, 2\\pi");
 
   const builtLatex = useMemo(() => {
     const f = scalarExpr.trim() || "x^2 + y^2";
     if (mode === "partial_derivative") {
-      const vars = partialVars
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean);
+      const vars = partialVars.split(",").map((v) => v.trim()).filter(Boolean);
       const list = vars.length > 0 ? vars : ["x"];
-      if (list.length === 1) {
-        return `\\frac{\\partial}{\\partial ${list[0]}}(${f})`;
-      }
+      if (list.length === 1) return `\\frac{\\partial}{\\partial ${list[0]}}(${f})`;
       const denom = list.map((v) => `\\partial ${v}`).join(" ");
       return `\\frac{\\partial^{${list.length}}}{${denom}}(${f})`;
     }
-    if (mode === "gradient") {
-      return `\\nabla(${f})`;
-    }
+    if (mode === "gradient") return `\\nabla(${f})`;
     if (mode === "divergence") {
       const comps =
         fieldDim === 2
@@ -103,33 +123,60 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
       return `\\nabla \\times \\langle ${fx.trim() || "y z"}, ${fy.trim() || "x z"}, ${fz.trim() || "x y^2"} \\rangle`;
     }
     if (mode === "jacobian") {
-      const fs = jacFuncs
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const vs = jacVars
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const fs = jacFuncs.split(",").map((s) => s.trim()).filter(Boolean);
+      const vs = jacVars.split(",").map((s) => s.trim()).filter(Boolean);
       return `\\operatorname{jacobian}((${fs.join(", ")}), (${vs.join(", ")}))`;
     }
-    if (mode === "hessian") {
-      return `\\operatorname{hessian}(${f})`;
-    }
+    if (mode === "hessian") return `\\operatorname{hessian}(${f})`;
     if (mode === "taylor_multivar") {
-      const vs = partialVars
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const cs = taylorCenter
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const vs = partialVars.split(",").map((s) => s.trim()).filter(Boolean);
+      const cs = taylorCenter.split(",").map((s) => s.trim()).filter(Boolean);
       const n = Math.max(0, Math.min(4, Number.parseInt(taylorOrder, 10) || 2));
       return `\\operatorname{taylor}(${f}, (${vs.join(", ")}), (${cs.join(", ")}), ${n})`;
     }
+    if (mode === "double_integral" || mode === "triple_integral") {
+      return rawIntegral.trim();
+    }
+    if (mode === "polar_integral") {
+      return `\\operatorname{polarint}(${f}, 0, ${radiusExpr.trim() || "2"}, 0, 2\\pi)`;
+    }
+    if (mode === "cylindrical_integral") {
+      return `\\operatorname{cylindricalint}(${f}, ${radiusExpr.trim() || "2"}, ${heightExpr.trim() || "3"})`;
+    }
+    if (mode === "spherical_integral") {
+      return `\\operatorname{sphericalint}(${f}, ${radiusExpr.trim() || "2"})`;
+    }
+    if (mode === "line_integral_scalar") {
+      const [a = "0", b = "1"] = paramRange.split(",").map((s) => s.trim());
+      return `\\operatorname{lineint}(${f}, (${curveExpr.trim() || "t, t^2"}), t, ${a}, ${b})`;
+    }
+    if (mode === "line_integral_vector") {
+      const [a = "0", b = "2\\pi"] = paramRange.split(",").map((s) => s.trim());
+      const comps =
+        fieldDim === 2
+          ? [fx.trim() || "-y", fy.trim() || "x"]
+          : [fx.trim() || "y", fy.trim() || "x", fz.trim() || "1"];
+      return `\\operatorname{lineintvec}((${comps.join(", ")}), (${curveExpr.trim() || "\\cos(t), \\sin(t)"}), t, ${a}, ${b})`;
+    }
     return `\\operatorname{extrema}(${f})`;
-  }, [mode, scalarExpr, partialVars, fieldDim, fx, fy, fz, jacFuncs, jacVars, taylorCenter, taylorOrder]);
+  }, [
+    mode,
+    scalarExpr,
+    partialVars,
+    fieldDim,
+    fx,
+    fy,
+    fz,
+    jacFuncs,
+    jacVars,
+    taylorCenter,
+    taylorOrder,
+    rawIntegral,
+    radiusExpr,
+    heightExpr,
+    curveExpr,
+    paramRange,
+  ]);
 
   const handleModeChange = (next: MultivarMode) => {
     setMode(next);
@@ -157,42 +204,91 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
       setPartialVars("x, y");
       setTaylorCenter("0, 0");
       setTaylorOrder("2");
+    } else if (next === "double_integral") {
+      setRawIntegral("\\int_{0}^{1} \\int_{0}^{2} (x^2 + y) \\, dy \\, dx");
+    } else if (next === "triple_integral") {
+      setRawIntegral("\\int_{0}^{1} \\int_{0}^{1} \\int_{0}^{1} x y z \\, dz \\, dy \\, dx");
+    } else if (next === "polar_integral") {
+      setScalarExpr("x^2 + y^2");
+      setRadiusExpr("2");
+    } else if (next === "cylindrical_integral") {
+      setScalarExpr("x^2 + y^2");
+      setRadiusExpr("2");
+      setHeightExpr("3");
+    } else if (next === "spherical_integral") {
+      setScalarExpr("x^2 + y^2 + z^2");
+      setRadiusExpr("2");
+    } else if (next === "line_integral_scalar") {
+      setScalarExpr("x + y");
+      setCurveExpr("t, t^2");
+      setParamRange("0, 1");
+    } else if (next === "line_integral_vector") {
+      setFieldDim(2);
+      setFx("-y");
+      setFy("x");
+      setCurveExpr("\\cos(t), \\sin(t)");
+      setParamRange("0, 2\\pi");
     }
   };
+
+  const operations: Array<{ value: MultivarMode; labelKey: string }> = [
+    { value: "partial_derivative", labelKey: "ui.op.partial_derivative" },
+    { value: "gradient", labelKey: "ui.op.gradient" },
+    { value: "divergence", labelKey: "ui.op.divergence" },
+    { value: "curl", labelKey: "ui.op.curl" },
+    { value: "jacobian", labelKey: "ui.op.jacobian" },
+    { value: "hessian", labelKey: "ui.op.hessian" },
+    { value: "extrema", labelKey: "ui.op.extrema" },
+    { value: "taylor_multivar", labelKey: "ui.op.taylor_multivar" },
+    { value: "double_integral", labelKey: "ui.op.double_integral" },
+    { value: "triple_integral", labelKey: "ui.op.triple_integral" },
+    { value: "polar_integral", labelKey: "ui.op.polar_integral" },
+    { value: "cylindrical_integral", labelKey: "ui.op.cylindrical_integral" },
+    { value: "spherical_integral", labelKey: "ui.op.spherical_integral" },
+    { value: "line_integral_scalar", labelKey: "ui.op.line_integral_scalar" },
+    { value: "line_integral_vector", labelKey: "ui.op.line_integral_vector" },
+  ];
+
+  const isFieldMode = mode === "divergence" || mode === "curl" || mode === "line_integral_vector";
+  const isRawIntMode = mode === "double_integral" || mode === "triple_integral";
+  const isCoordIntMode =
+    mode === "polar_integral" || mode === "cylindrical_integral" || mode === "spherical_integral";
+  const isLineMode = mode === "line_integral_scalar" || mode === "line_integral_vector";
 
   return (
     <div className="space-y-2">
       <div className="mx-auto max-w-5xl px-4 pt-4">
         <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-          <div className="flex flex-wrap overflow-hidden rounded-lg border border-slate-300 bg-white w-fit">
-            {(
-              [
-                ["partial_derivative", "ui.op.partial_derivative"],
-                ["gradient", "ui.op.gradient"],
-                ["divergence", "ui.op.divergence"],
-                ["curl", "ui.op.curl"],
-                ["jacobian", "ui.op.jacobian"],
-                ["hessian", "ui.op.hessian"],
-                ["extrema", "ui.op.extrema"],
-                ["taylor_multivar", "ui.op.taylor_multivar"],
-              ] as const
-            ).map(([val, key]) => (
+          <div className="flex flex-wrap gap-1 rounded-lg border border-slate-300 bg-white p-1">
+            {operations.map((op) => (
               <button
-                key={val}
+                key={op.value}
                 type="button"
-                onClick={() => handleModeChange(val)}
-                className={`px-3 py-1.5 font-medium ${
-                  mode === val ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100"
+                onClick={() => handleModeChange(op.value)}
+                className={`rounded px-2.5 py-1.5 font-medium ${
+                  mode === op.value ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                {translate(locale, key)}
+                {translate(locale, op.labelKey)}
               </button>
             ))}
           </div>
 
-          {(mode === "divergence" || mode === "curl") && (
+          {isRawIntMode && (
+            <label className="flex flex-col gap-1 text-slate-600">
+              <span>{translate(locale, "ui.multivar.raw_integral_label")}</span>
+              <input
+                type="text"
+                value={rawIntegral}
+                onChange={(e) => setRawIntegral(e.target.value)}
+                className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+              />
+            </label>
+          )}
+
+          {isFieldMode && (
             <div className="flex flex-wrap items-end gap-3">
-              {mode === "divergence" && (
+              {(mode === "divergence" || mode === "line_integral_vector") && (
                 <label className="flex flex-col gap-1 text-slate-600">
                   <span>{translate(locale, "ui.multivar.dim_label")}</span>
                   <select
@@ -260,7 +356,7 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
             </div>
           )}
 
-          {mode !== "divergence" && mode !== "curl" && mode !== "jacobian" && (
+          {!isFieldMode && !isRawIntMode && mode !== "jacobian" && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-slate-600">
                 <span>{translate(locale, "ui.multivar.scalar_label")}</span>
@@ -278,6 +374,28 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
                     type="text"
                     value={partialVars}
                     onChange={(e) => setPartialVars(e.target.value)}
+                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  />
+                </label>
+              )}
+              {isCoordIntMode && (
+                <label className="flex w-28 flex-col gap-1 text-slate-600">
+                  <span>{translate(locale, "ui.multivar.radius_label")}</span>
+                  <input
+                    type="text"
+                    value={radiusExpr}
+                    onChange={(e) => setRadiusExpr(e.target.value)}
+                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  />
+                </label>
+              )}
+              {mode === "cylindrical_integral" && (
+                <label className="flex w-28 flex-col gap-1 text-slate-600">
+                  <span>{translate(locale, "ui.multivar.height_label")}</span>
+                  <input
+                    type="text"
+                    value={heightExpr}
+                    onChange={(e) => setHeightExpr(e.target.value)}
                     className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
                   />
                 </label>
@@ -308,6 +426,29 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
               )}
             </div>
           )}
+
+          {isLineMode && (
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-slate-600">
+                <span>{translate(locale, "ui.multivar.param_curve_label")}</span>
+                <input
+                  type="text"
+                  value={curveExpr}
+                  onChange={(e) => setCurveExpr(e.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                />
+              </label>
+              <label className="flex min-w-[140px] flex-col gap-1 text-slate-600">
+                <span>{translate(locale, "ui.multivar.param_range_label")}</span>
+                <input
+                  type="text"
+                  value={paramRange}
+                  onChange={(e) => setParamRange(e.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                />
+              </label>
+            </div>
+          )}
         </div>
       </div>
 
@@ -318,16 +459,7 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
         initialLatex={builtLatex}
         pageHeadingKey="ui.page.multivariable.heading"
         pageSubtitleKey="ui.page.multivariable.subtitle"
-        operations={[
-          { value: "partial_derivative", labelKey: "ui.op.partial_derivative" },
-          { value: "gradient", labelKey: "ui.op.gradient" },
-          { value: "divergence", labelKey: "ui.op.divergence" },
-          { value: "curl", labelKey: "ui.op.curl" },
-          { value: "jacobian", labelKey: "ui.op.jacobian" },
-          { value: "hessian", labelKey: "ui.op.hessian" },
-          { value: "extrema", labelKey: "ui.op.extrema" },
-          { value: "taylor_multivar", labelKey: "ui.op.taylor_multivar" },
-        ]}
+        operations={operations}
         examples={EXAMPLES}
       />
     </div>

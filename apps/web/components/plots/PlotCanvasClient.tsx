@@ -1,6 +1,7 @@
 "use client";
 
 import { buildPlotly2DFigure } from "@/components/plots/plotly-2d-adapter";
+import { buildPlotly3DFigure } from "@/components/plots/plotly-3d-adapter";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, PlotSpec } from "@shared/generated";
 import { useEffect, useRef } from "react";
@@ -9,6 +10,13 @@ interface PlotCanvasClientProps {
   plot: PlotSpec;
   locale: ClientLocale;
 }
+
+const THREE_D_TYPES = new Set([
+  "surface_3d",
+  "contour_2d",
+  "vector_field_2d",
+  "vector_field_3d",
+]);
 
 /** Client-only Plotly.js canvas with zoom/pan/hover and PNG/SVG export buttons. */
 export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
@@ -20,7 +28,9 @@ export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
     if (!el) return;
 
     let cancelled = false;
-    const figure = buildPlotly2DFigure(plot, locale);
+    const figure = THREE_D_TYPES.has(plot.type)
+      ? buildPlotly3DFigure(plot, locale)
+      : buildPlotly2DFigure(plot, locale);
 
     void import("plotly.js-dist-min").then((Plotly) => {
       if (cancelled || !containerRef.current) return;

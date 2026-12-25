@@ -219,8 +219,23 @@ def test_golden_dataset_row(
                 f"expected '{row.expected_latex}'"
             )
     elif row.module == "multivar":
-        assert "multivar_symbolic_numeric" in doc.verification_summary.methods_used, (
-            f"{case_id} ({detail_level}): expected multivar_symbolic_numeric verification"
+        integral_ops = {
+            "double_integral",
+            "triple_integral",
+            "polar_integral",
+            "cylindrical_integral",
+            "spherical_integral",
+            "line_integral_scalar",
+            "line_integral_vector",
+        }
+        expected_method = (
+            "multivar_integral_numeric"
+            if row.operation in integral_ops
+            else "multivar_symbolic_numeric"
+        )
+        assert expected_method in doc.verification_summary.methods_used, (
+            f"{case_id} ({detail_level}): expected {expected_method} verification, "
+            f"got {doc.verification_summary.methods_used}"
         )
         if row.operation == "extrema":
             assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (

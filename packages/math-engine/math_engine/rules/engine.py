@@ -67,7 +67,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.5.0"
+ENGINE_VERSION = "0.6.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:
@@ -138,22 +138,49 @@ def detect_module_and_operation(
             "hessian",
             "extrema",
             "taylormv",
+            "polarint",
+            "iintpolar",
+            "cylindricalint",
+            "cylint",
+            "sphericalint",
+            "sphint",
+            "lineint",
+            "lineintscalar",
+            "scalarlineint",
+            "lineintvec",
+            "veclineint",
+            "workint",
         ):
             module = "multivar"
-            op_map = {
-                "grad": "gradient",
-                "gradient": "gradient",
-                "div": "divergence",
-                "divergence": "divergence",
-                "curl": "curl",
-                "rot": "curl",
-                "jacobian": "jacobian",
-                "jac": "jacobian",
-                "hessian": "hessian",
-                "extrema": "extrema",
-                "taylormv": "taylor_multivar",
-            }
-            op = requested_op or op_map[node.name]
+            if node.name == "lineint" and node.args and isinstance(node.args[0], VectorTupleNode):
+                op = requested_op or "line_integral_vector"
+            else:
+                op_map = {
+                    "grad": "gradient",
+                    "gradient": "gradient",
+                    "div": "divergence",
+                    "divergence": "divergence",
+                    "curl": "curl",
+                    "rot": "curl",
+                    "jacobian": "jacobian",
+                    "jac": "jacobian",
+                    "hessian": "hessian",
+                    "extrema": "extrema",
+                    "taylormv": "taylor_multivar",
+                    "polarint": "polar_integral",
+                    "iintpolar": "polar_integral",
+                    "cylindricalint": "cylindrical_integral",
+                    "cylint": "cylindrical_integral",
+                    "sphericalint": "spherical_integral",
+                    "sphint": "spherical_integral",
+                    "lineint": "line_integral_scalar",
+                    "lineintscalar": "line_integral_scalar",
+                    "scalarlineint": "line_integral_scalar",
+                    "lineintvec": "line_integral_vector",
+                    "veclineint": "line_integral_vector",
+                    "workint": "line_integral_vector",
+                }
+                op = requested_op or op_map[node.name]
         elif isinstance(node, FuncCallNode) and node.name in ("taylor", "maclaurin"):
             module = "series"
             op = requested_op or node.name
@@ -182,10 +209,17 @@ def detect_module_and_operation(
             module = "matrices"
             op = requested_op or "inverse"
         elif isinstance(node, IntegralNode):
-            module = "calculus_1d"
-            op = requested_op or (
-                "definite_integral" if node.lower is not None else "indefinite_integral"
-            )
+            if isinstance(node.integrand, IntegralNode):
+                module = "multivar"
+                if isinstance(node.integrand.integrand, IntegralNode):
+                    op = requested_op or "triple_integral"
+                else:
+                    op = requested_op or "double_integral"
+            else:
+                module = "calculus_1d"
+                op = requested_op or (
+                    "definite_integral" if node.lower is not None else "indefinite_integral"
+                )
         elif isinstance(node, DerivativeNode):
             module = "multivar" if node.partial else "calculus_1d"
             op = requested_op or ("partial_derivative" if node.partial else "derivative")
@@ -540,6 +574,10 @@ class StepEngine:
                         "calculus.derivative."
                     ):
                         continue
+                    if detected_module == "multivar" and rule.rule_id.startswith(
+                        "calculus.integral."
+                    ):
+                        continue
                     if (
                         first_deriv is not None
                         and rule.rule_id.startswith("calculus.derivative.")
@@ -567,6 +605,10 @@ class StepEngine:
                             continue
                         if detected_module in ("ode", "multivar") and rule.rule_id.startswith(
                             "calculus.derivative."
+                        ):
+                            continue
+                        if detected_module == "multivar" and rule.rule_id.startswith(
+                            "calculus.integral."
                         ):
                             continue
                         if rule.matches(current, ctx):
@@ -784,13 +826,15 @@ class StepEngine:
 
         # If an integral was not completely resolved (residual \int or EvalBoundsNode),
         # route the original integral through Decision 3A verified fallback.
-        unresolved_integral = isinstance(ast_node, IntegralNode) and (
-            _find_first_integral(current) is not None or _contains_eval_bounds(current)
+        unresolved_integral = (
+            isinstance(ast_node, IntegralNode)
+            and detected_module != "multivar"
+            and (_find_first_integral(current) is not None or _contains_eval_bounds(current))
         )
 
         # If rules produced steps and fully resolved the input, finalize and return solved.
         if steps and not unresolved_integral:
-            if isinstance(ast_node, IntegralNode):
+            if isinstance(ast_node, IntegralNode) and detected_module != "multivar":
                 if ast_node.lower is None or ast_node.upper is None:
                     with_c = BinaryOpNode("+", current, SymbolNode("C"))
                     c_verif = verify_indefinite_integral(

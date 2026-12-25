@@ -135,5 +135,17 @@
   "ui.multivar.funcs_label": "Transformation functions (comma-separated)",
   "ui.multivar.partial_vars_label": "Differentiation variables (e.g. x, y)",
   "ui.multivar.center_label": "Expansion point P₀",
-  "ui.multivar.order_label": "Order N (0–4)"
+  "ui.multivar.order_label": "Order N (0–4)",
+  "ui.op.double_integral": "Double integral",
+  "ui.op.triple_integral": "Triple integral",
+  "ui.op.polar_integral": "Polar integral",
+  "ui.op.cylindrical_integral": "Cylindrical integral",
+  "ui.op.spherical_integral": "Spherical integral",
+  "ui.op.line_integral_scalar": "Scalar line (ds)",
+  "ui.op.line_integral_vector": "Vector line (F·dr)",
+  "ui.multivar.radius_label": "Radius R",
+  "ui.multivar.height_label": "Height H",
+  "ui.multivar.param_curve_label": "Curve parametrization r(t) (comma-separated)",
+  "ui.multivar.param_range_label": "Range of t (a, b)",
+  "ui.multivar.raw_integral_label": "Multiple integral expression (LaTeX)"
 }

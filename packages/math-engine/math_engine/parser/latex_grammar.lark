@@ -120,7 +120,7 @@ integral: "\\int" "_" bound "^" bound integral_body -> definite_integral
 
 bound: "{" expr "}" | atom
 integral_body: expr diff_var
-diff_var: "d" VAR_NAME
+diff_var: "d" VAR_NAME | "d" GREEK_SYM
 
 derivative.5: FRAC_CMD "{" "\\partial" "^" INT_OR_BRACE "}" "{" "\\partial" VAR_NAME ("\\partial" VAR_NAME)+ "}" expr -> mixed_partial_deriv
             | FRAC_CMD "{" DERIV_OP VAR_NAME "}" "{" DERIV_OP VAR_NAME "}" -> leibniz_first_deriv

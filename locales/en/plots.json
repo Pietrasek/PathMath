@@ -11,5 +11,15 @@
   "plots.asymptote": "Vertical asymptote",
   "plots.taylor.title": "Function and Taylor partial sums (up to order {n} at x0 = {x0})",
   "plots.series.function": "f({var}) — function",
-  "plots.series.taylor_partial": "T_{n}(x) — Taylor polynomial"
+  "plots.series.taylor_partial": "T_{n}(x) — Taylor polynomial",
+  "plots.surface_3d.title": "3D Surface z = f({x}, {y})",
+  "plots.surface_3d.sphere_title": "Spherical integration domain (r = {r})",
+  "plots.contour_2d.title": "Contour map f({x}, {y})",
+  "plots.vector_field_2d.title": "2D Vector field",
+  "plots.vector_field_3d.title": "3D Vector field (cones)",
+  "plots.series.surface": "Surface",
+  "plots.series.contour": "Contours",
+  "plots.series.vector_field": "Vector field",
+  "plots.series.extrema_markers": "Stationary points",
+  "plots.series.curve": "Curve C"
 }

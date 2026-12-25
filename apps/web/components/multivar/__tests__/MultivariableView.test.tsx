@@ -21,7 +21,7 @@ vi.mock("@/components/SolverShell", () => ({
 }));
 
 describe("MultivariableView", () => {
-  it("defaults to extrema and switches dynamically to curl and jacobian", () => {
+  it("defaults to extrema and switches dynamically across operators and integrals", () => {
     render(<MultivariableView locale="en" />);
 
     expect(screen.getByTestId("mock-module").textContent).toBe("multivar");
@@ -32,8 +32,12 @@ describe("MultivariableView", () => {
     expect(screen.getByTestId("mock-op").textContent).toBe("curl");
     expect(screen.getByTestId("mock-latex").textContent).toContain("\\nabla \\times \\langle");
 
-    fireEvent.click(screen.getByRole("button", { name: "Jacobian" }));
-    expect(screen.getByTestId("mock-op").textContent).toBe("jacobian");
-    expect(screen.getByTestId("mock-latex").textContent).toContain("\\operatorname{jacobian}");
+    fireEvent.click(screen.getByRole("button", { name: "Spherical integral" }));
+    expect(screen.getByTestId("mock-op").textContent).toBe("spherical_integral");
+    expect(screen.getByTestId("mock-latex").textContent).toContain("\\operatorname{sphericalint}");
+
+    fireEvent.click(screen.getByRole("button", { name: "Vector line (F·dr)" }));
+    expect(screen.getByTestId("mock-op").textContent).toBe("line_integral_vector");
+    expect(screen.getByTestId("mock-latex").textContent).toContain("\\operatorname{lineintvec}");
   });
 });
