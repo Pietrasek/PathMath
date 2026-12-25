@@ -1,0 +1,21 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+ODE-001,ode,"y' + 2y = 0","","y(x) = C_1 e^{-2x}","calculus.ode.separable.separate;calculus.ode.separable.integrate_both",default,ode,detailed,,,ode;separable
+ODE-002,ode,"\frac{dy}{dx} = x y","","y(x) = C_1 e^{\frac{x^2}{2}}","calculus.ode.separable.separate;calculus.ode.separable.integrate_both",default,ode,detailed,,,ode;separable
+ODE-003,ode,"y' = y(1 - y)","","y(x) = \frac{C_1 e^{x}}{C_1 e^{x} - 1}","calculus.ode.separable.separate",default,ode,detailed,,,ode;separable;logistic
+ODE-004,ode,"\frac{dy}{dx} = 2x","","y(x) = x^2 + C_1","calculus.ode.separable.integrate_both",default,ode,detailed,,,ode;separable
+ODE-005,ode,"y' + y = e^{-x}","","y(x) = (C_1 + x) e^{-x}","calculus.ode.linear.integrating_factor;calculus.ode.linear.multiply_mu",default,ode,detailed,,,ode;linear_first
+ODE-006,ode,"y' + 3y = 6","","y(x) = 2 + C_1 e^{-3x}","calculus.ode.linear.integrating_factor",default,ode,detailed,,,ode;linear_first
+ODE-007,ode,"y' + \frac{1}{x} y = x","","y(x) = \frac{x^2}{3} + \frac{C_1}{x}","calculus.ode.linear.integrating_factor",default,ode,detailed,,,ode;linear_first
+ODE-008,ode,"y' + y = x y^2","","y(x) = \frac{1}{x + 1 + C_1 e^{x}}","calculus.ode.bernoulli.substitute;calculus.ode.bernoulli.back_substitute",default,ode,detailed,,,ode;bernoulli
+ODE-009,ode,"(2xy + 1)dx + (x^2 + 2y)dy = 0","","x^2 y + x + y^2 = C_1","calculus.ode.exact.check_condition;calculus.ode.exact.integrate_m",default,ode,detailed,,,ode;exact
+ODE-010,ode,"(2x + y)dx + (x + 2y)dy = 0","","x^2 + xy + y^2 = C_1","calculus.ode.exact.check_condition;calculus.ode.exact.find_h",default,ode,detailed,,,ode;exact
+ODE-011,ode,"y'' - 3y' + 2y = 0","","y(x) = C_1 e^{x} + C_2 e^{2x}","calculus.ode.characteristic_equation;calculus.ode.homogeneous_solution",default,ode,detailed,,,ode;second_order;real_roots
+ODE-012,ode,"y'' + 4y' + 4y = 0","","y(x) = C_1 e^{-2x} + C_2 x e^{-2x}","calculus.ode.characteristic_equation;calculus.ode.homogeneous_solution",default,ode,detailed,,,ode;second_order;repeated_root
+ODE-013,ode,"y'' + 4y = 0","","y(x) = C_1 \cos(2x) + C_2 \sin(2x)","calculus.ode.characteristic_equation;calculus.ode.homogeneous_solution",default,ode,detailed,,,ode;second_order;complex_roots
+ODE-014,ode,"y'' - 2y' + 5y = 0","","y(x) = C_1 e^{x} \cos(2x) + C_2 e^{x} \sin(2x)","calculus.ode.characteristic_equation;calculus.ode.homogeneous_solution",default,ode,detailed,,,ode;second_order;complex_roots
+ODE-015,ode,"y'' - 3y' + 2y = e^{3x}","","y(x) = C_1 e^{x} + C_2 e^{2x} + \frac{1}{2} e^{3x}","calculus.ode.undetermined_coeffs;calculus.ode.general_solution",default,ode,detailed,,,ode;second_order;nonhomogeneous
+ODE-016,ode,"y'' - 2y' + y = e^{x}","","y(x) = C_1 e^{x} + C_2 x e^{x} + \frac{1}{2} x^2 e^{x}","calculus.ode.undetermined_coeffs;calculus.ode.general_solution",default,ode,detailed,,,ode;second_order;resonance
+ODE-017,ode,"y'' + y = \sin(2x)","","y(x) = C_1 \cos(x) + C_2 \sin(x) - \frac{1}{3} \sin(2x)","calculus.ode.undetermined_coeffs;calculus.ode.general_solution",default,ode,detailed,,,ode;second_order;nonhomogeneous
+ODE-018,ode,"y'' + y = \sec(x)","","y(x) = C_1 \cos(x) + C_2 \sin(x) + \cos(x)\ln(\cos(x)) + x\sin(x)","calculus.ode.vop.wronskian;calculus.ode.vop.particular",default,ode,detailed,,,ode;second_order;vop
+ODE-019,ode,"y' + 2y = 0; y(0) = 3","","y(x) = 3 e^{-2x}","calculus.ode.linear.integrating_factor;calculus.ode.ivp.solve_constants;calculus.ode.ivp.particular_solution",default,ode_ivp,detailed,,,ode;ivp;first_order
+ODE-020,ode,"y'' - 3y' + 2y = 0; y(0) = 1, y'(0) = 0","","y(x) = 2 e^{x} - e^{2x}","calculus.ode.characteristic_equation;calculus.ode.ivp.differentiate;calculus.ode.ivp.solve_constants;calculus.ode.ivp.particular_solution",default,ode_ivp,detailed,,,ode;ivp;second_order

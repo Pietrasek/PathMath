@@ -15,11 +15,14 @@ from math_engine.ast.nodes import (
     EquationNode,
     EvalBoundsNode,
     ExprNode,
+    FactorialNode,
     FracNode,
     FuncCallNode,
     IntegralNode,
     LimitNode,
+    MatrixNode,
     NumberNode,
+    SeriesNode,
     SolutionSetNode,
     SqrtNode,
     SymbolNode,
@@ -186,6 +189,26 @@ def ast_to_sympy(
         var = sp.Symbol(node.variable, **assumptions.to_sympy_assumptions(node.variable))
         dir_str = "+-" if node.direction == "both" else node.direction
         return sp.Limit(inner, var, target, dir=dir_str)
+    if isinstance(node, FactorialNode):
+        inner = ast_to_sympy(node.operand, assumptions, conventions)
+        return sp.factorial(inner) if inner is not None else None
+    if isinstance(node, MatrixNode):
+        rows_sp: list[list[Any]] = []
+        for row in node.rows:
+            row_sp = [ast_to_sympy(cell, assumptions, conventions) for cell in row]
+            if any(c is None for c in row_sp):
+                return None
+            rows_sp.append(row_sp)
+        return sp.Matrix(rows_sp)
+    if isinstance(node, SeriesNode):
+        term = ast_to_sympy(node.term, assumptions, conventions)
+        lo = ast_to_sympy(node.lower, assumptions, conventions)
+        hi = ast_to_sympy(node.upper, assumptions, conventions)
+        if term is None or lo is None or hi is None:
+            return None
+        var = sp.Symbol(node.variable, **assumptions.to_sympy_assumptions(node.variable))
+        term = term.subs({s: var for s in term.free_symbols if s.name == node.variable})
+        return sp.Sum(term, (var, lo, hi))
     if isinstance(node, EquationNode):
         lhs = ast_to_sympy(node.lhs, assumptions, conventions)
         rhs = ast_to_sympy(node.rhs, assumptions, conventions)
@@ -339,6 +362,22 @@ def sympy_to_ast(expr: Any) -> ExprNode | None:
         if expr.args[0] == 1:
             return ConstantNode("e")
         return BinaryOpNode("^", ConstantNode("e"), arg_ast)
+    if isinstance(expr, sp.MatrixBase):
+        rows_ast: list[tuple[ExprNode, ...]] = []
+        for r in range(expr.rows):
+            row_ast: list[ExprNode] = []
+            for c in range(expr.cols):
+                cell = sympy_to_ast(expr[r, c])
+                if cell is None:
+                    return None
+                row_ast.append(cell)
+            rows_ast.append(tuple(row_ast))
+        return MatrixNode(rows=tuple(rows_ast), delimiter="bmatrix")
+    if isinstance(expr, sp.factorial):
+        arg_ast = sympy_to_ast(expr.args[0])
+        if arg_ast is None:
+            return None
+        return FactorialNode(operand=arg_ast)
     for sp_fn, ast_name in _SYMPY_FUNC_MAP:
         if isinstance(expr, sp_fn):
             arg_ast = sympy_to_ast(expr.args[0])
@@ -349,6 +388,14 @@ def sympy_to_ast(expr: Any) -> ExprNode | None:
 
 
 def _are_sympy_exprs_equal(lhs: Any, rhs: Any) -> bool:
+    if isinstance(lhs, sp.MatrixBase) and isinstance(rhs, sp.MatrixBase):
+        if lhs.shape != rhs.shape:
+            return False
+        for r in range(lhs.rows):
+            for c in range(lhs.cols):
+                if not _are_sympy_exprs_equal(lhs[r, c], rhs[r, c]):
+                    return False
+        return True
     if lhs == rhs:
         return True
     if lhs in (sp.oo, -sp.oo, sp.zoo) or rhs in (sp.oo, -sp.oo, sp.zoo):

@@ -16,6 +16,7 @@ export interface PlotlyFigure {
 
 interface RawSeries {
   name_key?: string;
+  name_params?: Record<string, string | number>;
   kind?: string;
   dash?: "solid" | "dash" | "dot" | "dashdot";
   fill?: "none" | "tozeroy" | "tonexty";
@@ -39,7 +40,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
 
   let colorIdx = 0;
   for (const s of seriesList) {
-    const label = s.name_key ? translate(locale, s.name_key) : "";
+    const label = s.name_key ? translate(locale, s.name_key, s.name_params ?? {}) : "";
     const isArea = s.kind === "area" || s.fill === "tozeroy";
     if (isArea) {
       data.push({

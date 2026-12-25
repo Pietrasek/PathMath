@@ -142,6 +142,30 @@ class EquationNode:
 
 
 @dataclass(frozen=True, slots=True)
+class SeriesNode:
+    """Infinite or finite summation series sum_{var=lower}^{upper} term."""
+
+    term: ExprNode
+    variable: str
+    lower: ExprNode
+    upper: ExprNode
+
+
+@dataclass(frozen=True, slots=True)
+class SystemNode:
+    """System of equations (linear system or ODE with initial conditions)."""
+
+    equations: tuple[EquationNode, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class FactorialNode:
+    """Factorial expression n!."""
+
+    operand: ExprNode
+
+
+@dataclass(frozen=True, slots=True)
 class SolutionSetNode:
     """Clean representation of equation or inequality solution sets in R."""
 
@@ -164,6 +188,7 @@ type ExprNode = (
     | EvalBoundsNode
     | DerivativeNode
     | LimitNode
+    | SeriesNode
     | TransformNode
     | MatrixNode
     | VectorNode
@@ -171,5 +196,7 @@ type ExprNode = (
     | UnitNode
     | QuantityNode
     | EquationNode
+    | SystemNode
+    | FactorialNode
     | SolutionSetNode
 )

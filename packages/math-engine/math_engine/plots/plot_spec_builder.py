@@ -14,6 +14,7 @@ import sympy as sp
 from math_engine.ast.nodes import (
     BinaryOpNode,
     ExprNode,
+    FuncCallNode,
     IntegralNode,
     SymbolNode,
 )
@@ -235,6 +236,90 @@ def _compute_y_range(ys_lists: list[list[float | None]]) -> list[float] | None:
     return [round(y_lo - pad, 4), round(y_hi + pad, 4)]
 
 
+def _build_taylor_plots(
+    ast_node: FuncCallNode,
+    assumptions: AssumptionContext,
+    conventions: ConventionProfile,
+) -> list[PlotSpec]:
+    if ast_node.name == "maclaurin" and len(ast_node.args) == 3:
+        f_node, var_node, n_node = ast_node.args
+        x0_sp: Any = sp.Integer(0)
+    elif ast_node.name == "taylor" and len(ast_node.args) == 4:
+        f_node, var_node, x0_node, n_node = ast_node.args
+        x0_sp = ast_to_sympy(x0_node, assumptions, conventions)
+    else:
+        return []
+    if not isinstance(var_node, SymbolNode) or x0_sp is None:
+        return []
+    f_sp = ast_to_sympy(f_node, assumptions, conventions)
+    n_sp = ast_to_sympy(n_node, assumptions, conventions)
+    if f_sp is None or n_sp is None or not n_sp.is_integer:
+        return []
+    order = min(int(n_sp), 12)
+    var = sp.Symbol(var_node.name, **assumptions.to_sympy_assumptions(var_node.name))
+    f_sp = f_sp.subs({s: var for s in f_sp.free_symbols if s.name == var.name})
+    if f_sp.free_symbols - {var}:
+        return []
+    x0_f = _to_finite_float(x0_sp.evalf())
+    if x0_f is None:
+        return []
+
+    x_min, x_max = x0_f - 3.5, x0_f + 3.5
+    asymptotes = _find_vertical_asymptotes(f_sp, var, x_min, x_max)
+    fx, fy = _sample_curve(f_sp, var, x_min, x_max, 240, asymptotes)
+    series: list[dict[str, Any]] = [
+        {
+            "name_key": "plots.series.function",
+            "name_params": {"var": var.name},
+            "kind": "line",
+            "x": fx,
+            "y": fy,
+        }
+    ]
+    ys_all: list[list[float | None]] = [fy]
+    orders = sorted({k for k in (1, max(1, order // 2), order) if 0 <= k <= order})
+    dashes = ["dot", "dash", "dashdot"]
+    for idx, k in enumerate(orders):
+        try:
+            tk = sp.expand(sp.series(f_sp, var, x0_sp, k + 1).removeO())
+            tx, ty = _sample_curve(tk, var, x_min, x_max, 240, asymptotes)
+            series.append(
+                {
+                    "name_key": "plots.series.taylor_partial",
+                    "name_params": {"n": k},
+                    "kind": "line",
+                    "dash": dashes[idx % len(dashes)],
+                    "x": tx,
+                    "y": ty,
+                }
+            )
+            ys_all.append(ty)
+        except Exception:
+            continue
+
+    y_range = _compute_y_range([fy])
+    axes: dict[str, Any] = {
+        "x_label": var.name,
+        "y_label": "y",
+        "x_range": [round(x_min, 4), round(x_max, 4)],
+    }
+    if y_range is not None:
+        y_span = max(y_range[1] - y_range[0], 4.0)
+        axes["y_range"] = [round(y_range[0] - 0.5 * y_span, 4), round(y_range[1] + 0.5 * y_span, 4)]
+
+    return [
+        PlotSpec(
+            plot_id="plot_taylor_01",
+            type="cartesian_2d",
+            title_key="plots.taylor.title",
+            title_params={"n": order, "x0": str(x0_sp)},
+            series=series,
+            axes=axes,
+            annotations=[{"kind": "bound_marker", "x": round(x0_f, 6), "label": "x0"}],
+        )
+    ]
+
+
 def build_plots_for_solution(
     ast_node: ExprNode,
     result_node: ExprNode | None,
@@ -243,8 +328,10 @@ def build_plots_for_solution(
     assumptions: AssumptionContext,
     conventions: ConventionProfile,
 ) -> list[PlotSpec]:
-    """Generate declarative 2D PlotSpec entries for single-variable 1D integrals."""
+    """Generate declarative 2D PlotSpec entries for 1D integrals and Taylor expansions."""
     _ = (module, operation)
+    if isinstance(ast_node, FuncCallNode) and ast_node.name in ("taylor", "maclaurin"):
+        return _build_taylor_plots(ast_node, assumptions, conventions)
     if not isinstance(ast_node, IntegralNode):
         return []
 

@@ -82,6 +82,12 @@ ALLOWED_LATEX_COMMANDS: frozenset[str] = frozenset(
         "neq",
         "quad",
         "qquad",
+        "sum",
+        "det",
+        "cases",
+        "ldots",
+        "cdots",
+        "array",
     }
 )
 

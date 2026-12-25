@@ -22,9 +22,12 @@ from math_engine.ast.nodes import (
     IntegralNode,
     LimitNode,
     MatrixNode,
+    NumberNode,
     QuantityNode,
+    SeriesNode,
     SqrtNode,
     SymbolNode,
+    SystemNode,
     TransformNode,
     UnaryOpNode,
     VectorOpNode,
@@ -36,7 +39,7 @@ from math_engine.narration.port import OptionalNarrationPort
 from math_engine.parser.builder import LatexParseError, parse_latex
 from math_engine.parser.security_guard import SecurityGuardError, SecurityLimits
 from math_engine.plots.plot_spec_builder import build_plots_for_solution
-from math_engine.rules.base import RuleContext, SubstepDraft
+from math_engine.rules.base import DomainRuleError, RuleContext, SubstepDraft
 from math_engine.rules.registry import RuleRegistry, build_default_registry
 from math_engine.serializer.solution_serializer import build_solution_document
 from math_engine.telemetry.missing_rules import record_missing_rule
@@ -62,7 +65,27 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.3.0"
+ENGINE_VERSION = "0.4.0"
+
+
+def _is_neg_one_exponent(node: ExprNode) -> bool:
+    return (
+        isinstance(node, UnaryOpNode)
+        and node.op == "-"
+        and isinstance(node.operand, NumberNode)
+        and node.operand.value == "1"
+    )
+
+
+def _node_has_derivative(node: ExprNode) -> bool:
+    return _find_first_derivative(node) is not None
+
+
+def _series_has_free_x(node: SeriesNode) -> bool:
+    from math_engine.ast.hashing import collect_symbols
+
+    syms = collect_symbols(node.term) - {node.variable}
+    return len(syms) > 0
 
 
 def detect_module_and_operation(
@@ -75,7 +98,49 @@ def detect_module_and_operation(
     module = requested_module
     op = requested_op or "evaluate"
     if module == "auto":
-        if isinstance(node, IntegralNode):
+        if isinstance(node, SystemNode):
+            if any(_node_has_derivative(eq) for eq in node.equations):
+                module = "ode"
+                op = requested_op or "ode_ivp"
+            else:
+                module = "matrices"
+                op = requested_op or "linear_system"
+        elif isinstance(node, SeriesNode):
+            module = "series"
+            if requested_op:
+                op = requested_op
+            elif _series_has_free_x(node):
+                op = "radius_of_convergence"
+            else:
+                op = "series_convergence"
+        elif isinstance(node, FuncCallNode) and node.name in ("taylor", "maclaurin"):
+            module = "series"
+            op = requested_op or node.name
+        elif isinstance(node, FuncCallNode) and node.name in (
+            "det",
+            "inv",
+            "rref",
+            "eigen",
+            "eigenvalues",
+        ):
+            module = "matrices"
+            if node.name == "det":
+                op = requested_op or "determinant"
+            elif node.name == "inv":
+                op = requested_op or "inverse"
+            elif node.name in ("eigen", "eigenvalues"):
+                op = requested_op or "eigenvalues"
+            else:
+                op = requested_op or "rref"
+        elif (
+            isinstance(node, BinaryOpNode)
+            and node.op == "^"
+            and isinstance(node.left, MatrixNode)
+            and _is_neg_one_exponent(node.right)
+        ):
+            module = "matrices"
+            op = requested_op or "inverse"
+        elif isinstance(node, IntegralNode):
             module = "calculus_1d"
             op = requested_op or (
                 "definite_integral" if node.lower is not None else "indefinite_integral"
@@ -87,14 +152,18 @@ def detect_module_and_operation(
             module = "calculus_1d"
             op = requested_op or "limit"
         elif isinstance(node, EquationNode):
-            module = "algebra"
-            op = requested_op or ("solve" if node.relation == "=" else "inequality")
+            if _node_has_derivative(node):
+                module = "ode"
+                op = requested_op or "ode"
+            else:
+                module = "algebra"
+                op = requested_op or ("solve" if node.relation == "=" else "inequality")
         elif isinstance(node, TransformNode):
             module = "transforms"
             op = requested_op or node.kind
         elif isinstance(node, MatrixNode):
-            module = "algebra"
-            op = requested_op or "matrix"
+            module = "matrices"
+            op = requested_op or ("determinant" if node.delimiter == "vmatrix" else "rref")
         elif isinstance(node, VectorOpNode):
             module = "multivar"
             op = requested_op or node.kind
@@ -225,6 +294,12 @@ def _find_first_derivative(node: ExprNode) -> DerivativeNode | None:
     if isinstance(node, EquationNode):
         lhs = _find_first_derivative(node.lhs)
         return lhs if lhs is not None else _find_first_derivative(node.rhs)
+    if isinstance(node, SystemNode):
+        for eq in node.equations:
+            hit = _find_first_derivative(eq)
+            if hit is not None:
+                return hit
+        return None
     return None
 
 
@@ -410,41 +485,158 @@ class StepEngine:
             first_deriv = _find_first_derivative(current)
             first_int = _find_first_integral(current)
             matched_rule = None
-            for rule in rules:
-                if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
-                    continue
-                if (
-                    first_deriv is not None
-                    and rule.rule_id.startswith("calculus.derivative.")
-                    and rule.rule_id != "calculus.derivative.implicit"
-                    and not rule.matches(first_deriv, ctx)
-                ):
-                    continue
-                if (
-                    first_int is not None
-                    and rule.rule_id.startswith("calculus.integral.")
-                    and rule.rule_id
-                    not in (
-                        "calculus.integral.newton_leibniz",
-                        "calculus.integral.improper_eval",
-                    )
-                    and not rule.matches(first_int, ctx)
-                ):
-                    continue
-                if rule.matches(current, ctx):
-                    matched_rule = rule
-                    break
-            if matched_rule is None and (first_deriv is not None or first_int is not None):
+            try:
                 for rule in rules:
                     if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
+                        continue
+                    if detected_module == "ode" and rule.rule_id.startswith("calculus.derivative."):
+                        continue
+                    if (
+                        first_deriv is not None
+                        and rule.rule_id.startswith("calculus.derivative.")
+                        and rule.rule_id != "calculus.derivative.implicit"
+                        and not rule.matches(first_deriv, ctx)
+                    ):
+                        continue
+                    if (
+                        first_int is not None
+                        and rule.rule_id.startswith("calculus.integral.")
+                        and rule.rule_id
+                        not in (
+                            "calculus.integral.newton_leibniz",
+                            "calculus.integral.improper_eval",
+                        )
+                        and not rule.matches(first_int, ctx)
+                    ):
                         continue
                     if rule.matches(current, ctx):
                         matched_rule = rule
                         break
+                if matched_rule is None and (first_deriv is not None or first_int is not None):
+                    for rule in rules:
+                        if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
+                            continue
+                        if detected_module == "ode" and rule.rule_id.startswith(
+                            "calculus.derivative."
+                        ):
+                            continue
+                        if rule.matches(current, ctx):
+                            matched_rule = rule
+                            break
+            except SecurityGuardError as exc:
+                return build_solution_document(
+                    engine_version=ENGINE_VERSION,
+                    rule_pack_hash=self.rule_pack_hash,
+                    request_fingerprint=fingerprint,
+                    status="parse_error",
+                    raw_latex=raw_latex,
+                    canonical_latex=canonical_latex,
+                    module=detected_module,
+                    operation=detected_op,
+                    assumptions=assumption_ctx.as_sorted_list(),
+                    conventions=effective_conventions,
+                    detail_level=detail_level,
+                    result_latex=None,
+                    steps=[],
+                    methods_used=sorted(methods_used),
+                    final_check_status="failed",
+                    all_steps_verified=False,
+                    max_numeric_error=None,
+                    execution_ms=int((time.perf_counter() - started) * 1000),
+                    worker_pool=worker_pool,  # type: ignore[arg-type]
+                    fallback_used=False,
+                    error=DimensionalErrorDetail(
+                        code=exc.code,
+                        message_key=exc.message_key,
+                        message_params=exc.message_params,
+                    ),
+                )
             if matched_rule is None:
                 break
 
-            application = matched_rule.apply(current, ctx)
+            try:
+                application = matched_rule.apply(current, ctx)
+            except DomainRuleError as exc:
+                err_steps: list[StepNode] = []
+                for draft in exc.steps:
+                    if detail_level == "standard" and draft.granularity_min == "detailed":
+                        continue
+                    s_idx = len(err_steps) + 1
+                    s_id = f"step_{s_idx:03d}"
+                    err_steps.append(
+                        StepNode(
+                            step_id=s_id,
+                            index=s_idx,
+                            level=0,
+                            rule_id=draft.rule_id,
+                            rule_category=draft.rule_category,
+                            granularity_min=draft.granularity_min,
+                            explanation_key=draft.explanation_key,
+                            explanation_params=dict(draft.explanation_params),
+                            before_latex=draft.before_latex,
+                            after_latex=draft.after_latex,
+                            equation_line_latex=draft.equation_line_latex,
+                            substeps=_convert_substeps(draft.substeps, s_id, 1, detail_level),
+                            domain_conditions_added=list(draft.domain_conditions_added),
+                            verification=draft.verification,
+                        )
+                    )
+                return build_solution_document(
+                    engine_version=ENGINE_VERSION,
+                    rule_pack_hash=self.rule_pack_hash,
+                    request_fingerprint=fingerprint,
+                    status="domain_error",
+                    raw_latex=raw_latex,
+                    canonical_latex=canonical_latex,
+                    module=detected_module,
+                    operation=detected_op,
+                    assumptions=assumption_ctx.as_sorted_list(),
+                    conventions=effective_conventions,
+                    detail_level=detail_level,
+                    result_latex=None,
+                    steps=err_steps,
+                    methods_used=sorted(methods_used),
+                    final_check_status="failed",
+                    all_steps_verified=False,
+                    max_numeric_error=max_numeric_error,
+                    execution_ms=int((time.perf_counter() - started) * 1000),
+                    worker_pool=worker_pool,  # type: ignore[arg-type]
+                    fallback_used=False,
+                    error=DimensionalErrorDetail(
+                        code=exc.code,
+                        message_key=exc.message_key,
+                        message_params=exc.message_params,
+                    ),
+                )
+            except SecurityGuardError as exc:
+                return build_solution_document(
+                    engine_version=ENGINE_VERSION,
+                    rule_pack_hash=self.rule_pack_hash,
+                    request_fingerprint=fingerprint,
+                    status="parse_error",
+                    raw_latex=raw_latex,
+                    canonical_latex=canonical_latex,
+                    module=detected_module,
+                    operation=detected_op,
+                    assumptions=assumption_ctx.as_sorted_list(),
+                    conventions=effective_conventions,
+                    detail_level=detail_level,
+                    result_latex=None,
+                    steps=[],
+                    methods_used=sorted(methods_used),
+                    final_check_status="failed",
+                    all_steps_verified=False,
+                    max_numeric_error=None,
+                    execution_ms=int((time.perf_counter() - started) * 1000),
+                    worker_pool=worker_pool,  # type: ignore[arg-type]
+                    fallback_used=False,
+                    error=DimensionalErrorDetail(
+                        code=exc.code,
+                        message_key=exc.message_key,
+                        message_params=exc.message_params,
+                    ),
+                )
+
             next_hash = ast_hash(application.after)
             if next_hash in visited_hashes:
                 # Cycle detected: stop deterministic rewrite loop safely.
@@ -489,29 +681,57 @@ class StepEngine:
                     ),
                 )
 
-            step_idx = len(steps) + 1
-            step_id = f"step_{step_idx:03d}"
-            substeps = _convert_substeps(application.substeps, step_id, 1, detail_level)
-            steps.append(
-                StepNode(
-                    step_id=step_id,
-                    index=step_idx,
-                    level=0,
-                    rule_id=matched_rule.rule_id,
-                    rule_category=matched_rule.rule_category,
-                    granularity_min=matched_rule.granularity_min,
-                    explanation_key=application.explanation_key,
-                    explanation_params=dict(application.explanation_params),
-                    before_latex=to_latex(current),
-                    after_latex=to_latex(application.after),
-                    equation_line_latex=application.equation_line_latex,
-                    substeps=substeps,
-                    domain_conditions_added=list(application.domain_conditions_added),
-                    verification=verification,
+            if application.steps_override:
+                for draft in application.steps_override:
+                    if detail_level == "standard" and draft.granularity_min == "detailed":
+                        continue
+                    step_idx = len(steps) + 1
+                    step_id = f"step_{step_idx:03d}"
+                    methods_used.add(draft.verification.method)
+                    steps.append(
+                        StepNode(
+                            step_id=step_id,
+                            index=step_idx,
+                            level=0,
+                            rule_id=draft.rule_id,
+                            rule_category=draft.rule_category,
+                            granularity_min=draft.granularity_min,
+                            explanation_key=draft.explanation_key,
+                            explanation_params=dict(draft.explanation_params),
+                            before_latex=draft.before_latex,
+                            after_latex=draft.after_latex,
+                            equation_line_latex=draft.equation_line_latex,
+                            substeps=_convert_substeps(draft.substeps, step_id, 1, detail_level),
+                            domain_conditions_added=list(draft.domain_conditions_added),
+                            verification=draft.verification,
+                        )
+                    )
+            else:
+                step_idx = len(steps) + 1
+                step_id = f"step_{step_idx:03d}"
+                substeps = _convert_substeps(application.substeps, step_id, 1, detail_level)
+                steps.append(
+                    StepNode(
+                        step_id=step_id,
+                        index=step_idx,
+                        level=0,
+                        rule_id=matched_rule.rule_id,
+                        rule_category=matched_rule.rule_category,
+                        granularity_min=matched_rule.granularity_min,
+                        explanation_key=application.explanation_key,
+                        explanation_params=dict(application.explanation_params),
+                        before_latex=to_latex(current),
+                        after_latex=to_latex(application.after),
+                        equation_line_latex=application.equation_line_latex,
+                        substeps=substeps,
+                        domain_conditions_added=list(application.domain_conditions_added),
+                        verification=verification,
+                    )
                 )
-            )
             visited_hashes.add(next_hash)
             current = application.after
+            if application.is_terminal:
+                break
 
         # If an integral was not completely resolved (residual \int or EvalBoundsNode),
         # route the original integral through Decision 3A verified fallback.

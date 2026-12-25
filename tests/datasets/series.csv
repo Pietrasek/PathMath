@@ -1,0 +1,21 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+SER-001,series,"\sum_{n=1}^{\infty} \frac{n}{n+1}","","S \notin \mathbb{R}","calculus.series.nth_term_check;calculus.series.diverges_nth_term",default,series_convergence,detailed,,,series;divergence
+SER-002,series,"\sum_{n=1}^{\infty} \frac{2n+1}{n}","","S \notin \mathbb{R}","calculus.series.nth_term_check;calculus.series.diverges_nth_term",default,series_convergence,detailed,,,series;divergence
+SER-003,series,"\sum_{n=0}^{\infty} \left(\frac{1}{2}\right)^n","","S = 2","calculus.series.geometric_test",default,series_convergence,detailed,,,series;geometric;convergent
+SER-004,series,"\sum_{n=1}^{\infty} \left(\frac{1}{3}\right)^n","","S = \frac{1}{2}","calculus.series.geometric_test",default,series_convergence,detailed,,,series;geometric;convergent
+SER-005,series,"\sum_{n=0}^{\infty} 2^n","","S = \infty","calculus.series.diverges_nth_term",default,series_convergence,detailed,,,series;geometric;divergent
+SER-006,series,"\sum_{n=1}^{\infty} \frac{1}{n^2}","","S \in \mathbb{R}","calculus.series.p_series_test",default,series_convergence,detailed,,,series;p_series;convergent
+SER-007,series,"\sum_{n=1}^{\infty} \frac{1}{n^3}","","S \in \mathbb{R}","calculus.series.p_series_test",default,series_convergence,detailed,,,series;p_series;convergent
+SER-008,series,"\sum_{n=1}^{\infty} \frac{1}{n}","","S = \infty","calculus.series.p_series_test",default,series_convergence,detailed,,,series;p_series;harmonic
+SER-009,series,"\sum_{n=1}^{\infty} \frac{1}{\sqrt{n}}","","S = \infty","calculus.series.p_series_test",default,series_convergence,detailed,,,series;p_series;divergent
+SER-010,series,"\sum_{n=1}^{\infty} \frac{(-1)^n}{n}","","S \in \mathbb{R}","calculus.series.nth_term_check;calculus.series.leibniz_test",default,series_convergence,detailed,,,series;leibniz;alternating
+SER-011,series,"\sum_{n=1}^{\infty} \frac{n!}{2^n}","","S = \infty","calculus.series.diverges_nth_term",default,series_convergence,detailed,,,series;factorial;divergent
+SER-012,series,"\sum_{n=1}^{\infty} \frac{2^n}{n!}","","S \in \mathbb{R}","calculus.series.dalembert_ratio_test",default,series_convergence,detailed,,,series;dalembert;convergent
+SER-013,series,"\sum_{n=1}^{\infty} \left(\frac{n}{2n+1}\right)^n","","S \in \mathbb{R}","calculus.series.cauchy_root_test",default,series_convergence,detailed,,,series;cauchy;convergent
+SER-014,series,"\sum_{n=1}^{\infty} \frac{1}{n^2 + 1}","","S \in \mathbb{R}","calculus.series.comparison_test",default,series_convergence,detailed,,,series;comparison;convergent
+SER-015,series,"\sum_{n=2}^{\infty} \frac{1}{n \ln(n)}","","S = \infty","calculus.series.integral_test",default,series_convergence,detailed,,,series;integral;divergent
+SER-016,series,"\operatorname{taylor}(e^x, x, 0, 4)","","1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \frac{x^4}{24}","calculus.series.taylor_formula;calculus.series.taylor_derivatives;calculus.series.taylor_simplify",default,taylor,detailed,,,series;taylor;plot
+SER-017,series,"\operatorname{maclaurin}(\sin(x), x, 5)","","x - \frac{x^3}{6} + \frac{x^5}{120}","calculus.series.taylor_formula;calculus.series.taylor_derivatives;calculus.series.taylor_simplify",default,maclaurin,detailed,,,series;maclaurin;plot
+SER-018,series,"\operatorname{maclaurin}(\cos(x), x, 4)","","1 - \frac{x^2}{2} + \frac{x^4}{24}","calculus.series.taylor_formula;calculus.series.taylor_derivatives;calculus.series.taylor_simplify",default,maclaurin,detailed,,,series;maclaurin;plot
+SER-019,series,"\sum_{n=0}^{\infty} \frac{x^n}{n!}","","R = \infty","calculus.series.radius_ratio_limit;calculus.series.radius_compute",default,radius_of_convergence,detailed,,,series;radius;infinite
+SER-020,series,"\sum_{n=1}^{\infty} \frac{x^n}{2^n}","","R = 2","calculus.series.radius_ratio_limit;calculus.series.radius_compute",default,radius_of_convergence,detailed,,,series;radius;finite

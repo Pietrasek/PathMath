@@ -9,10 +9,13 @@ from math_engine.rules.algebra import (
     SimplifyFractionRule,
     build_algebra_rules,
 )
+from math_engine.rules.algebra.matrices import build_matrix_rules
 from math_engine.rules.base import BaseRule
 from math_engine.rules.calculus_1d.derivatives import build_derivative_rules
 from math_engine.rules.calculus_1d.integrals import build_integral_rules
 from math_engine.rules.calculus_1d.limits import build_limit_rules
+from math_engine.rules.calculus_1d.ode import build_ode_rules
+from math_engine.rules.calculus_1d.series import build_series_rules
 
 
 class RuleRegistry:
@@ -38,12 +41,15 @@ class RuleRegistry:
 
 
 def build_default_registry() -> RuleRegistry:
-    """Build the default Sprint 03 registry (algebra + limits + derivatives + integrals)."""
+    """Build default Sprint 04 registry (algebra, matrices, 1D calculus, ODE, series)."""
     rules: list[BaseRule] = [
         *build_algebra_rules(),
+        *build_matrix_rules(),
         *build_limit_rules(),
         *build_derivative_rules(),
         *build_integral_rules(),
+        *build_ode_rules(),
+        *build_series_rules(),
     ]
     return RuleRegistry(rules=rules)
 

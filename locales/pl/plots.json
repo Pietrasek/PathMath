@@ -8,5 +8,8 @@
   "plots.export_png": "Eksportuj PNG",
   "plots.export_svg": "Eksportuj SVG",
   "plots.loading": "Ładowanie wykresu…",
-  "plots.asymptote": "Asymptota pionowa"
+  "plots.asymptote": "Asymptota pionowa",
+  "plots.taylor.title": "Funkcja i sumy częściowe Taylora (do rzędu {n} wokół x0 = {x0})",
+  "plots.series.function": "f({var}) — funkcja",
+  "plots.series.taylor_partial": "T_{n}(x) — wielomian Taylora"
 }

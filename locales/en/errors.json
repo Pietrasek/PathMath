@@ -7,5 +7,7 @@
   "errors.verification.failed": "Automatic verification failed — the computation was rejected.",
   "errors.unsupported.expression": "This operation is not yet supported for module {module}.",
   "errors.network.unavailable": "Could not reach the computation API.",
-  "errors.job.cancelled": "The computation job was cancelled."
+  "errors.job.cancelled": "The computation job was cancelled.",
+  "errors.matrix.singular": "Matrix {n}×{n} is singular (det(A) = 0) — the inverse does not exist.",
+  "errors.matrix.non_square": "This operation requires a square matrix, got dimensions {rows}×{cols}."
 }

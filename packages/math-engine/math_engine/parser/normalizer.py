@@ -20,12 +20,17 @@ _UNICODE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("\u2264", r"\le "),
     ("\u2265", r"\ge "),
     ("\u2192", r"\to "),
+    ("\u2211", r"\sum "),
+    ("\u2032", "'"),
+    ("\u2033", "''"),
 )
 
 _SPACING_CMDS_RE = re.compile(r"\\[,;:!]|\\quad|\\qquad")
 _LEFT_RIGHT_PAREN_RE = re.compile(r"\\left\s*([()\[\]|])|\\right\s*([()\[\]|])")
 _LEFT_RIGHT_BRACE_RE = re.compile(r"\\left\s*\\\{|\\right\s*\\\}")
-_FRAC_DIFF_RE = re.compile(r"\\(?:d|t)?frac\s*\{\s*d\s*([a-zA-Z])\s*\}\s*\{([^{}]+)\}")
+_FRAC_DIFF_RE = re.compile(
+    r"\\(?:d|t)?frac\s*\{\s*d\s*([a-zA-Z])\s*\}\s*\{(?!\s*d\s*[a-zA-Z]\s*\})([^{}]+)\}"
+)
 
 
 def normalize_latex(raw: str) -> str:

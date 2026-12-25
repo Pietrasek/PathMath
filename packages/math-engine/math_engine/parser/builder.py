@@ -13,6 +13,7 @@ from math_engine.ast.nodes import (
     DerivativeNode,
     EquationNode,
     ExprNode,
+    FactorialNode,
     FracNode,
     FuncCallNode,
     IntegralNode,
@@ -20,8 +21,10 @@ from math_engine.ast.nodes import (
     MatrixNode,
     NumberNode,
     QuantityNode,
+    SeriesNode,
     SqrtNode,
     SymbolNode,
+    SystemNode,
     TransformKind,
     TransformNode,
     UnaryOpNode,
@@ -82,10 +85,75 @@ class _AstTransformer(Transformer[Token, Any]):
     def statement(self, items: list[Any]) -> ExprNode:
         return items[0]  # type: ignore[no-any-return]
 
-    def equation(self, items: list[Any]) -> EquationNode:
+    def cases_rows(self, items: list[Any]) -> tuple[EquationNode, ...]:
+        return tuple(items)
+
+    def cases_system(self, items: list[Any]) -> SystemNode:
+        return SystemNode(equations=items[0])
+
+    def ode_ivp_system(self, items: list[Any]) -> SystemNode:
+        eqs = [item for item in items if isinstance(item, EquationNode)]
+        return SystemNode(equations=tuple(eqs))
+
+    def equation_system(self, items: list[Any]) -> SystemNode:
+        eqs = [item for item in items if isinstance(item, EquationNode)]
+        return SystemNode(equations=tuple(eqs))
+
+    def ic_deriv_at(self, items: list[Any]) -> FuncCallNode:
+        var_name, primes, arg = str(items[0]), str(items[1]), items[2]
+        return FuncCallNode(name=f"{var_name}{primes}", args=(arg,))
+
+    def ic_val_at(self, items: list[Any]) -> FuncCallNode:
+        var_name, arg = str(items[0]), items[1]
+        return FuncCallNode(name=var_name, args=(arg,))
+
+    def ic_equation(self, items: list[Any]) -> EquationNode:
+        return EquationNode(lhs=items[0], rhs=items[1], relation="=")
+
+    def dep_func_eq(self, items: list[Any]) -> EquationNode:
+        indep = str(items[0])
+        rhs = items[1]
+        return EquationNode(
+            lhs=FuncCallNode(name="y", args=(SymbolNode(indep),)),
+            rhs=rhs,
+            relation="=",
+        )
+
+    def exact_diff_add(self, items: list[Any]) -> EquationNode:
+        m_expr, x_var, n_expr, y_var, rhs = (
+            items[0],
+            str(items[1]),
+            items[2],
+            str(items[3]),
+            items[4],
+        )
+        deriv = DerivativeNode(expr=SymbolNode(y_var), variable=x_var, order=1, partial=False)
+        lhs = BinaryOpNode(
+            op="+", left=m_expr, right=BinaryOpNode(op="*", left=n_expr, right=deriv)
+        )
+        return EquationNode(lhs=lhs, rhs=rhs, relation="=")
+
+    def exact_diff_sub(self, items: list[Any]) -> EquationNode:
+        m_expr, x_var, n_expr, y_var, rhs = (
+            items[0],
+            str(items[1]),
+            items[2],
+            str(items[3]),
+            items[4],
+        )
+        deriv = DerivativeNode(expr=SymbolNode(y_var), variable=x_var, order=1, partial=False)
+        lhs = BinaryOpNode(
+            op="-", left=m_expr, right=BinaryOpNode(op="*", left=n_expr, right=deriv)
+        )
+        return EquationNode(lhs=lhs, rhs=rhs, relation="=")
+
+    def rel_eq(self, items: list[Any]) -> EquationNode:
         lhs, rel_tok, rhs = items
         rel = _REL_NORM[str(rel_tok)]
         return EquationNode(lhs=lhs, rhs=rhs, relation=rel)
+
+    def equation(self, items: list[Any]) -> EquationNode:
+        return items[0]  # type: ignore[no-any-return]
 
     def add(self, items: list[Any]) -> BinaryOpNode:
         return BinaryOpNode(op="+", left=items[0], right=items[1])
@@ -114,6 +182,18 @@ class _AstTransformer(Transformer[Token, Any]):
     def pow(self, items: list[Any]) -> BinaryOpNode:
         return BinaryOpNode(op="^", left=items[0], right=items[1])
 
+    def factorial(self, items: list[Any]) -> FactorialNode:
+        return FactorialNode(operand=items[0])
+
+    def paren_fact(self, items: list[Any]) -> FactorialNode:
+        return FactorialNode(operand=items[0])
+
+    def sym_fact(self, items: list[Any]) -> FactorialNode:
+        return FactorialNode(operand=items[0])
+
+    def num_fact(self, items: list[Any]) -> FactorialNode:
+        return FactorialNode(operand=items[0])
+
     def maybe_pow_paren(self, items: list[Any]) -> ExprNode:
         return BinaryOpNode(op="^", left=items[0], right=items[1]) if len(items) == 2 else items[0]
 
@@ -135,6 +215,9 @@ class _AstTransformer(Transformer[Token, Any]):
 
     def abs_expr(self, items: list[Any]) -> FuncCallNode:
         return FuncCallNode(name="abs", args=(items[0],))
+
+    def det_call(self, items: list[Any]) -> FuncCallNode:
+        return FuncCallNode(name="det", args=(items[0],))
 
     def bound(self, items: list[Any]) -> ExprNode:
         return items[0]  # type: ignore[no-any-return]
@@ -168,6 +251,29 @@ class _AstTransformer(Transformer[Token, Any]):
     def indefinite_unit_integral(self, items: list[Any]) -> IntegralNode:
         return IntegralNode(integrand=NumberNode("1"), variable=str(items[0]))
 
+    def leibniz_first_deriv(self, items: list[Any]) -> DerivativeNode:
+        # [FRAC_CMD, op1, dep_var, op2, indep_var]
+        op1, dep_var, indep_var = str(items[1]), str(items[2]), str(items[4])
+        return DerivativeNode(
+            expr=SymbolNode(dep_var),
+            variable=indep_var,
+            order=1,
+            partial=(op1 == "\\partial"),
+        )
+
+    def leibniz_nth_deriv(self, items: list[Any]) -> DerivativeNode:
+        # [FRAC_CMD, op1, order1, dep_var, op2, indep_var, order2]
+        op1 = str(items[1])
+        order_str = str(items[2]).strip("{}")
+        dep_var = str(items[3])
+        indep_var = str(items[5])
+        return DerivativeNode(
+            expr=SymbolNode(dep_var),
+            variable=indep_var,
+            order=int(float(order_str)),
+            partial=(op1 == "\\partial"),
+        )
+
     def first_derivative(self, items: list[Any]) -> DerivativeNode:
         # [FRAC_CMD, op1, op2, var, expr]
         op1, var, expr = str(items[1]), str(items[3]), items[4]
@@ -186,6 +292,25 @@ class _AstTransformer(Transformer[Token, Any]):
             partial=(op1 == "\\partial"),
         )
 
+    def prime_deriv_at(self, items: list[Any]) -> DerivativeNode:
+        dep_var, primes, arg = str(items[0]), str(items[1]), items[2]
+        indep_var = arg.name if isinstance(arg, SymbolNode) else "x"
+        return DerivativeNode(
+            expr=SymbolNode(dep_var),
+            variable=indep_var,
+            order=len(primes),
+            partial=False,
+        )
+
+    def prime_deriv_bare(self, items: list[Any]) -> DerivativeNode:
+        dep_var, primes = str(items[0]), str(items[1])
+        return DerivativeNode(
+            expr=SymbolNode(dep_var),
+            variable="x",
+            order=len(primes),
+            partial=False,
+        )
+
     def dir_plus(self, _items: list[Any]) -> str:
         return "+"
 
@@ -202,6 +327,14 @@ class _AstTransformer(Transformer[Token, Any]):
             direction = "both"
             expr = items[2]
         return LimitNode(expr=expr, variable=var, target=target, direction=direction)
+
+    def series_normal(self, items: list[Any]) -> SeriesNode:
+        var, lower, upper, term = str(items[0]), items[1], items[2], items[3]
+        return SeriesNode(term=term, variable=var, lower=lower, upper=upper)
+
+    def series_swapped(self, items: list[Any]) -> SeriesNode:
+        upper, var, lower, term = items[0], str(items[1]), items[2], items[3]
+        return SeriesNode(term=term, variable=var, lower=lower, upper=upper)
 
     def inv_sup(self, _items: list[Any]) -> bool:
         return True
@@ -281,6 +414,9 @@ class _AstTransformer(Transformer[Token, Any]):
 
     def op_func(self, items: list[Any]) -> FuncCallNode:
         return FuncCallNode(name=str(items[0]), args=items[1])
+
+    def op_func_matrix(self, items: list[Any]) -> FuncCallNode:
+        return FuncCallNode(name=str(items[0]), args=(items[1],))
 
     def beta_func(self, items: list[Any]) -> FuncCallNode:
         return FuncCallNode(name="B", args=items[0])

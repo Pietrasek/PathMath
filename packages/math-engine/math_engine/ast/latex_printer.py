@@ -9,6 +9,7 @@ from math_engine.ast.nodes import (
     EquationNode,
     EvalBoundsNode,
     ExprNode,
+    FactorialNode,
     FracNode,
     FuncCallNode,
     IntegralNode,
@@ -16,9 +17,11 @@ from math_engine.ast.nodes import (
     MatrixNode,
     NumberNode,
     QuantityNode,
+    SeriesNode,
     SolutionSetNode,
     SqrtNode,
     SymbolNode,
+    SystemNode,
     TransformNode,
     UnaryOpNode,
     UnitNode,
@@ -145,6 +148,11 @@ def to_latex(node: ExprNode) -> str:
     if isinstance(node, FuncCallNode):
         if node.name == "abs" and len(node.args) == 1:
             return f"\\left|{to_latex(node.args[0])}\\right|"
+        if node.name == "det" and len(node.args) == 1:
+            return f"\\det\\left({to_latex(node.args[0])}\\right)"
+        if node.name == "y" or node.name.endswith("'"):
+            args = ", ".join(to_latex(arg) for arg in node.args)
+            return f"{node.name}\\left({args}\\right)"
         fn_name = _FUNC_MAP.get(node.name, f"\\operatorname{{{node.name}}}")
         sub = f"_{{{node.subscript}}}" if node.subscript else ""
         args = ", ".join(to_latex(arg) for arg in node.args)
@@ -182,6 +190,13 @@ def to_latex(node: ExprNode) -> str:
             else to_latex(node.expr)
         )
         return f"\\lim_{{{node.variable} \\to {to_latex(node.target)}{suffix}}} {body}"
+    if isinstance(node, SeriesNode):
+        body = (
+            f"\\left({to_latex(node.term)}\\right)"
+            if isinstance(node.term, BinaryOpNode) and node.term.op in ("+", "-")
+            else to_latex(node.term)
+        )
+        return f"\\sum_{{{node.variable}={to_latex(node.lower)}}}^{{{to_latex(node.upper)}}} {body}"
     if isinstance(node, TransformNode):
         op = _TRANSFORM_MAP[node.kind]
         return f"{op}\\left\\{{{to_latex(node.expr)}\\right\\}}"
@@ -205,6 +220,12 @@ def to_latex(node: ExprNode) -> str:
     if isinstance(node, EquationNode):
         rel = _REL_MAP[node.relation]
         return f"{to_latex(node.lhs)} {rel} {to_latex(node.rhs)}"
+    if isinstance(node, SystemNode):
+        return "; \\; ".join(to_latex(eq) for eq in node.equations)
+    if isinstance(node, FactorialNode):
+        if isinstance(node.operand, (NumberNode, SymbolNode, ConstantNode)):
+            return f"{to_latex(node.operand)}!"
+        return f"\\left({to_latex(node.operand)}\\right)!"
     if isinstance(node, SolutionSetNode):
         return node.latex_repr
     raise TypeError(f"Unsupported AST node: {type(node)!r}")

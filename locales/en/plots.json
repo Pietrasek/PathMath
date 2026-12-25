@@ -8,5 +8,8 @@
   "plots.export_png": "Export PNG",
   "plots.export_svg": "Export SVG",
   "plots.loading": "Loading plot…",
-  "plots.asymptote": "Vertical asymptote"
+  "plots.asymptote": "Vertical asymptote",
+  "plots.taylor.title": "Function and Taylor partial sums (up to order {n} at x0 = {x0})",
+  "plots.series.function": "f({var}) — function",
+  "plots.series.taylor_partial": "T_{n}(x) — Taylor polynomial"
 }

@@ -13,6 +13,7 @@ from math_engine.ast.nodes import (
     EquationNode,
     EvalBoundsNode,
     ExprNode,
+    FactorialNode,
     FracNode,
     FuncCallNode,
     IntegralNode,
@@ -20,9 +21,11 @@ from math_engine.ast.nodes import (
     MatrixNode,
     NumberNode,
     QuantityNode,
+    SeriesNode,
     SolutionSetNode,
     SqrtNode,
     SymbolNode,
+    SystemNode,
     TransformNode,
     UnaryOpNode,
     UnitNode,
@@ -125,6 +128,21 @@ def _node_to_canonical_data(node: ExprNode) -> dict[str, Any]:
             "l": _node_to_canonical_data(node.lhs),
             "r": _node_to_canonical_data(node.rhs),
         }
+    if isinstance(node, SeriesNode):
+        return {
+            "t": "ser",
+            "f": _node_to_canonical_data(node.term),
+            "v": node.variable,
+            "lo": _node_to_canonical_data(node.lower),
+            "hi": _node_to_canonical_data(node.upper),
+        }
+    if isinstance(node, SystemNode):
+        return {
+            "t": "sys",
+            "eqs": [_node_to_canonical_data(eq) for eq in node.equations],
+        }
+    if isinstance(node, FactorialNode):
+        return {"t": "fact", "x": _node_to_canonical_data(node.operand)}
     if isinstance(node, SolutionSetNode):
         return {
             "t": "solset",
@@ -160,7 +178,7 @@ def collect_symbols(node: ExprNode) -> set[str]:
     symbols: set[str] = set()
     if isinstance(node, (SymbolNode, VectorNode)):
         symbols.add(node.name)
-    elif isinstance(node, (IntegralNode, EvalBoundsNode, DerivativeNode, LimitNode)):
+    elif isinstance(node, (IntegralNode, EvalBoundsNode, DerivativeNode, LimitNode, SeriesNode)):
         symbols.add(node.variable)
     for child in _iter_children(node):
         symbols.update(collect_symbols(child))
@@ -209,6 +227,8 @@ def _iter_children(node: ExprNode) -> list[ExprNode]:
         return [node.expr]
     if isinstance(node, LimitNode):
         return [node.expr, node.target]
+    if isinstance(node, SeriesNode):
+        return [node.term, node.lower, node.upper]
     if isinstance(node, TransformNode):
         return [node.expr]
     if isinstance(node, MatrixNode):
@@ -219,6 +239,10 @@ def _iter_children(node: ExprNode) -> list[ExprNode]:
         return [node.expr, node.unit]
     if isinstance(node, EquationNode):
         return [node.lhs, node.rhs]
+    if isinstance(node, SystemNode):
+        return list(node.equations)
+    if isinstance(node, FactorialNode):
+        return [node.operand]
     if isinstance(node, SolutionSetNode):
         return list(node.solutions)
     return []

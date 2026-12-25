@@ -3,9 +3,27 @@
 
 start: statement
 
-statement: equation | expr
+statement: cases_system
+         | ode_ivp_system
+         | equation_system
+         | equation
+         | expr
 
-equation: expr REL_OP expr
+cases_system: "\\begin" "{" "cases" "}" cases_rows "\\end" "{" "cases" "}"
+cases_rows: equation ("\\\\" equation)*
+
+ode_ivp_system: equation (SYS_SEP ic_equation)+
+equation_system: equation (SYS_SEP equation)+
+SYS_SEP: ";" | ","
+
+ic_equation: ic_lhs "=" expr
+ic_lhs: VAR_NAME PRIMES "(" expr ")" -> ic_deriv_at
+      | VAR_NAME "(" expr ")" -> ic_val_at
+
+equation: "y" "(" VAR_NAME ")" "=" expr -> dep_func_eq
+        | expr "d" VAR_NAME "+" expr "d" VAR_NAME "=" expr -> exact_diff_add
+        | expr "d" VAR_NAME "-" expr "d" VAR_NAME "=" expr -> exact_diff_sub
+        | expr REL_OP expr -> rel_eq
 REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
 
 ?expr: add_expr
@@ -27,8 +45,11 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
            | "-" unary_expr -> neg
            | "+" unary_expr -> pos
 
-?pow_expr: atom
-         | atom "^" superscript -> pow
+?pow_expr: postfix_expr
+         | postfix_expr "^" superscript -> pow
+
+?postfix_expr: atom
+             | postfix_expr "!" -> factorial
 
 ?superscript: "{" expr "}"
             | atom
@@ -36,28 +57,37 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
 ?primary_implicit: frac
                  | sqrt
                  | abs_expr
+                 | det_expr
                  | func_call
                  | bessel_call
                  | integral
                  | derivative
+                 | prime_deriv
                  | limit_expr
+                 | series_expr
                  | transform_expr
                  | vector_op
                  | vector_expr
                  | matrix_expr
+                 | "(" expr ")" "!" -> paren_fact
                  | "(" expr ")" ("^" superscript)? -> maybe_pow_paren
                  | constant ("^" superscript)? -> maybe_pow_const
+                 | symbol "!" -> sym_fact
                  | symbol ("^" superscript)? -> maybe_pow_sym
+                 | number "!" -> num_fact
 
 ?atom: number
      | frac
      | sqrt
      | abs_expr
+     | det_expr
      | func_call
      | bessel_call
      | integral
      | derivative
+     | prime_deriv
      | limit_expr
+     | series_expr
      | transform_expr
      | vector_op
      | vector_expr
@@ -69,6 +99,9 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
      | symbol
 
 abs_expr: "|" expr "|"
+
+det_expr: "\\det" "(" expr ")" -> det_call
+        | "\\det" matrix_expr -> det_call
 
 frac: FRAC_CMD "{" expr "}" "{" expr "}"
 FRAC_CMD: "\\frac" | "\\dfrac" | "\\tfrac"
@@ -87,16 +120,25 @@ bound: "{" expr "}" | atom
 integral_body: expr diff_var
 diff_var: "d" VAR_NAME
 
-derivative: FRAC_CMD "{" DERIV_OP "}" "{" DERIV_OP VAR_NAME "}" expr -> first_derivative
-          | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" expr -> nth_derivative
+derivative.5: FRAC_CMD "{" DERIV_OP VAR_NAME "}" "{" DERIV_OP VAR_NAME "}" -> leibniz_first_deriv
+            | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE VAR_NAME "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" -> leibniz_nth_deriv
+            | FRAC_CMD "{" DERIV_OP "}" "{" DERIV_OP VAR_NAME "}" expr -> first_derivative
+            | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" expr -> nth_derivative
 DERIV_OP: "d" | "\\partial"
 INT_OR_BRACE: "{" NUMBER "}" | NUMBER
+
+prime_deriv: VAR_NAME PRIMES "(" expr ")" -> prime_deriv_at
+           | VAR_NAME PRIMES -> prime_deriv_bare
+PRIMES: /'{1,3}/
 
 limit_expr: "\\lim" "_" "{" VAR_NAME "\\to" expr limit_dir? "}" expr
 limit_dir: "^" "{" "+" "}" -> dir_plus
          | "^" "{" "-" "}" -> dir_minus
          | "^" "+" -> dir_plus
          | "^" "-" -> dir_minus
+
+series_expr: "\\sum" "_" "{" VAR_NAME "=" expr "}" "^" bound expr -> series_normal
+           | "\\sum" "^" bound "_" "{" VAR_NAME "=" expr "}" expr -> series_swapped
 
 transform_expr: "\\mathcal" "{" TRANSFORM_NAME "}" inv_sup? "\\{" expr "\\}" -> transform_braced
               | "\\mathcal" "{" TRANSFORM_NAME "}" inv_sup? "(" expr ")" -> transform_paren
@@ -124,6 +166,7 @@ func_call: "\\" KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow
          | "\\" KNOWN_FUNC ("_" subscript_val)? "(" arg_list ")" -> latex_func
          | "\\" KNOWN_FUNC abs_expr -> latex_func_abs
          | "\\operatorname" "{" OP_NAME "}" "(" arg_list ")" -> op_func
+         | "\\operatorname" "{" OP_NAME "}" matrix_expr -> op_func_matrix
          | "B" "(" arg_list ")" -> beta_func
          | "log" "_" subscript_val "(" arg_list ")" -> log_sub_func
          | KNOWN_FUNC "^" superscript "(" arg_list ")" -> latex_func_pow

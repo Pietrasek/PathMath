@@ -13,13 +13,16 @@ from math_engine.ast.nodes import (
     EquationNode,
     EvalBoundsNode,
     ExprNode,
+    FactorialNode,
     FracNode,
     FuncCallNode,
     IntegralNode,
     LimitNode,
     MatrixNode,
     QuantityNode,
+    SeriesNode,
     SqrtNode,
+    SystemNode,
     TransformNode,
     UnaryOpNode,
     VectorOpNode,
@@ -54,6 +57,24 @@ class SubstepDraft:
     substeps: tuple[SubstepDraft, ...] = ()
 
 
+class DomainRuleError(Exception):
+    """Raised by a rule when a mathematical domain precondition fails (e.g. singular matrix)."""
+
+    def __init__(
+        self,
+        code: str,
+        message_key: str,
+        message_params: dict[str, Any],
+        detail: str,
+        steps: tuple[SubstepDraft, ...] = (),
+    ) -> None:
+        super().__init__(detail)
+        self.code = code
+        self.message_key = message_key
+        self.message_params = message_params
+        self.steps = steps
+
+
 @dataclass(frozen=True, slots=True)
 class RuleApplication:
     after: ExprNode
@@ -62,6 +83,8 @@ class RuleApplication:
     equation_line_latex: str
     substeps: tuple[SubstepDraft, ...] = field(default_factory=tuple)
     domain_conditions_added: tuple[str, ...] = field(default_factory=tuple)
+    steps_override: tuple[SubstepDraft, ...] = field(default_factory=tuple)
+    is_terminal: bool = False
 
 
 class BaseRule(ABC):
@@ -184,6 +207,18 @@ def replace_first_matching(
         if hit_r is not None:
             return (EquationNode(lhs=node.lhs, rhs=hit_r[0], relation=node.relation), hit_r[1])
         return None
-    if isinstance(node, (IntegralNode, TransformNode, MatrixNode, QuantityNode, VectorOpNode)):
+    if isinstance(
+        node,
+        (
+            IntegralNode,
+            TransformNode,
+            MatrixNode,
+            QuantityNode,
+            VectorOpNode,
+            SeriesNode,
+            SystemNode,
+            FactorialNode,
+        ),
+    ):
         return None
     return None
