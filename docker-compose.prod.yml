@@ -1,0 +1,52 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    networks:
+      - frontend_net
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+
+  worker-fast:
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+
+  worker-heavy:
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ""
+      API_INTERNAL_URL: http://api:8000
+
+volumes:
+  caddy_data:
+  caddy_config:

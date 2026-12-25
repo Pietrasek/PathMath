@@ -1,4 +1,4 @@
-import { API_BASE_URL, fetchJobStatus } from "@/lib/api-client";
+import { buildApiUrl, fetchJobStatus } from "@/lib/api-client";
 import type { JobState, SolutionDocument } from "@shared/generated";
 
 export interface JobEventCallbacks {
@@ -74,7 +74,7 @@ export function subscribeJobEvents(
     return cleanup;
   }
 
-  source = new EventSource(`${API_BASE_URL}/api/v1/jobs/${encodeURIComponent(jobId)}/events`);
+  source = new EventSource(buildApiUrl(`/api/v1/jobs/${encodeURIComponent(jobId)}/events`));
   source.addEventListener("queued", () => callbacks.onStatus("queued"));
   source.addEventListener("running", () => callbacks.onStatus("running"));
   source.addEventListener("completed", () => {
