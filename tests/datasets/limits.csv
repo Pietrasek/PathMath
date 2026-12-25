@@ -1,0 +1,22 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+LIM-001,calculus_1d,"\lim_{x \to 3} (x^2 + 1)",,"10","calculus.limit.direct_substitution",default,limit,detailed,,,limits;direct_sub
+LIM-002,calculus_1d,"\lim_{x \to 2} (3x - 1)",,"5","calculus.limit.direct_substitution",default,limit,standard,,,limits;direct_sub
+LIM-003,calculus_1d,"\lim_{x \to 2} \frac{x^2 - 4}{x - 2}",,"4","calculus.limit.factor_cancel_0_over_0",default,limit,detailed,,,limits;factor_cancel
+LIM-004,calculus_1d,"\lim_{x \to 1} \frac{x^2 - 1}{x - 1}",,"2","calculus.limit.factor_cancel_0_over_0",default,limit,detailed,,,limits;factor_cancel
+LIM-005,calculus_1d,"\lim_{x \to 0} \frac{\sqrt{x + 1} - 1}{x}",,"\frac{1}{2}","calculus.limit.rationalize_conjugate",default,limit,detailed,,,limits;conjugate
+LIM-006,calculus_1d,"\lim_{x \to \infty} (\sqrt{x^2 + x} - x)",,"\frac{1}{2}","calculus.limit.rationalize_conjugate",default,limit,detailed,,,limits;conjugate;infinity
+LIM-007,calculus_1d,"\lim_{x \to \infty} \frac{2x^2 + 1}{x^2 - 3}",,"2","calculus.limit.divide_highest_power",default,limit,detailed,,,limits;highest_power
+LIM-008,calculus_1d,"\lim_{x \to \infty} \frac{3x + 2}{x^2 + 1}",,"0","calculus.limit.divide_highest_power",default,limit,detailed,,,limits;highest_power
+LIM-009,calculus_1d,"\lim_{x \to 0} \frac{\sin(x)}{x}",,"1","calculus.limit.special_trig",default,limit,detailed,,,limits;special;trig
+LIM-010,calculus_1d,"\lim_{x \to 0} \frac{\sin(3x)}{x}",,"3","calculus.limit.special_trig",default,limit,detailed,,,limits;special;trig
+LIM-011,calculus_1d,"\lim_{x \to 0} \frac{\tan(2x)}{x}",,"2","calculus.limit.special_trig",default,limit,detailed,,,limits;special;trig
+LIM-012,calculus_1d,"\lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x",,"e","calculus.limit.special_euler",default,limit,detailed,,,limits;special;euler
+LIM-013,calculus_1d,"\lim_{x \to \infty} \left(1 + \frac{2}{x}\right)^x",,"e^2","calculus.limit.special_euler",default,limit,detailed,,,limits;special;euler
+LIM-014,calculus_1d,"\lim_{x \to 0} \frac{e^x - 1}{x}",,"1","calculus.limit.special_log_exp",default,limit,detailed,,,limits;special;exp
+LIM-015,calculus_1d,"\lim_{x \to 0} \frac{\ln(1 + x)}{x}",,"1","calculus.limit.special_log_exp",default,limit,detailed,,,limits;special;ln
+LIM-016,calculus_1d,"\lim_{x \to 0} \frac{\log_{10}(1 + x)}{x}",,"\frac{1}{\ln(10)}","calculus.limit.special_log_exp",default,limit,detailed,,,limits;special;log10
+LIM-017,calculus_1d,"\lim_{x \to 0} \frac{\log(1 + x)}{x}",,"\frac{1}{\ln(10)}","calculus.limit.special_log_exp",log_base=log10,limit,detailed,,,limits;special;log_conv
+LIM-018,calculus_1d,"\lim_{x \to 0} \frac{e^{2x} - 1 - 2x}{x^2}",,"2","calculus.limit.lhopital",default,limit,detailed,,,limits;lhopital
+LIM-019,calculus_1d,"\lim_{x \to 0} \frac{\sin(x) - x}{x^3}",,"-\frac{1}{6}","calculus.limit.local_taylor",default,limit_taylor,detailed,,,limits;taylor
+LIM-020,calculus_1d,"\lim_{x \to 0^+} \frac{1}{x}",,"\infty","calculus.limit.one_sided",default,limit,detailed,,,limits;one_sided
+LIM-021,calculus_1d,"\lim_{x \to 0^-} \frac{1}{x}",,"-\infty","calculus.limit.one_sided",default,limit,detailed,,,limits;one_sided

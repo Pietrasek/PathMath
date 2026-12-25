@@ -88,7 +88,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    command: ["python", "-m", "app.worker_standby", "--pool", "fast"]
+    command: ["arq", "app.queue.arq_settings.FastWorkerSettings"]
     environment:
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -106,15 +106,15 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
-    mem_limit: 512m
-    cpus: 1.0
+    mem_limit: 768m
+    cpus: 1.5
     pids_limit: 64
 
   worker-heavy:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    command: ["python", "-m", "app.worker_standby", "--pool", "heavy"]
+    command: ["arq", "app.queue.arq_settings.HeavyWorkerSettings"]
     environment:
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -132,7 +132,7 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
-    mem_limit: 1024m
+    mem_limit: 1536m
     cpus: 1.5
     pids_limit: 64
 
@@ -151,6 +151,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+      - /app/apps/web/.next/cache
     security_opt:
       - no-new-privileges:true
     mem_limit: 512m

@@ -1,0 +1,39 @@
+"""Unicode and LaTeX spacing normalizer run before grammar parsing."""
+
+from __future__ import annotations
+
+import re
+
+_UNICODE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("\u2212", "-"),  # minus sign
+    ("\u2013", "-"),  # en dash
+    ("\u00d7", r"\cdot "),  # multiplication sign
+    ("\u00f7", "/"),  # division sign
+    ("\u00b7", r"\cdot "),  # middle dot
+    ("\u03c0", r"\pi "),
+    ("\u221e", r"\infty "),
+    ("\u2202", r"\partial "),
+    ("\u222b", r"\int "),
+    ("\u2207", r"\nabla "),
+    ("\u0393", r"\Gamma "),
+    ("\u03b6", r"\zeta "),
+    ("\u2264", r"\le "),
+    ("\u2265", r"\ge "),
+    ("\u2192", r"\to "),
+)
+
+_SPACING_CMDS_RE = re.compile(r"\\[,;:!]|\\quad|\\qquad")
+_LEFT_RIGHT_PAREN_RE = re.compile(r"\\left\s*([()\[\]|])|\\right\s*([()\[\]|])")
+_LEFT_RIGHT_BRACE_RE = re.compile(r"\\left\s*\\\{|\\right\s*\\\}")
+
+
+def normalize_latex(raw: str) -> str:
+    """Normalize Unicode math symbols and visual-only LaTeX wrappers safely."""
+    text = raw.strip()
+    for src, dst in _UNICODE_REPLACEMENTS:
+        text = text.replace(src, dst)
+    text = _SPACING_CMDS_RE.sub(" ", text)
+    text = _LEFT_RIGHT_BRACE_RE.sub(lambda m: r"\{" if "left" in m.group(0) else r"\}", text)
+    text = _LEFT_RIGHT_PAREN_RE.sub(lambda m: m.group(1) or m.group(2) or "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text

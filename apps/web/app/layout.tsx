@@ -1,8 +1,9 @@
+import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "MathDF++ (Sprint 00)",
-  description: "Bootstrap placeholder for deterministic symbolic and physics calculator.",
+  title: "MathDF++",
+  description: "Deterministic symbolic and physics step-by-step calculator.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

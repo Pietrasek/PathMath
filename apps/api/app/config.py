@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     # Missing-rule telemetry path (Decision 3A)
     telemetry_log_path: str = "/tmp/missing_rules.jsonl"  # noqa: S108
 
+    # Sprint 01 API / Cache / Middleware settings
+    sync_fast_path_sec: float = 1.5
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cache_ttl_solved_sec: int = 604800
+    cache_ttl_error_sec: int = 3600
+    rate_limit_rpm: int = 120
+
 
 def get_settings() -> Settings:
     return Settings()

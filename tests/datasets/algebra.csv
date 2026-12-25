@@ -1,0 +1,22 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+ALG-001,algebra,"\frac{2 + 4}{8}",,"\frac{3}{4}","algebra.const_eval;algebra.simplify_fraction",default,evaluate,detailed,,,algebra;arithmetic;fraction
+ALG-002,algebra,"x + 0",,"x","algebra.identity_zero_one",default,evaluate,standard,,,algebra;identity
+ALG-003,algebra,"x \cdot 1",,"x","algebra.identity_zero_one",default,evaluate,standard,,,algebra;identity
+ALG-004,algebra,"2x + 3x",,"5x","algebra.combine_like_terms",default,evaluate,standard,,,algebra;like_terms
+ALG-005,algebra,"(x + 3)^2",,"x^2 + 6x + 9","algebra.expand.binomial_square",default,expand,detailed,,,algebra;expand;binomial
+ALG-006,algebra,"(x - 2)^2",,"x^2 - 4x + 4","algebra.expand.binomial_square",default,expand,detailed,,,algebra;expand;binomial
+ALG-007,algebra,"2(x + 5)",,"2x + 10","algebra.expand.distributive",default,expand,detailed,,,algebra;expand;distributive
+ALG-008,algebra,"x^2 - 9",,"(x - 3)(x + 3)","algebra.factor.difference_of_squares",default,factor,detailed,,,algebra;factor;diff_sq
+ALG-009,algebra,"x^2 - 5x + 6",,"(x - 2)(x - 3)","algebra.factor.quadratic_trinomial",default,factor,detailed,,,algebra;factor;quadratic
+ALG-010,algebra,"\frac{x^2 - 1}{x - 1}","x!=1","x + 1","algebra.fraction.cancel_common_factor",default,evaluate,detailed,,,algebra;fraction;cancel
+ALG-011,algebra,"\frac{1}{x} + \frac{2}{x + 1}","x!=0","\frac{3x + 1}{x(x + 1)}","algebra.fraction.common_denominator",default,evaluate,detailed,,,algebra;fraction;lcd
+ALG-012,algebra,"\sqrt{18}",,"3\sqrt{2}","algebra.radical.simplify",default,evaluate,detailed,,,algebra;radical
+ALG-013,algebra,"\frac{1}{\sqrt{2} + 1}",,"\sqrt{2} - 1","algebra.radical.rationalize",default,evaluate,detailed,,,algebra;radical;conjugate
+ALG-014,algebra,"\ln(e^3)",,"3","algebra.log.special_values",default,evaluate,detailed,,,algebra;log;ln
+ALG-015,algebra,"\log(100)",,"2","algebra.log.special_values",log_base=log10,evaluate,detailed,,,algebra;log;log10
+ALG-016,algebra,"\log_{2}(8)",,"3","algebra.log.special_values",default,evaluate,detailed,,,algebra;log;base
+ALG-017,algebra,"2x + 3 = 7",,"x = 2","algebra.equation.linear",default,solve,detailed,,,algebra;equation;linear
+ALG-018,algebra,"x^2 - 5x + 6 = 0",,"x \in \left\{2, 3\right\}","algebra.equation.quadratic",default,solve,detailed,,,algebra;equation;quadratic
+ALG-019,algebra,"\frac{1}{x - 2} = 1",,"x = 3","algebra.equation.rational",default,solve,detailed,,,algebra;equation;rational
+ALG-020,algebra,"-2x + 4 > 0",,"x \in \left(-\infty, 2\right)","algebra.inequality.linear",default,inequality,detailed,,,algebra;inequality;linear
+ALG-021,algebra,"x^2 - 4 < 0",,"x \in \left(-2, 2\right)","algebra.inequality.quadratic",default,inequality,detailed,,,algebra;inequality;quadratic

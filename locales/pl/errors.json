@@ -4,5 +4,8 @@
   "errors.parse.invalid_syntax": "Niepoprawna składnia LaTeX na pozycji {position}.",
   "errors.security.limit_exceeded": "Przekroczono limit bezpieczeństwa ({limit_name}: maks. {max_value}).",
   "errors.compute.timeout": "Przekroczono limit czasu obliczeń ({timeout_sec} s).",
-  "errors.verification.failed": "Nie udało się automatycznie zweryfikować wyniku — obliczenie zostało odrzucone."
+  "errors.verification.failed": "Nie udało się automatycznie zweryfikować wyniku — obliczenie zostało odrzucone.",
+  "errors.unsupported.expression": "Ta operacja dla modułu {module} nie jest jeszcze obsługiwana.",
+  "errors.network.unavailable": "Nie udało się połączyć z API obliczeniowym.",
+  "errors.job.cancelled": "Zadanie obliczeniowe zostało anulowane."
 }

@@ -16,9 +16,16 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./*"],
-      "@shared/*": ["../../packages/shared-schemas/ts/*"]
+      "@shared/*": ["../../packages/shared-schemas/ts/*"],
+      "@locales/*": ["../../locales/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../../packages/shared-schemas/ts/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    "../../packages/shared-schemas/ts/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
 }

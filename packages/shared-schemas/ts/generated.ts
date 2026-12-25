@@ -7,6 +7,7 @@ export type LogBase = 'ln' | 'log10';
 export type ZTransformConvention = 'unilateral' | 'bilateral';
 export type DetailLevel = 'standard' | 'detailed';
 export type ClientLocale = 'pl' | 'en';
+export type JobState = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type SolutionStatus =
   | 'solved'
   | 'solved_with_fallback'
@@ -43,6 +44,12 @@ export interface ConventionProfile {
   z_transform?: "unilateral" | "bilateral";
 }
 
+export interface ConventionsCatalogResponse {
+  defaults: ConventionProfile;
+  physical_presets: Record<string, Array<AssumptionItem>>;
+  supported: Record<string, Array<string>>;
+}
+
 export interface SolveRequest {
   assumptions?: Array<AssumptionItem>;
   client_locale?: "pl" | "en";
@@ -58,6 +65,13 @@ export interface JobAcceptedResponse {
   job_id: string;
   status?: "queued" | "running";
   status_url: string;
+}
+
+export interface JobStatusResponse {
+  error?: string | null;
+  job_id: string;
+  result?: SolutionDocument | null;
+  status: "queued" | "running" | "completed" | "failed" | "cancelled";
 }
 
 export interface DimensionVector {
@@ -120,6 +134,20 @@ export interface VerificationResult {
 }
 
 export interface StepNode {
+  after_latex: string;
+  before_latex: string;
+  domain_conditions_added?: Array<string>;
+  equation_line_latex: string;
+  explanation_key: string;
+  explanation_params?: Record<string, unknown>;
+  granularity_min: "standard" | "detailed";
+  index: number;
+  level: number;
+  rule_category: string;
+  rule_id: string;
+  step_id: string;
+  substeps?: Array<StepNode>;
+  verification: VerificationResult;
 }
 
 export interface VerificationSummary {

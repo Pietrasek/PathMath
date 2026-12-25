@@ -7,8 +7,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from shared_schemas.conventions import AssumptionItem, ConventionProfile, DetailLevel
+from shared_schemas.solution import SolutionDocument
 
 ClientLocale = Literal["pl", "en"]
+JobState = Literal["queued", "running", "completed", "failed", "cancelled"]
 
 
 class SolveRequest(BaseModel):
@@ -35,3 +37,14 @@ class JobAcceptedResponse(BaseModel):
     status: Literal["queued", "running"] = "queued"
     status_url: str = Field(min_length=1)
     events_url: str = Field(min_length=1)
+
+
+class JobStatusResponse(BaseModel):
+    """Response payload for GET /api/v1/jobs/{job_id}."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str = Field(min_length=1, max_length=128)
+    status: JobState
+    result: SolutionDocument | None = None
+    error: str | None = None

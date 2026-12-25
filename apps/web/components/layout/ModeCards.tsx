@@ -1,0 +1,74 @@
+"use client";
+
+import { translate } from "@/lib/i18n";
+import type { ClientLocale } from "@shared/generated";
+import Link from "next/link";
+
+const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string }> = [
+  { id: "auto", labelKey: "ui.modes.auto", sample: "\\frac{2 + 4}{8}" },
+  { id: "algebra", labelKey: "ui.modes.algebra", sample: "x^2 - 5x + 6 = 0", href: "algebra" },
+  {
+    id: "limits",
+    labelKey: "ui.modes.limits",
+    sample: "\\lim_{x \\to 0} \\frac{\\sin(x)}{x}",
+    href: "limits",
+  },
+  {
+    id: "derivatives",
+    labelKey: "ui.modes.derivatives",
+    sample: "\\frac{d}{dx} \\log_{10}(x^2 + 1)",
+    href: "derivatives",
+  },
+  { id: "integrals", labelKey: "ui.modes.integrals", sample: "\\int_{0}^{\\infty} x^{3} e^{-ax} \\, dx" },
+  { id: "ode", labelKey: "ui.modes.ode", sample: "y' + y = 0" },
+  { id: "matrices", labelKey: "ui.modes.matrices", sample: "\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}" },
+  { id: "series", labelKey: "ui.modes.series", sample: "x + x" },
+  { id: "multivariable", labelKey: "ui.modes.multivariable", sample: "\\nabla \\times \\vec{F}" },
+  { id: "special_functions", labelKey: "ui.modes.special_functions", sample: "\\Gamma(4)" },
+  { id: "transforms", labelKey: "ui.modes.transforms", sample: "\\mathcal{F}\\{e^{-t}\\}" },
+  { id: "physics", labelKey: "ui.modes.physics", sample: "2\\,\\mathrm{kJ}" },
+];
+
+interface ModeCardsProps {
+  locale: ClientLocale;
+  selectedMode: string;
+  onSelect: (mode: string, sample: string) => void;
+}
+
+/** Hybrid topic mode selector + auto-detect bar (Decision 7A). */
+export function ModeCards({ locale, selectedMode, onSelect }: ModeCardsProps) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        {translate(locale, "ui.modes.heading")}
+      </h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        {MODES.map((mode) => {
+          const active = selectedMode === mode.id;
+          const classes = `rounded-lg border px-3 py-2 text-left text-xs font-medium transition ${
+            active
+              ? "border-blue-600 bg-blue-50 text-blue-800"
+              : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50"
+          }`;
+          if (mode.href) {
+            return (
+              <Link key={mode.id} href={`/${locale}/${mode.href}`} className={classes}>
+                {translate(locale, mode.labelKey)}
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => onSelect(mode.id, mode.sample)}
+              className={classes}
+            >
+              {translate(locale, mode.labelKey)}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

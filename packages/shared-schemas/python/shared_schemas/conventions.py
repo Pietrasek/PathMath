@@ -38,3 +38,13 @@ class ConventionProfile(BaseModel):
     log_base: LogBase = "ln"
     unit_system: Literal["SI"] = "SI"
     z_transform: ZTransformConvention = "unilateral"
+
+
+class ConventionsCatalogResponse(BaseModel):
+    """Metadata catalog returned by GET /api/v1/conventions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    defaults: ConventionProfile
+    supported: dict[str, list[str]]
+    physical_presets: dict[str, list[AssumptionItem]]

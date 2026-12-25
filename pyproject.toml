@@ -9,6 +9,7 @@ members = [
 dev = [
     "bandit>=1.8,<2",
     "httpx>=0.28,<1",
+    "hypothesis>=6.120,<7",
     "jsonschema>=4.23,<5",
     "mypy>=1.13,<2",
     "pytest>=8.3,<9",
@@ -40,6 +41,19 @@ mypy_path = [
     "packages/math-engine",
     "apps/api",
 ]
+
+[[tool.mypy.overrides]]
+module = [
+    "sympy",
+    "sympy.*",
+    "mpmath",
+    "mpmath.*",
+    "lark",
+    "lark.*",
+    "arq",
+    "arq.*",
+]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

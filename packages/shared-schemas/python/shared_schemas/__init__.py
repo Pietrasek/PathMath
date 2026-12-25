@@ -5,6 +5,7 @@ from shared_schemas.conventions import (
     AssumptionPredicate,
     AssumptionSource,
     ConventionProfile,
+    ConventionsCatalogResponse,
     DetailLevel,
     FourierConvention,
     ImaginaryUnit,
@@ -18,7 +19,13 @@ from shared_schemas.errors import (
     DimensionVector,
 )
 from shared_schemas.plots import PlotSpec, PlotType
-from shared_schemas.requests import ClientLocale, JobAcceptedResponse, SolveRequest
+from shared_schemas.requests import (
+    ClientLocale,
+    JobAcceptedResponse,
+    JobState,
+    JobStatusResponse,
+    SolveRequest,
+)
 from shared_schemas.solution import (
     DiagnosticsInfo,
     HealthResponse,
@@ -39,6 +46,7 @@ __all__ = [
     "AssumptionSource",
     "ClientLocale",
     "ConventionProfile",
+    "ConventionsCatalogResponse",
     "DetailLevel",
     "DiagnosticsInfo",
     "DimensionVector",
@@ -48,6 +56,8 @@ __all__ = [
     "HealthResponse",
     "ImaginaryUnit",
     "JobAcceptedResponse",
+    "JobState",
+    "JobStatusResponse",
     "LogBase",
     "PlotSpec",
     "PlotType",

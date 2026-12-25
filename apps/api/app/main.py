@@ -1,52 +1,67 @@
-"""FastAPI application factory (Sprint 00 health endpoint only)."""
+"""FastAPI application factory with v2 middleware hooks, Redis/ARQ lifespan, and v1 routes."""
 
 from __future__ import annotations
 
-import asyncio
-from typing import Literal
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Response, status
+from arq import create_pool
+from arq.connections import RedisSettings
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
+from app.api.v1 import conventions, health, jobs, solve
 from app.config import get_settings
-from math_engine import RULE_PACK_HASH
+from app.middleware.feature_gate import AllowAllFeatureGate
+from app.middleware.identity import AnonymousIdentityProvider
+from app.middleware.rate_limit import AntiDoSRedisRateLimiter
 from math_engine import __version__ as ENGINE_VERSION
-from shared_schemas import HealthResponse
 
 
-async def _check_redis(redis_url: str) -> Literal["ok", "unavailable"]:
-    client = Redis.from_url(redis_url, socket_connect_timeout=1.0, socket_timeout=1.0)
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    redis_client = Redis.from_url(settings.redis_url, socket_connect_timeout=1.5)
+    arq_pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+
+    app.state.redis_client = redis_client
+    app.state.arq_pool = arq_pool
+    app.state.identity_provider = AnonymousIdentityProvider()
+    app.state.rate_limiter = AntiDoSRedisRateLimiter(
+        redis_client, max_requests_per_minute=settings.rate_limit_rpm
+    )
+    app.state.feature_gate = AllowAllFeatureGate()
+
     try:
-        pong = await asyncio.wait_for(client.ping(), timeout=1.5)
-        return "ok" if pong else "unavailable"
-    except Exception:
-        return "unavailable"
+        yield
     finally:
-        await client.aclose()
+        await arq_pool.aclose()
+        await redis_client.aclose()
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
+    origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
+
     app = FastAPI(
         title="MathDF++ API",
         version=ENGINE_VERSION,
         description="Stateless symbolic and physics step-by-step calculator API (v1).",
+        lifespan=_lifespan,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins or ["http://localhost:3000"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept"],
     )
 
-    @app.get("/api/v1/health", response_model=HealthResponse, tags=["system"])
-    async def health(response: Response) -> HealthResponse:
-        settings = get_settings()
-        redis_status = await _check_redis(settings.redis_url)
-        overall: Literal["ok", "degraded"] = "ok" if redis_status == "ok" else "degraded"
-        if redis_status != "ok":
-            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-        return HealthResponse(
-            status=overall,
-            engine_version=ENGINE_VERSION,
-            rule_pack_hash=RULE_PACK_HASH,
-            redis=redis_status,
-            workers={"fast": "standby", "heavy": "standby"},
-        )
-
+    app.include_router(health.router, prefix="/api/v1")
+    app.include_router(conventions.router, prefix="/api/v1")
+    app.include_router(solve.router, prefix="/api/v1")
+    app.include_router(jobs.router, prefix="/api/v1")
     return app
 
 

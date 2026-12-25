@@ -1,0 +1,153 @@
+// Whitelisted LaTeX math & physics grammar for MathDF++ (Sprint 01)
+// Parsed with Earley to cleanly support implicit multiplication and LaTeX constructs.
+
+start: statement
+
+statement: equation | expr
+
+equation: expr REL_OP expr
+REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
+
+?expr: add_expr
+
+?add_expr: mul_expr
+         | add_expr "+" mul_expr -> add
+         | add_expr "-" mul_expr -> sub
+
+?mul_expr: unary_expr
+         | mul_expr "*" unary_expr -> mul
+         | mul_expr "\\cdot" unary_expr -> mul
+         | mul_expr "\\times" unary_expr -> mul
+         | mul_expr "/" unary_expr -> div
+         | mul_expr "\\div" unary_expr -> div
+         | mul_expr quantity_unit -> attach_unit
+         | mul_expr primary_implicit -> implicit_mul
+
+?unary_expr: pow_expr
+           | "-" unary_expr -> neg
+           | "+" unary_expr -> pos
+
+?pow_expr: atom
+         | atom "^" superscript -> pow
+
+?superscript: "{" expr "}"
+            | atom
+
+?primary_implicit: frac
+                 | sqrt
+                 | abs_expr
+                 | func_call
+                 | bessel_call
+                 | integral
+                 | derivative
+                 | limit_expr
+                 | transform_expr
+                 | vector_op
+                 | vector_expr
+                 | matrix_expr
+                 | "(" expr ")" ("^" superscript)? -> maybe_pow_paren
+                 | constant ("^" superscript)? -> maybe_pow_const
+                 | symbol ("^" superscript)? -> maybe_pow_sym
+
+?atom: number
+     | frac
+     | sqrt
+     | abs_expr
+     | func_call
+     | bessel_call
+     | integral
+     | derivative
+     | limit_expr
+     | transform_expr
+     | vector_op
+     | vector_expr
+     | matrix_expr
+     | quantity_unit
+     | "(" expr ")"
+     | "{" expr "}"
+     | constant
+     | symbol
+
+abs_expr: "|" expr "|"
+
+frac: FRAC_CMD "{" expr "}" "{" expr "}"
+FRAC_CMD: "\\frac" | "\\dfrac" | "\\tfrac"
+
+sqrt: "\\sqrt" "[" expr "]" "{" expr "}" -> nth_root
+    | "\\sqrt" "{" expr "}" -> sqrt_node
+
+integral: "\\int" "_" bound "^" bound integral_body -> definite_integral
+        | "\\int" integral_body -> indefinite_integral
+
+bound: "{" expr "}" | atom
+integral_body: expr diff_var
+diff_var: "d" VAR_NAME
+
+derivative: FRAC_CMD "{" DERIV_OP "}" "{" DERIV_OP VAR_NAME "}" expr -> first_derivative
+          | FRAC_CMD "{" DERIV_OP "^" INT_OR_BRACE "}" "{" DERIV_OP VAR_NAME "^" INT_OR_BRACE "}" expr -> nth_derivative
+DERIV_OP: "d" | "\\partial"
+INT_OR_BRACE: "{" NUMBER "}" | NUMBER
+
+limit_expr: "\\lim" "_" "{" VAR_NAME "\\to" expr limit_dir? "}" expr
+limit_dir: "^" "{" "+" "}" -> dir_plus
+         | "^" "{" "-" "}" -> dir_minus
+         | "^" "+" -> dir_plus
+         | "^" "-" -> dir_minus
+
+transform_expr: "\\mathcal" "{" TRANSFORM_NAME "}" inv_sup? "\\{" expr "\\}" -> transform_braced
+              | "\\mathcal" "{" TRANSFORM_NAME "}" inv_sup? "(" expr ")" -> transform_paren
+TRANSFORM_NAME: "F" | "L" | "Z"
+inv_sup: "^" "{" "-1" "}" | "^" "-1"
+
+vector_op: "\\nabla" "\\cdot" expr -> vop_div
+         | "\\nabla" "\\times" expr -> vop_curl
+         | "\\nabla" "^" "{" "2" "}" expr -> vop_laplacian
+         | "\\nabla" "^" "2" expr -> vop_laplacian
+         | "\\nabla" expr -> vop_grad
+
+vector_expr: "\\vec" "{" VAR_NAME "}"
+           | "\\mathbf" "{" VAR_NAME "}"
+
+matrix_expr: "\\begin" "{" MATRIX_ENV "}" matrix_rows "\\end" "{" MATRIX_ENV "}"
+MATRIX_ENV: "bmatrix" | "pmatrix" | "vmatrix"
+matrix_rows: matrix_row ("\\\\" matrix_row)*
+matrix_row: expr ("&" expr)*
+
+bessel_call: BESSEL_NAME "_" subscript_val "(" arg_list ")"
+BESSEL_NAME: "J" | "Y" | "I" | "K"
+
+func_call: "\\" KNOWN_FUNC ("_" subscript_val)? "(" arg_list ")" -> latex_func
+         | "\\operatorname" "{" OP_NAME "}" "(" arg_list ")" -> op_func
+         | "B" "(" arg_list ")" -> beta_func
+         | "log" "_" subscript_val "(" arg_list ")" -> log_sub_func
+         | KNOWN_FUNC "(" arg_list ")" -> bare_func
+
+KNOWN_FUNC: "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
+          | "arcsin" | "arccos" | "arctan"
+          | "sinh" | "cosh" | "tanh"
+          | "ln" | "log" | "exp" | "Gamma" | "zeta"
+OP_NAME: /[a-zA-Z]+/
+subscript_val: "{" /[^}]+/ "}" | /[a-zA-Z0-9+-]+/
+arg_list: expr ("," expr)*
+
+quantity_unit: UNIT_CMD "{" UNIT_TEXT "}"
+UNIT_CMD: "\\mathrm" | "\\text"
+UNIT_TEXT: /[^}]+/
+
+constant: "\\pi" -> const_pi
+        | "\\infty" -> const_infty
+        | "e" -> const_e
+        | "i" -> const_i
+        | "j" -> const_j
+
+symbol: GREEK_SYM -> greek_symbol
+      | VAR_NAME "_" subscript_val -> sub_symbol
+      | VAR_NAME -> simple_symbol
+
+GREEK_SYM: "\\alpha" | "\\theta" | "\\phi" | "\\omega" | "\\lambda"
+         | "\\mu" | "\\nu" | "\\rho" | "\\sigma" | "\\tau" | "\\psi" | "\\hbar"
+number: NUMBER
+NUMBER: /\d+(?:\.\d+)?/
+VAR_NAME: /[a-zA-Z]/
+
+%ignore /\s+/

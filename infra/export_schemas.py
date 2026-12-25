@@ -13,12 +13,14 @@ from pydantic import BaseModel
 from shared_schemas import (
     AssumptionItem,
     ConventionProfile,
+    ConventionsCatalogResponse,
     DiagnosticsInfo,
     DimensionalErrorDetail,
     DimensionalOperand,
     DimensionVector,
     HealthResponse,
     JobAcceptedResponse,
+    JobStatusResponse,
     PlotSpec,
     ProblemSpec,
     ResultSpec,
@@ -83,8 +85,12 @@ def _schema_to_ts(schema: dict[str, Any]) -> str:
 
 def _render_ts_interface(model: type[BaseModel]) -> str:
     schema = model.model_json_schema()
-    properties: dict[str, Any] = schema.get("properties", {})
-    required = set(schema.get("required", []))
+    if not schema.get("properties") and model.__name__ in schema.get("$defs", {}):
+        target_schema: dict[str, Any] = schema["$defs"][model.__name__]
+    else:
+        target_schema = schema
+    properties: dict[str, Any] = target_schema.get("properties", {})
+    required = set(target_schema.get("required", []))
     lines = [f"export interface {model.__name__} {{"]
     for prop_name in sorted(properties.keys()):
         prop_schema = properties[prop_name]
@@ -99,8 +105,10 @@ def build_ts_types() -> str:
     models: list[type[BaseModel]] = [
         AssumptionItem,
         ConventionProfile,
+        ConventionsCatalogResponse,
         SolveRequest,
         JobAcceptedResponse,
+        JobStatusResponse,
         DimensionVector,
         DimensionalOperand,
         DimensionalErrorDetail,
@@ -124,6 +132,7 @@ def build_ts_types() -> str:
         "export type ZTransformConvention = 'unilateral' | 'bilateral';\n"
         "export type DetailLevel = 'standard' | 'detailed';\n"
         "export type ClientLocale = 'pl' | 'en';\n"
+        "export type JobState = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';\n"
         "export type SolutionStatus =\n"
         "  | 'solved'\n"
         "  | 'solved_with_fallback'\n"

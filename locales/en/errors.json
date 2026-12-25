@@ -4,5 +4,8 @@
   "errors.parse.invalid_syntax": "Invalid LaTeX syntax at position {position}.",
   "errors.security.limit_exceeded": "Security limit exceeded ({limit_name}: max {max_value}).",
   "errors.compute.timeout": "Computation time limit exceeded ({timeout_sec} s).",
-  "errors.verification.failed": "Automatic verification failed — the computation was rejected."
+  "errors.verification.failed": "Automatic verification failed — the computation was rejected.",
+  "errors.unsupported.expression": "This operation is not yet supported for module {module}.",
+  "errors.network.unavailable": "Could not reach the computation API.",
+  "errors.job.cancelled": "The computation job was cancelled."
 }

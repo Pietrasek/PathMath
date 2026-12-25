@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "MathDF++ stateless FastAPI gateway (Sprint 00 health skeleton)"
 requires-python = ">=3.12"
 dependencies = [
+    "arq>=0.26,<1",
     "fastapi>=0.115,<1",
     "math-engine",
     "pydantic-settings>=2.6,<3",

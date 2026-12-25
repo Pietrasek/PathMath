@@ -7,10 +7,11 @@ RUN corepack enable
 FROM base AS builder
 WORKDIR /app
 
-COPY pnpm-workspace.yaml package.json ./
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY apps/web apps/web
 COPY packages/shared-schemas/ts packages/shared-schemas/ts
+COPY locales locales
 
 RUN pnpm install --filter web
 RUN pnpm --filter web build
