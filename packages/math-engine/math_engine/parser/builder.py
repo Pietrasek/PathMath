@@ -101,6 +101,9 @@ class _AstTransformer(Transformer[Token, Any]):
         eqs = [item for item in items if isinstance(item, EquationNode)]
         return SystemNode(equations=tuple(eqs))
 
+    def unit_convert(self, items: list[Any]) -> FuncCallNode:
+        return FuncCallNode(name="convert_unit", args=(items[0], items[1]))
+
     def ic_deriv_at(self, items: list[Any]) -> FuncCallNode:
         var_name, primes, arg = str(items[0]), str(items[1]), items[2]
         return FuncCallNode(name=f"{var_name}{primes}", args=(arg,))
@@ -174,6 +177,9 @@ class _AstTransformer(Transformer[Token, Any]):
 
     def attach_unit(self, items: list[Any]) -> QuantityNode:
         return QuantityNode(expr=items[0], unit=items[1])
+
+    def attach_unit_rhs(self, items: list[Any]) -> QuantityNode:
+        return QuantityNode(expr=BinaryOpNode(op="*", left=items[0], right=items[1]), unit=items[2])
 
     def neg(self, items: list[Any]) -> UnaryOpNode:
         return UnaryOpNode(op="-", operand=items[0])

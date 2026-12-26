@@ -15,5 +15,18 @@
   "errors.special.gamma_pole": "Funkcja Gamma ma biegun prosty w niedodatniej liczbie całkowitej z = {z}.",
   "errors.special.beta_pole": "Funkcja Beta ma biegun dla niedodatnich argumentów całkowitych ({x}, {y}).",
   "errors.special.zeta_pole": "Funkcja dzeta Riemanna ma biegun prosty w s = {s} (szereg Dirichleta jest zbieżny dla Re(s) > 1).",
-  "errors.special.bessel_singularity": "Funkcja Bessela {fn} ma osobliwość (rozbieżność) w punkcie x = 0."
+  "errors.special.bessel_singularity": "Funkcja Bessela {fn} ma osobliwość (rozbieżność) w punkcie x = 0.",
+  "errors.dimensional.mismatch_eq": "Niespójność wymiarowa w równaniu: lewa strona {lhs_expr} ma wymiar {lhs_dim}, a prawa strona {rhs_expr} ma wymiar {rhs_dim}.",
+  "errors.dimensional.dimensionless_arg_required": "Funkcja lub wykładnik {func} wymaga argumentu bezwymiarowego, otrzymano {arg_expr} o wymiarze {arg_dim}.",
+  "errors.dimensional.offset_temp_invalid_op": "Niepoprawna operacja na temperaturze offsetowej ({operation}): temperatury w °C/°F nie można mnożyć, dzielić, potęgować ani dodawać do siebie bez przejścia na K lub ΔK ({reason}).",
+  "errors.dimensional.mismatch_convert": "Nie można przeliczyć jednostki {src_unit} ({src_dim}) na {dst_unit} ({dst_dim}) — wymiary są niezgodne.",
+  "errors.dimensional.unknown_unit": "Nieznana lub nieobsługiwana jednostka fizyczna: {unit}.",
+  "errors.physics.missing_parameter": "Brak wymaganego parametru fizycznego: {param}.",
+  "errors.physics.mechanics.negative_time": "Czas nie może być ujemny (t = {t} s).",
+  "errors.physics.mechanics.negative_radicand": "Wyrażenie podpierwiastkowe {expr} jest ujemne w dziedzinie rzeczywistej.",
+  "errors.physics.mechanics.invalid_positive_param": "Parametr fizyczny {param} musi być dodatni.",
+  "errors.physics.thermo.nonpositive_kelvin": "Temperatura bezwzględna {symbol} musi być ściśle dodatnia w kelwinach (otrzymano {value} K).",
+  "errors.physics.thermo.invalid_carnot_temps": "W cyklu Carnota temperatura chłodnicy T_c ({tc} K) musi być niższa niż temperatura grzejnicy T_h ({th} K).",
+  "errors.physics.rlc.invalid_component_values": "Parametr obwodu RLC {param} = {value} musi być dodatni i poprawny.",
+  "errors.physics.qm.invalid_quantum_number": "Nieprawidłowa liczba kwantowa lub parametr n = {n} (wymagane n ≥ {min_n})."
 }

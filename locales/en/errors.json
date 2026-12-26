@@ -15,5 +15,18 @@
   "errors.special.gamma_pole": "The Gamma function has a simple pole at non-positive integer z = {z}.",
   "errors.special.beta_pole": "The Beta function has a pole for non-positive integer arguments ({x}, {y}).",
   "errors.special.zeta_pole": "The Riemann zeta function has a simple pole at s = {s} (the Dirichlet series converges for Re(s) > 1).",
-  "errors.special.bessel_singularity": "The Bessel function {fn} has a singularity at x = 0."
+  "errors.special.bessel_singularity": "The Bessel function {fn} has a singularity at x = 0.",
+  "errors.dimensional.mismatch_eq": "Dimensional mismatch in equation: left-hand side {lhs_expr} has dimension {lhs_dim}, while right-hand side {rhs_expr} has dimension {rhs_dim}.",
+  "errors.dimensional.dimensionless_arg_required": "Function or exponent {func} requires a dimensionless argument, got {arg_expr} with dimension {arg_dim}.",
+  "errors.dimensional.offset_temp_invalid_op": "Invalid operation on offset temperature ({operation}): °C/°F temperatures cannot be multiplied, divided, raised to a power, or added together without converting to K or ΔK ({reason}).",
+  "errors.dimensional.mismatch_convert": "Cannot convert unit {src_unit} ({src_dim}) to {dst_unit} ({dst_dim}) — incompatible dimensions.",
+  "errors.dimensional.unknown_unit": "Unknown or unsupported physical unit: {unit}.",
+  "errors.physics.missing_parameter": "Missing required physical parameter: {param}.",
+  "errors.physics.mechanics.negative_time": "Time cannot be negative (t = {t} s).",
+  "errors.physics.mechanics.negative_radicand": "Radicand {expr} is negative over the reals.",
+  "errors.physics.mechanics.invalid_positive_param": "Physical parameter {param} must be positive.",
+  "errors.physics.thermo.nonpositive_kelvin": "Absolute temperature {symbol} must be strictly positive in Kelvin (got {value} K).",
+  "errors.physics.thermo.invalid_carnot_temps": "In a Carnot cycle, cold reservoir T_c ({tc} K) must be strictly lower than hot reservoir T_h ({th} K).",
+  "errors.physics.rlc.invalid_component_values": "RLC circuit parameter {param} = {value} must be positive and valid.",
+  "errors.physics.qm.invalid_quantum_number": "Invalid quantum number or parameter n = {n} (required n ≥ {min_n})."
 }

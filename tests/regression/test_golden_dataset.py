@@ -362,6 +362,115 @@ def test_golden_dataset_row(
                     f"{case_id} ({detail_level}): got '{doc.result.latex}', "
                     f"expected '{row.expected_latex}'"
                 )
+    elif row.module.startswith("physics"):
+        for s in doc.steps:
+            assert s.verification.dimensional_ok is True, (
+                f"{case_id} ({detail_level}): step {s.step_id} missing dimensional_ok=True "
+                f"(got {s.verification})"
+            )
+            for sub in s.substeps:
+                assert sub.verification.dimensional_ok is True, (
+                    f"{case_id} ({detail_level}): substep {sub.step_id} missing dimensional_ok=True"
+                )
+        if row.expected_unit:
+            assert doc.result.unit == row.expected_unit, (
+                f"{case_id} ({detail_level}): expected unit '{row.expected_unit}', "
+                f"got '{doc.result.unit}'"
+            )
+        op_name = row.operation or ""
+        if row.module == "physics_rlc":
+            if "imaginary_unit=i" in row.convention:
+                assert doc.problem.conventions.imaginary_unit == "i", (
+                    f"{case_id}: expected explicit imaginary_unit='i'"
+                )
+            else:
+                assert doc.problem.conventions.imaginary_unit == "j", (
+                    f"{case_id}: expected default imaginary_unit='j' in RLC"
+                )
+            assert any(p.type == "bode_rlc" for p in doc.plots), (
+                f"{case_id} ({detail_level}): expected bode_rlc plot"
+            )
+            assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        elif row.module == "physics_qm_1d":
+            assert any(p.type == "wavefunction_1d" for p in doc.plots), (
+                f"{case_id} ({detail_level}): expected wavefunction_1d plot"
+            )
+            assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        elif op_name.startswith(("mechanics_", "thermo_")):
+            if doc.result.numeric_approx is not None and row.expected_latex:
+                assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}'"
+                )
+        elif row.module == "physics_curvilinear":
+            import sympy as sp
+
+            actual_n = _normalize_latex(doc.result.latex)
+            expected_n = _normalize_latex(row.expected_latex)
+            if actual_n != expected_n:
+                # Allow minor formatting differences like \cdot or \left/\right
+                a_clean = actual_n.replace(r"\cdot", "").replace(r"\;", "")
+                e_clean = expected_n.replace(r"\cdot", "").replace(r"\;", "")
+                assert a_clean == e_clean, (
+                    f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                    f"expected '{row.expected_latex}'"
+                )
+        elif row.operation == "dimensional_check":
+            assert _normalize_latex(doc.result.latex) == _normalize_latex(row.expected_latex), (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        elif row.expected_unit and row.operation != "solve_for":
+            # Compare numeric magnitude with expected_latex or symbolic form
+            from math_engine.physics.quantity import evaluate_quantity_ast
+            from math_engine.rules.base import RuleContext
+
+            r_ctx = RuleContext(
+                assumptions=assumption_ctx,
+                conventions=conventions,
+                detail_level=detail_level,
+                module=row.module,
+                operation=row.operation or "evaluate_with_units",
+            )
+            a_q, _ = evaluate_quantity_ast(parse_latex(doc.result.latex), r_ctx)
+            e_q, _ = evaluate_quantity_ast(parse_latex(row.expected_latex), r_ctx)
+            assert a_q.dim == e_q.dim, f"{case_id}: dim {a_q.dim} != {e_q.dim}"
+            import mpmath as mp
+            import sympy as sp
+
+            av = float(mp.re(sp.N(a_q.value, 25)))
+            ev = float(mp.re(sp.N(e_q.value, 25)))
+            assert abs(av - ev) <= max(1e-7, 1e-7 * abs(ev)), (
+                f"{case_id} ({detail_level}): {av} != {ev} "
+                f"(got '{doc.result.latex}', expected '{row.expected_latex}')"
+            )
+        elif row.operation.startswith("solve_for:") if row.operation else False:
+            from math_engine.ast.nodes import EquationNode
+
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            assert isinstance(actual_ast, EquationNode) and isinstance(expected_ast, EquationNode)
+            ver = verify_symbolic_equivalence(
+                actual_ast.rhs, expected_ast.rhs, assumption_ctx, conventions
+            )
+            assert ver.status == "passed", (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
+        else:
+            actual_ast = parse_latex(doc.result.latex)
+            expected_ast = parse_latex(row.expected_latex)
+            ver = verify_symbolic_equivalence(actual_ast, expected_ast, assumption_ctx, conventions)
+            assert ver.status == "passed", (
+                f"{case_id} ({detail_level}): got '{doc.result.latex}', "
+                f"expected '{row.expected_latex}'"
+            )
     elif row.operation == "indefinite_integral":
         assert "+ C" in doc.result.latex or "+C" in doc.result.latex.replace(" ", ""), (
             f"{case_id} ({detail_level}): missing '+ C' in result '{doc.result.latex}'"
@@ -404,9 +513,7 @@ def test_golden_dataset_row(
                 f"expected '{row.expected_latex}' (verify={ver})"
             )
 
-    if not is_fallback_case and not (
-        row.detail_level == "detailed" and detail_level == "standard"
-    ):
+    if not is_fallback_case and not (row.detail_level == "detailed" and detail_level == "standard"):
         used_rules = _collect_rule_ids(doc.steps)
         missing_rules = [r for r in row.required_rules if r not in used_rules]
         assert not missing_rules, (

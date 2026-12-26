@@ -1,12 +1,32 @@
 "use client";
 
 import { FallbackWarningBanner } from "@/components/layout/FallbackWarningBanner";
+import { DimensionalErrorCard } from "@/components/physics/DimensionalErrorCard";
 import { ExpandAllToggle } from "@/components/steps/ExpandAllToggle";
 import { KatexMath } from "@/components/steps/KatexMath";
 import { StepCard } from "@/components/steps/StepCard";
 import { translate } from "@/lib/i18n";
-import type { ClientLocale, SolutionDocument, StepNode } from "@shared/generated";
+import type { ClientLocale, DimensionVector, SolutionDocument, StepNode } from "@shared/generated";
 import { useEffect, useMemo, useState } from "react";
+
+function formatDimVectorBadge(dv: DimensionVector): string {
+  const parts: string[] = [];
+  const entries: Array<[string, number]> = [
+    ["L", Number(dv.L ?? 0)],
+    ["M", Number(dv.M ?? 0)],
+    ["T", Number(dv.T ?? 0)],
+    ["I", Number(dv.I ?? 0)],
+    ["Θ", Number(dv.Theta ?? 0)],
+    ["N", Number(dv.N ?? 0)],
+    ["J", Number(dv.J ?? 0)],
+  ];
+  for (const [label, exp] of entries) {
+    if (exp !== 0) {
+      parts.push(`${label}^${exp}`);
+    }
+  }
+  return parts.length > 0 ? `[${parts.join(" ")}]` : "[1]";
+}
 
 function collectIdsWithSubsteps(steps: StepNode[]): string[] {
   const ids: string[] = [];
@@ -100,18 +120,21 @@ export function StepList({ locale, document }: StepListProps) {
         />
       )}
 
-      {document.diagnostics.error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-        >
-          {translate(
-            locale,
-            document.diagnostics.error.message_key,
-            document.diagnostics.error.message_params,
-          )}
-        </div>
-      )}
+      {document.diagnostics.error &&
+        (document.status === "dimensional_error" ? (
+          <DimensionalErrorCard locale={locale} error={document.diagnostics.error} />
+        ) : (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          >
+            {translate(
+              locale,
+              document.diagnostics.error.message_key,
+              document.diagnostics.error.message_params,
+            )}
+          </div>
+        ))}
 
       {(document.steps ?? []).length > 0 && (
         <div className="space-y-3">
@@ -137,6 +160,29 @@ export function StepList({ locale, document }: StepListProps) {
           <div className="mt-2 overflow-x-auto text-xl">
             <KatexMath latex={document.result.latex} displayMode />
           </div>
+          {(document.result.unit ||
+            document.result.numeric_approx ||
+            document.result.dimension_vector) && (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              {document.result.unit && (
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-emerald-900">
+                  {translate(locale, "ui.physics.result_unit_label")}: {document.result.unit}
+                </span>
+              )}
+              {document.result.numeric_approx && (
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-emerald-900">
+                  {translate(locale, "ui.physics.result_approx_label")}: ≈{" "}
+                  {document.result.numeric_approx}
+                </span>
+              )}
+              {document.result.dimension_vector && (
+                <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-sky-900">
+                  {translate(locale, "ui.physics.result_dim_label")}:{" "}
+                  {formatDimVectorBadge(document.result.dimension_vector)}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

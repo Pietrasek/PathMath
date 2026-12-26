@@ -35,5 +35,14 @@
   "plots.special.series.bessel": "{kind}({nu}, x)",
   "plots.spectrum.title": "Amplitude & Phase Spectrum ({axis}, {convention})",
   "plots.series.amplitude": "Amplitude |F|",
-  "plots.series.phase": "Phase arg(F) [rad]"
+  "plots.series.phase": "Phase arg(F) [rad]",
+  "plots.bode_rlc.title": "RLC Bode plot ({topology}, f_0 = {f0} Hz, Q = {q})",
+  "plots.bode_rlc.magnitude": "Magnitude |H| [dB]",
+  "plots.bode_rlc.phase": "Phase ∠H [°]",
+  "plots.bode_rlc.resonance": "Resonance f_0 = {f0} Hz",
+  "plots.wavefunction_1d.well_title": "Infinite potential well — state n = {n}",
+  "plots.wavefunction_1d.qho_title": "Quantum harmonic oscillator — state n = {n}",
+  "plots.wavefunction_1d.psi": "Wavefunction ψ_n",
+  "plots.wavefunction_1d.prob": "Probability density |ψ_n|²",
+  "plots.wavefunction_1d.energy_level": "Energy level E_{n} ({energy})"
 }

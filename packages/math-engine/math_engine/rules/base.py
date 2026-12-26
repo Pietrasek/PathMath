@@ -30,7 +30,15 @@ from math_engine.ast.nodes import (
     VectorTupleNode,
 )
 from math_engine.context.assumptions import AssumptionContext
-from shared_schemas import ConventionProfile, DetailLevel, VerificationResult
+from shared_schemas import (
+    AssumptionItem,
+    ConventionProfile,
+    DetailLevel,
+    DimensionalOperand,
+    DimensionVector,
+    PlotSpec,
+    VerificationResult,
+)
 
 RulePhase = Literal["normalize", "transform", "evaluate", "simplify", "unit_convert"]
 
@@ -77,6 +85,26 @@ class DomainRuleError(Exception):
         self.steps = steps
 
 
+class DimensionalRuleError(Exception):
+    """Raised when SI dimensional homogeneity or offset-temperature rules are violated."""
+
+    def __init__(
+        self,
+        code: str,
+        message_key: str,
+        message_params: dict[str, Any],
+        detail: str,
+        operands: list[DimensionalOperand] | None = None,
+        steps: tuple[SubstepDraft, ...] = (),
+    ) -> None:
+        super().__init__(detail)
+        self.code = code
+        self.message_key = message_key
+        self.message_params = message_params
+        self.operands = operands
+        self.steps = steps
+
+
 @dataclass(frozen=True, slots=True)
 class RuleApplication:
     after: ExprNode
@@ -87,6 +115,13 @@ class RuleApplication:
     domain_conditions_added: tuple[str, ...] = field(default_factory=tuple)
     steps_override: tuple[SubstepDraft, ...] = field(default_factory=tuple)
     is_terminal: bool = False
+    result_unit: str | None = None
+    result_dimension_vector: DimensionVector | None = None
+    result_numeric_approx: str | None = None
+    result_simplified_latex: str | None = None
+    result_latex_override: str | None = None
+    assumptions_added: tuple[AssumptionItem, ...] = field(default_factory=tuple)
+    plots: tuple[PlotSpec, ...] = field(default_factory=tuple)
 
 
 class BaseRule(ABC):

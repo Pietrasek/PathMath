@@ -86,6 +86,8 @@ def parse_convention_spec(raw: str) -> ConventionProfile:
             kwargs["fourier"] = "engineering_freq"
         elif part in ("unilateral", "bilateral"):
             kwargs["z_transform"] = part
+        elif part in ("iso_physics", "math_us"):
+            kwargs["spherical"] = part
     return ConventionProfile(**kwargs)  # type: ignore[arg-type]
 
 

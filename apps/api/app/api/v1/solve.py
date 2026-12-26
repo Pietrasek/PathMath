@@ -145,7 +145,12 @@ async def solve(
     detected_module, detected_op = detect_module_and_operation(
         ast_node, payload.module, payload.operation
     )
-    effective_conventions = resolve_conventions(payload.conventions, detected_module)
+    explicit_imag = "imaginary_unit" in payload.conventions.model_fields_set
+    effective_conventions = resolve_conventions(
+        payload.conventions,
+        detected_module,
+        explicit_imaginary_unit=explicit_imag,
+    )
     cache_key = build_cache_key(
         engine_version=ENGINE_VERSION,
         rule_pack_hash=RULE_PACK_HASH,

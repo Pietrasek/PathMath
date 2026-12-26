@@ -35,5 +35,14 @@
   "plots.special.series.bessel": "{kind}({nu}, x)",
   "plots.spectrum.title": "Widmo amplitudowe i fazowe ({axis}, {convention})",
   "plots.series.amplitude": "Amplituda |F|",
-  "plots.series.phase": "Faza arg(F) [rad]"
+  "plots.series.phase": "Faza arg(F) [rad]",
+  "plots.bode_rlc.title": "Wykres Bodego RLC ({topology}, f_0 = {f0} Hz, Q = {q})",
+  "plots.bode_rlc.magnitude": "Moduł |H| [dB]",
+  "plots.bode_rlc.phase": "Faza ∠H [°]",
+  "plots.bode_rlc.resonance": "Rezonans f_0 = {f0} Hz",
+  "plots.wavefunction_1d.well_title": "Nieskończona studnia potencjału — stan n = {n}",
+  "plots.wavefunction_1d.qho_title": "Kwantowy oscylator harmoniczny — stan n = {n}",
+  "plots.wavefunction_1d.psi": "Funkcja falowa ψ_n",
+  "plots.wavefunction_1d.prob": "Gęstość prawdopodobieństwa |ψ_n|²",
+  "plots.wavefunction_1d.energy_level": "Poziom energii E_{n} ({energy})"
 }

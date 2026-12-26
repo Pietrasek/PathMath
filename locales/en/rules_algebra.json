@@ -29,6 +29,7 @@
   "rules.algebra.equation.standard_form": "Rewrite the equation in standard quadratic form ax^2 + bx + c = 0 (a = {a}, b = {b}, c = {c}).",
   "rules.algebra.equation.multiply_both_sides": "Multiply both sides of the equation by {factor}.",
   "rules.algebra.equation.divide_both_sides": "Divide both sides of the equation by {divisor}.",
+  "rules.algebra.equation.add_subtract_both_sides": "Subtract {term} from both sides of the equation.",
   "rules.algebra.equation.linear": "Solve the linear equation for {var}, obtaining {solution}.",
   "rules.algebra.equation.quadratic": "Solve the quadratic equation for {var} (Δ = {delta}).",
   "rules.algebra.equation.domain_restriction": "State the domain restriction for the rational equation: {condition}.",

@@ -19,8 +19,19 @@ from math_engine.ast.nodes import (
     SymbolNode,
 )
 from math_engine.context.assumptions import AssumptionContext
+from math_engine.plots.physics_plots import (
+    build_bode_rlc_plot,
+    build_wavefunction_1d_plot,
+)
 from math_engine.verifier.symbolic_sympy import ast_to_sympy
 from shared_schemas import ConventionProfile, PlotSpec
+
+__all__ = [
+    "MAX_PLOT_POINTS",
+    "build_bode_rlc_plot",
+    "build_plots_for_solution",
+    "build_wavefunction_1d_plot",
+]
 
 MAX_PLOT_POINTS = 1000
 _DEFAULT_SAMPLE_COUNT = 320

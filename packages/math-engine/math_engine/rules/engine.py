@@ -42,7 +42,13 @@ from math_engine.narration.port import OptionalNarrationPort
 from math_engine.parser.builder import LatexParseError, parse_latex
 from math_engine.parser.security_guard import SecurityGuardError, SecurityLimits
 from math_engine.plots.plot_spec_builder import build_plots_for_solution
-from math_engine.rules.base import DomainRuleError, RuleContext, SubstepDraft
+from math_engine.rules.base import (
+    DimensionalRuleError,
+    DomainRuleError,
+    RuleApplication,
+    RuleContext,
+    SubstepDraft,
+)
 from math_engine.rules.registry import RuleRegistry, build_default_registry
 from math_engine.serializer.solution_serializer import build_solution_document
 from math_engine.telemetry.missing_rules import record_missing_rule
@@ -68,7 +74,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.8.0"
+ENGINE_VERSION = "0.10.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:
@@ -240,6 +246,55 @@ def _route_special_check(node: ExprNode, requested_op: str | None) -> tuple[str,
     return None
 
 
+def _node_has_quantity(node: ExprNode) -> bool:
+    if isinstance(node, QuantityNode):
+        return True
+    if isinstance(node, BinaryOpNode):
+        return _node_has_quantity(node.left) or _node_has_quantity(node.right)
+    if isinstance(node, UnaryOpNode):
+        return _node_has_quantity(node.operand)
+    if isinstance(node, FracNode):
+        return _node_has_quantity(node.numerator) or _node_has_quantity(node.denominator)
+    if isinstance(node, SqrtNode):
+        return _node_has_quantity(node.radicand)
+    if isinstance(node, FuncCallNode):
+        return any(_node_has_quantity(a) for a in node.args)
+    if isinstance(node, EquationNode):
+        return _node_has_quantity(node.lhs) or _node_has_quantity(node.rhs)
+    if isinstance(node, SystemNode):
+        return any(_node_has_quantity(eq) for eq in node.equations)
+    return False
+
+
+_PHYSICS_OP_PREFIXES = (
+    "solve_for:",
+    "solve_for_with_units:",
+    "convert_unit",
+    "mechanics_",
+    "thermo_",
+    "rlc_",
+    "qm_",
+)
+_PHYSICS_OP_EXACT = frozenset(
+    {
+        "evaluate_with_units",
+        "dimensional_check",
+        "grad_cartesian",
+        "grad_cylindrical",
+        "grad_spherical",
+        "div_cartesian",
+        "div_cylindrical",
+        "div_spherical",
+        "curl_cartesian",
+        "curl_cylindrical",
+        "curl_spherical",
+        "laplacian_cartesian",
+        "laplacian_cylindrical",
+        "laplacian_spherical",
+    }
+)
+
+
 def detect_module_and_operation(
     node: ExprNode, requested_module: str, requested_op: str | None
 ) -> tuple[str, str]:
@@ -249,6 +304,28 @@ def detect_module_and_operation(
 
     module = requested_module
     op = requested_op or "evaluate"
+    if module.startswith("physics"):
+        if isinstance(node, FuncCallNode) and node.name == "convert_unit":
+            return module, requested_op or "convert_unit"
+        if isinstance(node, VectorOpNode):
+            return "physics_curvilinear", requested_op or f"{node.kind}_spherical"
+        if _node_has_quantity(node):
+            if isinstance(node, SystemNode):
+                return module, requested_op or "solve_for_with_units:v"
+            return module, requested_op or "evaluate_with_units"
+        return module, op
+    if requested_op and (
+        requested_op in _PHYSICS_OP_EXACT or requested_op.startswith(_PHYSICS_OP_PREFIXES)
+    ):
+        if requested_op.startswith("rlc_"):
+            return "physics_rlc", requested_op
+        if requested_op.startswith("thermo_"):
+            return "physics_thermo", requested_op
+        if requested_op.startswith("qm_"):
+            return "physics_qm_1d", requested_op
+        if requested_op.startswith("mechanics_"):
+            return "physics_mechanics", requested_op
+        return "physics_core", requested_op
     if module == "transforms":
         if isinstance(node, TransformNode):
             op = requested_op or node.kind
@@ -258,8 +335,14 @@ def detect_module_and_operation(
             op = requested_op or "laplace_ode"
         return module, op
     if module == "auto":
+        if isinstance(node, FuncCallNode) and node.name == "convert_unit":
+            return "physics_dimensional", requested_op or "convert_unit"
         if isinstance(node, FuncCallNode) and node.name == "laplaceode":
             return "transforms", requested_op or "laplace_ode"
+        if isinstance(node, SystemNode) and _node_has_quantity(node):
+            return "physics_mechanics", requested_op or "solve_for_with_units:v"
+        if _node_has_quantity(node):
+            return "physics_dimensional", requested_op or "evaluate_with_units"
         if isinstance(node, SystemNode):
             if any(_node_has_derivative(eq) for eq in node.equations):
                 module = "ode"
@@ -615,7 +698,12 @@ class StepEngine:
         started = time.perf_counter()
         assumption_ctx = AssumptionContext.from_list(assumptions or [])
         base_conventions = conventions or ConventionProfile()
-        effective_conventions = resolve_conventions(base_conventions, module)
+        explicit_imag = conventions is not None and "imaginary_unit" in conventions.model_fields_set
+        effective_conventions = resolve_conventions(
+            base_conventions,
+            module,
+            explicit_imaginary_unit=explicit_imag,
+        )
 
         try:
             ast_node = parse_latex(raw_latex, limits=self.security_limits)
@@ -679,7 +767,11 @@ class StepEngine:
             )
 
         detected_module, detected_op = detect_module_and_operation(ast_node, module, operation)
-        effective_conventions = resolve_conventions(base_conventions, detected_module)
+        effective_conventions = resolve_conventions(
+            base_conventions,
+            detected_module,
+            explicit_imaginary_unit=explicit_imag,
+        )
         canonical_latex = to_latex(ast_node)
         fingerprint = _compute_fingerprint(
             ENGINE_VERSION,
@@ -708,6 +800,7 @@ class StepEngine:
         lhopital_count = 0
         max_numeric_error: float | None = None
         rules = self.registry.list_rules()
+        terminal_app: RuleApplication | None = None
 
         for _ in range(self.max_steps):
             first_deriv = _find_first_derivative(current)
@@ -718,6 +811,10 @@ class StepEngine:
                     if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                         continue
                     if detected_module == "transforms" and rule.domain != "transforms":
+                        continue
+                    if detected_module.startswith("physics") and rule.domain != "physics":
+                        continue
+                    if not detected_module.startswith("physics") and rule.domain == "physics":
                         continue
                     if detected_module in ("ode", "multivar") and rule.rule_id.startswith(
                         "calculus.derivative."
@@ -755,6 +852,10 @@ class StepEngine:
                 if matched_rule is None and (first_deriv is not None or first_int is not None):
                     for rule in rules:
                         if detected_module == "transforms" and rule.domain != "transforms":
+                            continue
+                        if detected_module.startswith("physics") and rule.domain != "physics":
+                            continue
+                        if not detected_module.startswith("physics") and rule.domain == "physics":
                             continue
                         if rule.rule_id == "calculus.limit.lhopital" and lhopital_count >= 3:
                             continue
@@ -806,6 +907,59 @@ class StepEngine:
 
             try:
                 application = matched_rule.apply(current, ctx)
+            except DimensionalRuleError as exc:
+                err_steps_d: list[StepNode] = []
+                for draft in exc.steps:
+                    if detail_level == "standard" and draft.granularity_min == "detailed":
+                        continue
+                    s_idx = len(err_steps_d) + 1
+                    s_id = f"step_{s_idx:03d}"
+                    err_steps_d.append(
+                        StepNode(
+                            step_id=s_id,
+                            index=s_idx,
+                            level=0,
+                            rule_id=draft.rule_id,
+                            rule_category=draft.rule_category,
+                            granularity_min=draft.granularity_min,
+                            explanation_key=draft.explanation_key,
+                            explanation_params=dict(draft.explanation_params),
+                            before_latex=draft.before_latex,
+                            after_latex=draft.after_latex,
+                            equation_line_latex=draft.equation_line_latex,
+                            substeps=_convert_substeps(draft.substeps, s_id, 1, detail_level),
+                            domain_conditions_added=list(draft.domain_conditions_added),
+                            verification=draft.verification,
+                        )
+                    )
+                return build_solution_document(
+                    engine_version=ENGINE_VERSION,
+                    rule_pack_hash=self.rule_pack_hash,
+                    request_fingerprint=fingerprint,
+                    status="dimensional_error",
+                    raw_latex=raw_latex,
+                    canonical_latex=canonical_latex,
+                    module=detected_module,
+                    operation=detected_op,
+                    assumptions=assumption_ctx.as_sorted_list(),
+                    conventions=effective_conventions,
+                    detail_level=detail_level,
+                    result_latex=None,
+                    steps=err_steps_d,
+                    methods_used=sorted(methods_used | {"dimensional_vector"}),
+                    final_check_status="failed",
+                    all_steps_verified=False,
+                    max_numeric_error=None,
+                    execution_ms=int((time.perf_counter() - started) * 1000),
+                    worker_pool=worker_pool,  # type: ignore[arg-type]
+                    fallback_used=False,
+                    error=DimensionalErrorDetail(
+                        code=exc.code,
+                        message_key=exc.message_key,
+                        message_params=exc.message_params,
+                        operands=exc.operands,
+                    ),
+                )
             except DomainRuleError as exc:
                 err_steps: list[StepNode] = []
                 for draft in exc.steps:
@@ -981,6 +1135,7 @@ class StepEngine:
             visited_hashes.add(next_hash)
             current = application.after
             if application.is_terminal:
+                terminal_app = application
                 break
 
         # If an integral was not completely resolved (residual \int or EvalBoundsNode),
@@ -1141,13 +1296,33 @@ class StepEngine:
                         )
 
             domain_conditions = _collect_domain_conditions(steps)
-            plots = build_plots_for_solution(
-                ast_node,
-                current,
-                detected_module,
-                detected_op,
-                assumption_ctx,
-                effective_conventions,
+            if terminal_app is not None and terminal_app.domain_conditions_added:
+                for cond in terminal_app.domain_conditions_added:
+                    if cond not in domain_conditions:
+                        domain_conditions.append(cond)
+            final_assumptions = list(assumption_ctx.as_sorted_list())
+            if terminal_app is not None and terminal_app.assumptions_added:
+                existing_syms = {a.symbol for a in final_assumptions}
+                for item in terminal_app.assumptions_added:
+                    if item.symbol not in existing_syms:
+                        final_assumptions.append(item)
+                        existing_syms.add(item.symbol)
+            plots = (
+                list(terminal_app.plots)
+                if terminal_app is not None and terminal_app.plots
+                else build_plots_for_solution(
+                    ast_node,
+                    current,
+                    detected_module,
+                    detected_op,
+                    assumption_ctx,
+                    effective_conventions,
+                )
+            )
+            final_result_latex = (
+                terminal_app.result_latex_override
+                if terminal_app is not None and terminal_app.result_latex_override is not None
+                else to_latex(current)
             )
             doc = build_solution_document(
                 engine_version=ENGINE_VERSION,
@@ -1158,10 +1333,10 @@ class StepEngine:
                 canonical_latex=canonical_latex,
                 module=detected_module,
                 operation=detected_op,
-                assumptions=assumption_ctx.as_sorted_list(),
+                assumptions=final_assumptions,
                 conventions=effective_conventions,
                 detail_level=detail_level,
-                result_latex=to_latex(current),
+                result_latex=final_result_latex,
                 steps=steps,
                 methods_used=sorted(methods_used),
                 final_check_status="passed" if all_verified else "failed",
@@ -1172,6 +1347,16 @@ class StepEngine:
                 fallback_used=False,
                 domain_conditions=domain_conditions,
                 plots=plots,
+                simplified_latex=(
+                    terminal_app.result_simplified_latex if terminal_app is not None else None
+                ),
+                numeric_approx=(
+                    terminal_app.result_numeric_approx if terminal_app is not None else None
+                ),
+                unit=(terminal_app.result_unit if terminal_app is not None else None),
+                dimension_vector=(
+                    terminal_app.result_dimension_vector if terminal_app is not None else None
+                ),
             )
             return self.narration_port.enrich(doc)
 

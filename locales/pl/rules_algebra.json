@@ -29,6 +29,7 @@
   "rules.algebra.equation.standard_form": "Sprowadź równanie do postaci ogólnej ax^2 + bx + c = 0 (a = {a}, b = {b}, c = {c}).",
   "rules.algebra.equation.multiply_both_sides": "Pomnóż obie strony równania przez {factor}.",
   "rules.algebra.equation.divide_both_sides": "Podziel obie strony równania przez {divisor}.",
+  "rules.algebra.equation.add_subtract_both_sides": "Odejmij {term} od obu stron równania.",
   "rules.algebra.equation.linear": "Rozwiąż równanie liniowe względem {var}, otrzymując {solution}.",
   "rules.algebra.equation.quadratic": "Rozwiąż równanie kwadratowe względem {var} (Δ = {delta}).",
   "rules.algebra.equation.domain_restriction": "Wyznacz dziedzinę równania wymiernego: {condition}.",

@@ -25,6 +25,13 @@ _UNICODE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("\u2033", "''"),
     ("\u27e8", r"\langle "),
     ("\u27e9", r" \rangle"),
+    ("\u210f", r"\hbar "),
+    ("\u03b7", r"\eta "),
+    ("\u03c9", r"\omega "),
+    ("\u03b3", r"\gamma "),
+    ("\u03c8", r"\psi "),
+    ("\u03c6", r"\phi "),
+    ("\u03d5", r"\varphi "),
 )
 
 _SPACING_CMDS_RE = re.compile(r"\\[,;:!]|\\quad|\\qquad")
@@ -36,11 +43,34 @@ _FRAC_DIFF_RE = re.compile(
 )
 
 
+_TEMP_DEG_UNIT_RE = re.compile(
+    r"(?:\^\{\s*\\circ\s*\}|\^\\circ)\s*\\(?:mathrm|text)\{\s*([CF])\s*\}"
+)
+_STANDALONE_DEG_RE = re.compile(
+    r"(?<=[0-9)])\s*(?:\^\{\s*\\circ\s*\}|\^\\circ)(?!\s*\\(?:mathrm|text)\{)"
+)
+_UNIT_WRAPPER_RE = re.compile(r"(\\(?:mathrm|text))\{((?:[^{}]|\{[^{}]*\})*)\}")
+
+
+def _normalize_unit_content(match: re.Match[str]) -> str:
+    cmd = match.group(1)
+    body = match.group(2)
+    body = body.replace(r"\Omega", "Ω").replace(r"\mu", "μ").replace(r"\Delta", "Δ")
+    body = body.replace(r"\cdot", "·").replace(r"\times", "·")
+    body = re.sub(r"\^\{\s*\\circ\s*\}|\^\\circ", "°", body)
+    body = body.replace("{", "").replace("}", "")
+    body = re.sub(r"\s+", " ", body).strip()
+    return f"{cmd}{{{body}}}"
+
+
 def normalize_latex(raw: str) -> str:
     """Normalize Unicode math symbols and visual-only LaTeX wrappers safely."""
     text = raw.strip()
     for src, dst in _UNICODE_REPLACEMENTS:
         text = text.replace(src, dst)
+    text = _TEMP_DEG_UNIT_RE.sub(lambda m: f"\\mathrm{{°{m.group(1)}}}", text)
+    text = _STANDALONE_DEG_RE.sub(r"\\mathrm{deg}", text)
+    text = _UNIT_WRAPPER_RE.sub(_normalize_unit_content, text)
     text = _SPACING_CMDS_RE.sub(" ", text)
     text = _LEFT_RIGHT_ANGLE_RE.sub(
         lambda m: r"\langle " if "left" in m.group(0) else r" \rangle", text

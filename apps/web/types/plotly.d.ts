@@ -42,6 +42,7 @@ declare module "plotly.js-dist-min" {
     x1: number;
     y0: number;
     y1: number;
+    xref?: "paper" | "x";
     yref?: "paper" | "y";
     line?: {
       color?: string;
@@ -53,6 +54,7 @@ declare module "plotly.js-dist-min" {
   export interface PlotlyAnnotation {
     x: number;
     y: number;
+    xref?: "paper" | "x";
     yref?: "paper" | "y";
     text: string;
     showarrow?: boolean;
@@ -64,6 +66,7 @@ declare module "plotly.js-dist-min" {
   }
 
   export interface PlotlyAxis {
+    type?: "linear" | "log";
     title?: { text: string };
     range?: [number, number];
     domain?: [number, number];

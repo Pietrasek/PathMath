@@ -6,8 +6,11 @@ start: statement
 statement: cases_system
          | ode_ivp_system
          | equation_system
+         | unit_convert
          | equation
          | expr
+
+unit_convert: expr "\\to" quantity_unit
 
 cases_system: "\\begin" "{" "cases" "}" cases_rows "\\end" "{" "cases" "}"
 cases_rows: equation ("\\\\" equation)*
@@ -38,7 +41,7 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
          | mul_expr "\\times" unary_expr -> mul
          | mul_expr "/" unary_expr -> div
          | mul_expr "\\div" unary_expr -> div
-         | mul_expr quantity_unit -> attach_unit
+         | mul_expr primary_implicit quantity_unit -> attach_unit_rhs
          | mul_expr primary_implicit -> implicit_mul
 
 ?unary_expr: pow_expr
@@ -47,6 +50,7 @@ REL_OP: "=" | "<=" | ">=" | "\\leq" | "\\geq" | "\\le" | "\\ge" | "<" | ">"
 
 ?pow_expr: postfix_expr
          | postfix_expr "^" superscript -> pow
+         | pow_expr quantity_unit -> attach_unit
 
 ?postfix_expr: atom
              | postfix_expr "!" -> factorial
@@ -203,7 +207,7 @@ symbol: GREEK_SYM -> greek_symbol
       | VAR_NAME "_" subscript_val -> sub_symbol
       | VAR_NAME -> simple_symbol
 
-GREEK_SYM: "\\alpha" | "\\theta" | "\\phi" | "\\omega" | "\\lambda"
+GREEK_SYM: "\\alpha" | "\\gamma" | "\\eta" | "\\theta" | "\\phi" | "\\varphi" | "\\omega" | "\\lambda"
          | "\\mu" | "\\nu" | "\\rho" | "\\sigma" | "\\tau" | "\\psi" | "\\hbar"
 number: NUMBER
 NUMBER: /\d+(?:\.\d+)?/

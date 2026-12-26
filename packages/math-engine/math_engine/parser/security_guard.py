@@ -95,6 +95,13 @@ ALLOWED_LATEX_COMMANDS: frozenset[str] = frozenset(
         "langle",
         "rangle",
         "mapsto",
+        "circ",
+        "degree",
+        "eta",
+        "varphi",
+        "varepsilon",
+        "pm",
+        "mp",
     }
 )
 

@@ -8,6 +8,7 @@ from shared_schemas import (
     DetailLevel,
     DiagnosticsInfo,
     DimensionalErrorDetail,
+    DimensionVector,
     PlotSpec,
     ProblemSpec,
     ResultSpec,
@@ -47,15 +48,19 @@ def build_solution_document(
     error: DimensionalErrorDetail | None = None,
     domain_conditions: list[str] | None = None,
     plots: list[PlotSpec] | None = None,
+    simplified_latex: str | None = None,
+    numeric_approx: str | None = None,
+    unit: str | None = None,
+    dimension_vector: DimensionVector | None = None,
 ) -> SolutionDocument:
     """Construct a fully validated, language-independent SolutionDocument v1.0.0."""
     result_spec = (
         ResultSpec(
             latex=result_latex,
-            simplified_latex=result_latex,
-            numeric_approx=None,
-            unit=None,
-            dimension_vector=None,
+            simplified_latex=simplified_latex if simplified_latex is not None else result_latex,
+            numeric_approx=numeric_approx,
+            unit=unit,
+            dimension_vector=dimension_vector,
             domain_conditions=domain_conditions or [],
         )
         if result_latex is not None

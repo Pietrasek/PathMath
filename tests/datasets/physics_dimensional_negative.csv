@@ -1,0 +1,15 @@
+id,module,latex_input,assumptions,expected_latex,required_rules,convention,operation,detail_level,expected_unit,expected_error_code,tags
+DIM-001,physics_dimensional,"10\,\mathrm{m/s} + 2\,\mathrm{m/s^2} \cdot (3\,\mathrm{s})^2",,,,default,evaluate_with_units,standard,,DIMENSIONAL_MISMATCH_ADD,smoke;physics;negative;dimensional_error
+DIM-002,physics_dimensional,"5\,\mathrm{N} + 3\,\mathrm{J}",,,,default,evaluate_with_units,standard,,DIMENSIONAL_MISMATCH_ADD,physics;negative;dimensional_error
+DIM-003,physics_dimensional,"10\,\mathrm{m} + 2\,\mathrm{s}",,,,default,evaluate_with_units,standard,,DIMENSIONAL_MISMATCH_ADD,physics;negative;dimensional_error
+DIM-004,physics_dimensional,"4\,\mathrm{kg} - 2\,\mathrm{m}",,,,default,evaluate_with_units,standard,,DIMENSIONAL_MISMATCH_ADD,physics;negative;dimensional_error
+DIM-005,physics_dimensional,"F = m v",,,,default,dimensional_check,standard,,DIMENSIONAL_MISMATCH_EQ,physics;negative;dimensional_error
+DIM-006,physics_dimensional,"E_k = m v",,,,default,dimensional_check,standard,,DIMENSIONAL_MISMATCH_EQ,physics;negative;dimensional_error
+DIM-007,physics_dimensional,"5\,\mathrm{m} = 5\,\mathrm{s}",,,,default,dimensional_check,standard,,DIMENSIONAL_MISMATCH_EQ,physics;negative;dimensional_error
+DIM-008,physics_dimensional,"\exp(5\,\mathrm{s})",,,,default,evaluate_with_units,standard,,DIMENSIONLESS_ARG_REQUIRED,physics;negative;dimensional_error
+DIM-009,physics_dimensional,"\ln(2\,\mathrm{m})",,,,default,evaluate_with_units,standard,,DIMENSIONLESS_ARG_REQUIRED,physics;negative;dimensional_error
+DIM-010,physics_dimensional,"\sin(3\,\mathrm{m})",,,,default,evaluate_with_units,standard,,DIMENSIONLESS_ARG_REQUIRED,physics;negative;dimensional_error
+DIM-011,physics_dimensional,"20^\circ\mathrm{C} \cdot 2",,,,default,evaluate_with_units,standard,,OFFSET_TEMP_INVALID_OP,physics;negative;temperature
+DIM-012,physics_dimensional,"20^\circ\mathrm{C} + 10^\circ\mathrm{C}",,,,default,evaluate_with_units,standard,,OFFSET_TEMP_INVALID_OP,physics;negative;temperature
+DIM-013,physics_dimensional,"(20^\circ\mathrm{C})^2",,,,default,evaluate_with_units,standard,,OFFSET_TEMP_INVALID_OP,physics;negative;temperature
+DIM-014,physics_dimensional,"10\,\mathrm{m} \to \mathrm{s}",,,,default,convert_unit,standard,,DIMENSIONAL_MISMATCH_CONVERT,physics;negative;dimensional_error

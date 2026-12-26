@@ -56,7 +56,42 @@ const MODES: Array<{ id: string; labelKey: string; sample: string; href?: string
     sample: "\\mathcal{F}\\{e^{-2|t|}\\}",
     href: "transforms",
   },
-  { id: "physics", labelKey: "ui.modes.physics", sample: "2\\,\\mathrm{kJ}" },
+  {
+    id: "physics",
+    labelKey: "ui.modes.physics",
+    sample: "E_k = \\frac{1}{2} m v^2; E_k = 2\\,\\mathrm{kJ}; m = 500\\,\\mathrm{g}",
+    href: "physics/formula-units",
+  },
+  {
+    id: "physics_vectors",
+    labelKey: "ui.modes.physics_vectors",
+    sample: "\\nabla^2 (r^2 \\cos(\\theta))",
+    href: "physics/vector-operators",
+  },
+  {
+    id: "physics_mechanics",
+    labelKey: "ui.modes.physics_mechanics",
+    sample: "v_0 = 5\\,\\mathrm{m/s}; a = 2\\,\\mathrm{m/s^2}; t = 4\\,\\mathrm{s}",
+    href: "physics/mechanics",
+  },
+  {
+    id: "physics_thermo",
+    labelKey: "ui.modes.physics_thermo",
+    sample: "T_c = 27^\\circ\\mathrm{C}; T_h = 327^\\circ\\mathrm{C}",
+    href: "physics/thermo",
+  },
+  {
+    id: "physics_rlc",
+    labelKey: "ui.modes.physics_rlc",
+    sample: "R = 100\\,\\mathrm{\\Omega}; L = 10\\,\\mathrm{mH}; C = 1\\,\\mathrm{\\mu F}; \\omega = 10000\\,\\mathrm{rad/s}",
+    href: "physics/rlc",
+  },
+  {
+    id: "physics_qm_1d",
+    labelKey: "ui.modes.physics_qm_1d",
+    sample: "n = 1; L = 1\\,\\mathrm{nm}",
+    href: "physics/qm-1d",
+  },
 ];
 
 interface ModeCardsProps {
