@@ -9,6 +9,18 @@ const PlotCanvasClient = dynamic(
   { ssr: false },
 );
 
+const SUPPORTED_PLOT_TYPES: ReadonlySet<PlotSpec["type"]> = new Set([
+  "cartesian_2d",
+  "cartesian_2d_area",
+  "surface_3d",
+  "contour_2d",
+  "vector_field_2d",
+  "vector_field_3d",
+  "spectrum_amp_phase",
+  "bode_rlc",
+  "wavefunction_1d",
+]);
+
 interface PlotRendererProps {
   locale: ClientLocale;
   plots: PlotSpec[];
@@ -24,12 +36,7 @@ export function PlotRenderer({ locale, plots }: PlotRendererProps) {
     <section className="space-y-3" aria-label={translate(locale, "plots.section_heading")}>
       {plots.map((plot) => (
         <div key={plot.plot_id}>
-          {plot.type === "cartesian_2d" ||
-          plot.type === "cartesian_2d_area" ||
-          plot.type === "surface_3d" ||
-          plot.type === "contour_2d" ||
-          plot.type === "vector_field_2d" ||
-          plot.type === "vector_field_3d" ? (
+          {SUPPORTED_PLOT_TYPES.has(plot.type) ? (
             <PlotCanvasClient plot={plot} locale={locale} />
           ) : (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">

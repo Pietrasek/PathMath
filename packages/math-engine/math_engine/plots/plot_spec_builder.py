@@ -388,7 +388,10 @@ def build_plots_for_solution(
     if lo_sp is not None and hi_sp is not None and shade_lo is not None and shade_hi is not None:
         fx, fy = _sample_curve(f_sp, var, x_min, x_max, _DEFAULT_SAMPLE_COUNT, asymptotes)
         sx, sy = _sample_curve(f_sp, var, shade_lo, shade_hi, 220, asymptotes)
-        y_range = _compute_y_range([fy, sy])
+        if not is_improper and any(v is not None and math.isfinite(v) for v in sy):
+            y_range = _compute_y_range([sy, [0.0]])
+        else:
+            y_range = _compute_y_range([fy, sy])
         annotations: list[dict[str, Any]] = [
             {
                 "kind": "vertical_asymptote",

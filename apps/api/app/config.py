@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from shared_schemas import FourierConvention, LogBase, SphericalConvention
@@ -18,7 +21,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     log_level: str = "INFO"
-    api_host: str = "0.0.0.0"
+    api_host: str = "127.0.0.1"
     api_port: int = 8000
     redis_url: str = "redis://redis:6379/0"
 
@@ -40,7 +43,7 @@ class Settings(BaseSettings):
     max_matrix_size: int = 8
 
     # Missing-rule telemetry path (Decision 3A)
-    telemetry_log_path: str = "/tmp/missing_rules.jsonl"  # noqa: S108
+    telemetry_log_path: str = str(Path(tempfile.gettempdir()) / "missing_rules.jsonl")
 
     # Sprint 01 API / Cache / Middleware settings
     sync_fast_path_sec: float = 1.5

@@ -85,7 +85,15 @@ def fmt_float(val: float, sig: int = 6) -> str:
         return "0"
     abs_v = abs(val)
     if abs_v >= 1e5 or abs_v < 1e-3:
-        return f"{val:.{sig - 1}e}"
+        sci = f"{val:.{sig - 1}e}"
+        mantissa_raw, exp_raw = sci.split("e")
+        exp = int(exp_raw)
+        mantissa = mantissa_raw.rstrip("0").rstrip(".")
+        if mantissa == "1":
+            return f"10^{{{exp}}}"
+        if mantissa == "-1":
+            return f"-10^{{{exp}}}"
+        return f"{mantissa} \\cdot 10^{{{exp}}}"
     if abs(val - round(val)) < 1e-9:
         return str(int(round(val)))
     return f"{val:.{sig}g}"

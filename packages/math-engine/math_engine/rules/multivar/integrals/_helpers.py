@@ -78,13 +78,19 @@ def integrate_layer_steps(
             f"\\int_{{{fmt_sp(lo_sp)}}}^{{{fmt_sp(hi_sp)}}} "
             f"\\left({fmt_sp(integrand_sp)}\\right) \\, d{var.name}"
         )
-        held_str = ", ".join(held_vars) if held_vars else "\\emptyset"
+        if held_vars:
+            held_str = ", ".join(held_vars)
+            layer_key = "rules.multivar.integral.layer_eval"
+            layer_params = {"layer": layer_label, "var": var.name, "held": held_str}
+        else:
+            layer_key = "rules.multivar.integral.layer_eval_outer"
+            layer_params = {"layer": layer_label, "var": var.name}
         return (
             val,
             make_mv_int_step(
                 "multivar.integral.layer_eval",
-                "rules.multivar.integral.layer_eval",
-                {"layer": layer_label, "var": var.name, "held": held_str},
+                layer_key,
+                layer_params,
                 int_lx,
                 fmt_sp(val),
                 f"{int_lx} = {fmt_sp(val)}",
@@ -102,13 +108,23 @@ def integrate_layer_steps(
     bounds_lx = f"\\left[{anti_lx}\\right]_{{{fmt_sp(lo_sp)}}}^{{{fmt_sp(hi_sp)}}}"
     sub_lx = f"\\left({fmt_sp(upper_raw)}\\right) - \\left({fmt_sp(lower_raw)}\\right)"
     val_lx = fmt_sp(val)
-    held_str = ", ".join(held_vars) if held_vars else "\\emptyset"
+    if held_vars:
+        held_str = ", ".join(held_vars)
+        anti_key = "rules.multivar.integral.antiderivative"
+        anti_params = {"var": var.name, "held": held_str}
+        layer_key = "rules.multivar.integral.layer_eval"
+        layer_params = {"layer": layer_label, "var": var.name, "held": held_str}
+    else:
+        anti_key = "rules.multivar.integral.antiderivative_outer"
+        anti_params = {"var": var.name}
+        layer_key = "rules.multivar.integral.layer_eval_outer"
+        layer_params = {"layer": layer_label, "var": var.name}
 
     substeps = (
         make_mv_int_step(
             "multivar.integral.antiderivative",
-            "rules.multivar.integral.antiderivative",
-            {"var": var.name, "held": held_str},
+            anti_key,
+            anti_params,
             int_lx,
             bounds_lx,
             f"\\int \\left({fmt_sp(integrand_sp)}\\right) \\, d{var.name} = {anti_lx}",
@@ -126,8 +142,8 @@ def integrate_layer_steps(
     )
     step = make_mv_int_step(
         "multivar.integral.layer_eval",
-        "rules.multivar.integral.layer_eval",
-        {"layer": layer_label, "var": var.name, "held": held_str},
+        layer_key,
+        layer_params,
         int_lx,
         val_lx,
         f"{int_lx} = {bounds_lx} = {val_lx}",

@@ -74,7 +74,7 @@ from shared_schemas import (
 
 MAX_STEPS = 80
 MAX_SUBSTEP_DEPTH = 4
-ENGINE_VERSION = "0.10.0"
+ENGINE_VERSION = "1.0.0"
 
 
 def _is_neg_one_exponent(node: ExprNode) -> bool:

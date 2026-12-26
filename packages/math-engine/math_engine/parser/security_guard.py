@@ -6,8 +6,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from math_engine.ast.hashing import ast_depth, collect_symbols, max_matrix_dims
-from math_engine.ast.nodes import ExprNode
+from math_engine.ast.hashing import _iter_children, ast_depth, collect_symbols, max_matrix_dims
+from math_engine.ast.nodes import BinaryOpNode, ExprNode, NumberNode, UnaryOpNode
 
 ALLOWED_LATEX_COMMANDS: frozenset[str] = frozenset(
     {
@@ -114,6 +114,8 @@ class SecurityLimits:
     max_ast_depth: int = 32
     max_unique_symbols: int = 16
     max_matrix_size: int = 8
+    max_power_nesting: int = 4
+    max_literal_exponent: int = 10_000
 
 
 class SecurityGuardError(ValueError):
@@ -162,8 +164,51 @@ def validate_raw_input(raw: str, limits: SecurityLimits) -> None:
             )
 
 
+def _numeric_literal_value(node: ExprNode) -> float | None:
+    if isinstance(node, NumberNode):
+        try:
+            return float(node.value)
+        except ValueError:
+            return None
+    if isinstance(node, UnaryOpNode) and node.op in ("+", "-"):
+        inner = _numeric_literal_value(node.operand)
+        if inner is None:
+            return None
+        return -inner if node.op == "-" else inner
+    return None
+
+
+def _max_power_nesting(node: ExprNode, current: int = 0) -> int:
+    best = current
+    if isinstance(node, BinaryOpNode) and node.op == "^":
+        best = max(best, _max_power_nesting(node.left, current))
+        best = max(best, _max_power_nesting(node.right, current + 1))
+        return best
+    for child in _iter_children(node):
+        best = max(best, _max_power_nesting(child, current))
+    return best
+
+
+def _find_excessive_literal_exponent(node: ExprNode, max_exp: int) -> float | None:
+    if isinstance(node, BinaryOpNode) and node.op == "^":
+        base_val = _numeric_literal_value(node.left)
+        exp_val = _numeric_literal_value(node.right)
+        if (
+            base_val is not None
+            and exp_val is not None
+            and abs(base_val) > 1.0
+            and abs(exp_val) > max_exp
+        ):
+            return exp_val
+    for child in _iter_children(node):
+        found = _find_excessive_literal_exponent(child, max_exp)
+        if found is not None:
+            return found
+    return None
+
+
 def validate_ast(node: ExprNode, limits: SecurityLimits) -> None:
-    """Enforce AST depth, unique symbol count, and matrix dimension caps."""
+    """Enforce AST depth, unique symbol count, matrix dimension, and power caps."""
     depth = ast_depth(node)
     if depth > limits.max_ast_depth:
         raise SecurityGuardError(
@@ -171,6 +216,30 @@ def validate_ast(node: ExprNode, limits: SecurityLimits) -> None:
             message_key="errors.security.limit_exceeded",
             message_params={"limit_name": "max_ast_depth", "max_value": limits.max_ast_depth},
             detail=f"AST depth {depth} exceeds {limits.max_ast_depth}.",
+        )
+
+    power_nesting = _max_power_nesting(node)
+    if power_nesting > limits.max_power_nesting:
+        raise SecurityGuardError(
+            code="MAX_POWER_NESTING_EXCEEDED",
+            message_key="errors.security.limit_exceeded",
+            message_params={
+                "limit_name": "max_power_nesting",
+                "max_value": limits.max_power_nesting,
+            },
+            detail=f"Power nesting {power_nesting} exceeds {limits.max_power_nesting}.",
+        )
+
+    excessive_exp = _find_excessive_literal_exponent(node, limits.max_literal_exponent)
+    if excessive_exp is not None:
+        raise SecurityGuardError(
+            code="MAX_LITERAL_EXPONENT_EXCEEDED",
+            message_key="errors.security.limit_exceeded",
+            message_params={
+                "limit_name": "max_literal_exponent",
+                "max_value": limits.max_literal_exponent,
+            },
+            detail=(f"Literal exponent {excessive_exp} exceeds {limits.max_literal_exponent}."),
         )
 
     symbols = collect_symbols(node)

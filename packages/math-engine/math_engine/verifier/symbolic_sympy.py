@@ -54,6 +54,25 @@ def _relation_to_sympy(lhs: Any, rhs: Any, relation: str) -> Any:
     return sp.Eq(lhs, rhs)
 
 
+def _is_unsafe_numeric_power(base: Any, exponent: Any) -> bool:
+    """Return True if evaluating base**exponent could explode CPU/memory."""
+    if not (isinstance(base, sp.Number) and isinstance(exponent, sp.Number)):
+        return isinstance(exponent, sp.Pow) and exponent.is_number
+    if base in (sp.Integer(0), sp.Integer(1), sp.Integer(-1)):
+        return False
+    if isinstance(exponent, sp.Integer):
+        try:
+            return abs(int(exponent)) > 1000
+        except (OverflowError, ValueError):
+            return True
+    if isinstance(exponent, sp.Pow) and exponent.is_number:
+        return True
+    try:
+        return abs(float(exponent.evalf())) > 1000
+    except (OverflowError, TypeError, ValueError):
+        return True
+
+
 def ast_to_sympy(
     node: ExprNode,
     assumptions: AssumptionContext,
@@ -93,6 +112,8 @@ def ast_to_sympy(
         if node.op == "/":
             return left / right
         if node.op == "^":
+            if _is_unsafe_numeric_power(left, right):
+                return sp.Pow(left, right, evaluate=False)
             return left**right
         return None
     if isinstance(node, FracNode):
