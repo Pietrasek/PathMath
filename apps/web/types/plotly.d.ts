@@ -1,4 +1,15 @@
 declare module "plotly.js-dist-min" {
+  export interface PlotlyFont {
+    size?: number;
+    color?: string;
+    family?: string;
+  }
+
+  export interface PlotlyColorbar {
+    tickfont?: PlotlyFont;
+    title?: { text?: string; font?: PlotlyFont };
+  }
+
   export interface PlotlyTrace {
     type?: string;
     mode?: string;
@@ -10,11 +21,13 @@ declare module "plotly.js-dist-min" {
     v?: number[];
     w?: number[];
     text?: string[];
+    textfont?: PlotlyFont;
     fill?: "none" | "tozeroy" | "tonexty";
     fillcolor?: string;
     connectgaps?: boolean;
-    colorscale?: string;
+    colorscale?: string | Array<[number, string]>;
     showscale?: boolean;
+    colorbar?: PlotlyColorbar;
     opacity?: number;
     sizemode?: string;
     sizeref?: number;
@@ -60,14 +73,14 @@ declare module "plotly.js-dist-min" {
     showarrow?: boolean;
     ax?: number;
     ay?: number;
-    font?: { size?: number; color?: string };
+    font?: PlotlyFont;
     xanchor?: "left" | "center" | "right";
     yanchor?: "top" | "middle" | "bottom";
   }
 
   export interface PlotlyAxis {
     type?: "linear" | "log";
-    title?: { text: string };
+    title?: { text: string; font?: PlotlyFont };
     range?: [number, number];
     domain?: [number, number];
     anchor?: string;
@@ -76,23 +89,38 @@ declare module "plotly.js-dist-min" {
     zeroline?: boolean;
     zerolinecolor?: string;
     gridcolor?: string;
+    linecolor?: string;
+    tickfont?: PlotlyFont;
     scaleanchor?: string;
   }
 
+  export interface PlotlySceneAxis {
+    title?: { text: string; font?: PlotlyFont };
+    backgroundcolor?: string;
+    gridcolor?: string;
+    zerolinecolor?: string;
+    linecolor?: string;
+    tickfont?: PlotlyFont;
+    titlefont?: PlotlyFont;
+    showbackground?: boolean;
+  }
+
   export interface PlotlyLayout {
-    title?: { text: string; font?: { size?: number; color?: string } };
+    font?: PlotlyFont;
+    title?: { text: string; font?: PlotlyFont };
     xaxis?: PlotlyAxis;
     yaxis?: PlotlyAxis;
     xaxis2?: PlotlyAxis;
     yaxis2?: PlotlyAxis;
     scene?: {
-      xaxis?: { title?: { text: string } };
-      yaxis?: { title?: { text: string } };
-      zaxis?: { title?: { text: string } };
+      bgcolor?: string;
+      xaxis?: PlotlySceneAxis;
+      yaxis?: PlotlySceneAxis;
+      zaxis?: PlotlySceneAxis;
       aspectmode?: string;
     };
     margin?: { l?: number; r?: number; t?: number; b?: number };
-    legend?: { orientation?: "h" | "v"; y?: number };
+    legend?: { orientation?: "h" | "v"; y?: number; font?: PlotlyFont };
     hovermode?: "closest" | "x unified" | false;
     paper_bgcolor?: string;
     plot_bgcolor?: string;

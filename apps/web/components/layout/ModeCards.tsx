@@ -103,22 +103,27 @@ interface ModeCardsProps {
 /** Hybrid topic mode selector + auto-detect bar (Decision 7A). */
 export function ModeCards({ locale, selectedMode, onSelect }: ModeCardsProps) {
   return (
-    <section className="space-y-2">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">
-        {translate(locale, "ui.modes.heading")}
-      </h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2 border-b border-[#222A25] pb-2">
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5D6B62]">
+          {translate(locale, "ui.modes.heading")}
+        </h2>
+      </div>
+      <div className="grid grid-cols-2 gap-px border border-[#222A25] bg-[#222A25] sm:grid-cols-3 md:grid-cols-4">
         {MODES.map((mode) => {
           const active = selectedMode === mode.id;
-          const classes = `rounded-lg border px-3 py-2 text-left text-xs font-medium transition ${
+          const classes = `flex items-center justify-between px-3.5 py-2.5 text-left text-xs transition-colors ${
             active
-              ? "border-blue-600 bg-blue-50 text-blue-800"
-              : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50"
+              ? "bg-[#16271E] font-medium text-[#9BC7AA]"
+              : "bg-[#111513] text-[#B6C2BA] hover:bg-[#161B18] hover:text-[#ECEEEB]"
           }`;
           if (mode.href) {
             return (
               <Link key={mode.id} href={`/${locale}/${mode.href}`} className={classes}>
-                {translate(locale, mode.labelKey)}
+                <span className="truncate">{translate(locale, mode.labelKey)}</span>
+                <span className="ml-2 font-mono text-[10px] text-[#5D6B62]" aria-hidden="true">
+                  →
+                </span>
               </Link>
             );
           }
@@ -129,7 +134,13 @@ export function ModeCards({ locale, selectedMode, onSelect }: ModeCardsProps) {
               onClick={() => onSelect(mode.id, mode.sample)}
               className={classes}
             >
-              {translate(locale, mode.labelKey)}
+              <span className="truncate">{translate(locale, mode.labelKey)}</span>
+              {active && (
+                <span
+                  className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4E9F6E]"
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}

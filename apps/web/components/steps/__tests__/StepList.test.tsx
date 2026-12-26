@@ -140,4 +140,34 @@ describe("StepList (Decisions 2A & 3A)", () => {
       "wynik zweryfikowano automatycznie",
     );
   });
+
+  it("renders inline KaTeX in step explanations, substeps, and domain_conditions_added without raw LaTeX", () => {
+    const doc = buildDoc("detailed");
+    const firstStep = doc.steps?.[0];
+    expect(firstStep).toBeDefined();
+    doc.steps = [
+      {
+        ...firstStep!,
+        explanation_key: "rules.algebra.combine_like_terms",
+        explanation_params: { before: "2 \\cdot x + 3 \\cdot x", after: "5 \\cdot x" },
+        domain_conditions_added: ["x \\neq 0"],
+        substeps: [
+          {
+            ...firstStep!.substeps![0]!,
+            explanation_key: "rules.special.gamma.recurrence",
+            explanation_params: { z: "-\\frac{1}{2}" },
+          },
+        ],
+      },
+    ];
+
+    const { container } = render(<StepList locale="pl" document={doc} />);
+    const clone = container.cloneNode(true) as HTMLElement;
+    for (const el of clone.querySelectorAll(".katex-mathml, annotation")) {
+      el.remove();
+    }
+    const visible = clone.textContent ?? "";
+    expect(visible).not.toMatch(/\\(frac|cdot|Gamma|mathrm|Delta|neq)\b/);
+    expect(container.querySelectorAll(".inline-math .katex").length).toBeGreaterThanOrEqual(3);
+  });
 });

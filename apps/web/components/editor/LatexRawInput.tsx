@@ -14,10 +14,10 @@ export function LatexRawInput({
   onChange,
 }: LatexRawInputProps) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <label
         htmlFor="raw-latex-input"
-        className="block text-xs font-medium uppercase tracking-wide text-slate-500"
+        className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D6B62]"
       >
         {label}
       </label>
@@ -28,7 +28,7 @@ export function LatexRawInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         spellCheck={false}
-        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+        className="w-full rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-3 py-2.5 font-mono text-sm text-[#ECEEEB] placeholder:text-[#5D6B62] transition-colors hover:border-[#313E36] focus:border-[#4E9F6E] focus:outline-none"
       />
     </div>
   );

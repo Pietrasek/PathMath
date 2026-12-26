@@ -11,7 +11,7 @@ interface DetailLevelToggleProps {
 
 export function DetailLevelToggle({ locale, value, onChange }: DetailLevelToggleProps) {
   return (
-    <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+    <div className="inline-flex items-center rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-0.5 font-mono text-[11px]">
       {(["standard", "detailed"] as const).map((level) => {
         const active = value === level;
         const key =
@@ -21,10 +21,10 @@ export function DetailLevelToggle({ locale, value, onChange }: DetailLevelToggle
             key={level}
             type="button"
             onClick={() => onChange(level)}
-            className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+            className={`rounded-[3px] px-2.5 py-1 transition-colors ${
               active
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#16271E] text-[#9BC7AA]"
+                : "text-[#5D6B62] hover:text-[#ECEEEB]"
             }`}
           >
             {translate(locale, key)}

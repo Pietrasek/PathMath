@@ -1,5 +1,5 @@
 {
-  "ui.app.title": "MathDF++ — Kalkulator symboliczny i fizyczny",
+  "ui.app.title": "PathMath",
   "ui.app.subtitle": "Deterministyczne obliczenia krok po kroku z weryfikacją matematyczną i jednostkami SI",
   "ui.steps.heading": "Rozwiązanie krok po kroku",
   "ui.steps.expand_all": "Rozwiń wszystkie kroki",

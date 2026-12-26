@@ -30,67 +30,68 @@ export function ConventionBadges({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-3">
-      <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className="space-y-2">
+      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D6B62]">
         {translate(locale, "ui.conventions.heading")}
-      </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={toggleLogBase}
+          data-testid="log-base-badge"
+          title={translate(locale, "conventions.switch_log_base")}
+          className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#2A4A37] bg-[#16271E] px-2.5 py-1 font-mono text-[11px] text-[#9BC7AA] transition-colors hover:border-[#4E9F6E] hover:text-[#ECEEEB]"
+        >
+          <span>{conventions.log_base === "ln" ? "log(x) = ln(x)" : "log(x) = log₁₀(x)"}</span>
+          <ArrowLeftRight className="h-3 w-3" />
+        </button>
 
-      <button
-        type="button"
-        onClick={toggleLogBase}
-        data-testid="log-base-badge"
-        title={translate(locale, "conventions.switch_log_base")}
-        className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800 hover:bg-indigo-100"
-      >
-        <span>{conventions.log_base === "ln" ? "log(x) = ln(x)" : "log(x) = log₁₀(x)"}</span>
-        <ArrowLeftRight className="h-3 w-3" />
-      </button>
+        <select
+          aria-label="Fourier convention"
+          value={conventions.fourier}
+          onChange={(e) =>
+            onChange({ ...conventions, fourier: e.target.value as FourierConvention })
+          }
+          className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 text-[11px] text-[#B6C2BA] transition-colors hover:border-[#313E36]"
+        >
+          <option value="physics_angular">
+            {translate(locale, "conventions.fourier.physics_angular")}
+          </option>
+          <option value="math_unitary">
+            {translate(locale, "conventions.fourier.math_unitary")}
+          </option>
+          <option value="engineering_freq">
+            {translate(locale, "conventions.fourier.engineering_freq")}
+          </option>
+        </select>
 
-      <select
-        aria-label="Fourier convention"
-        value={conventions.fourier}
-        onChange={(e) =>
-          onChange({ ...conventions, fourier: e.target.value as FourierConvention })
-        }
-        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
-      >
-        <option value="physics_angular">
-          {translate(locale, "conventions.fourier.physics_angular")}
-        </option>
-        <option value="math_unitary">
-          {translate(locale, "conventions.fourier.math_unitary")}
-        </option>
-        <option value="engineering_freq">
-          {translate(locale, "conventions.fourier.engineering_freq")}
-        </option>
-      </select>
+        <select
+          aria-label="Spherical convention"
+          value={conventions.spherical}
+          onChange={(e) =>
+            onChange({ ...conventions, spherical: e.target.value as SphericalConvention })
+          }
+          className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 text-[11px] text-[#B6C2BA] transition-colors hover:border-[#313E36]"
+        >
+          <option value="iso_physics">
+            {translate(locale, "conventions.spherical.iso_physics")}
+          </option>
+          <option value="math_us">{translate(locale, "conventions.spherical.math_us")}</option>
+        </select>
 
-      <select
-        aria-label="Spherical convention"
-        value={conventions.spherical}
-        onChange={(e) =>
-          onChange({ ...conventions, spherical: e.target.value as SphericalConvention })
-        }
-        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
-      >
-        <option value="iso_physics">
-          {translate(locale, "conventions.spherical.iso_physics")}
-        </option>
-        <option value="math_us">{translate(locale, "conventions.spherical.math_us")}</option>
-      </select>
-
-      <button
-        type="button"
-        onClick={() =>
-          onChange({
-            ...conventions,
-            imaginary_unit: (conventions.imaginary_unit === "i" ? "j" : "i") as ImaginaryUnit,
-          })
-        }
-        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-      >
-        {translate(locale, `conventions.imaginary.${conventions.imaginary_unit}`)}
-      </button>
+        <button
+          type="button"
+          onClick={() =>
+            onChange({
+              ...conventions,
+              imaginary_unit: (conventions.imaginary_unit === "i" ? "j" : "i") as ImaginaryUnit,
+            })
+          }
+          className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1 font-mono text-[11px] text-[#B6C2BA] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
+        >
+          {translate(locale, `conventions.imaginary.${conventions.imaginary_unit}`)}
+        </button>
+      </div>
     </div>
   );
 }

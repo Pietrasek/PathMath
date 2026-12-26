@@ -59,8 +59,8 @@ export function ThermoView({ locale }: { locale: ClientLocale }) {
   return (
     <div className="space-y-2">
       <PhysicsSubnav locale={locale} active="thermo" />
-      <div className="mx-auto max-w-5xl px-4">
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <p className="rounded-[4px] border border-[#3D3118] border-l-2 border-l-[#D4A359] bg-[#1C1810] px-3.5 py-2 text-xs text-[#D4A359]">
           {translate(locale, "ui.physics.thermo.kelvin_notice")}
         </p>
       </div>

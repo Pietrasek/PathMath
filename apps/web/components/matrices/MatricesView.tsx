@@ -69,16 +69,16 @@ export function MatricesView({ locale }: MatricesViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-4">
+      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-5 sm:px-6">
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white">
+          <div className="flex overflow-hidden rounded-[4px] border border-[#222A25] bg-[#0B0D0C]">
             <button
               type="button"
               onClick={() => setInputMode("matrix")}
-              className={`px-3 py-1.5 font-medium ${
+              className={`px-3 py-1.5 font-medium transition-colors ${
                 inputMode === "matrix"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#8E9B92] hover:text-[#ECEEEB]"
               }`}
             >
               {translate(locale, "ui.matrices.mode_matrix")}
@@ -86,10 +86,10 @@ export function MatricesView({ locale }: MatricesViewProps) {
             <button
               type="button"
               onClick={() => setInputMode("system")}
-              className={`px-3 py-1.5 font-medium ${
+              className={`px-3 py-1.5 font-medium transition-colors ${
                 inputMode === "system"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#8E9B92] hover:text-[#ECEEEB]"
               }`}
             >
               {translate(locale, "ui.matrices.mode_system")}
@@ -100,7 +100,7 @@ export function MatricesView({ locale }: MatricesViewProps) {
             <select
               value={matrixOp}
               onChange={(e) => setMatrixOp(e.target.value)}
-              className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800"
+              className="rounded-[4px] border border-[#222A25] bg-[#111513] px-2.5 py-1.5 text-xs text-[#ECEEEB]"
             >
               <option value="rref">{translate(locale, "ui.op.rref")}</option>
               <option value="determinant">{translate(locale, "ui.op.determinant")}</option>
@@ -118,13 +118,15 @@ export function MatricesView({ locale }: MatricesViewProps) {
             onLatexChange={setMatrixLatex}
           />
         ) : (
-          <label className="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-            <span>{translate(locale, "ui.matrices.equations_label")}</span>
+          <label className="flex flex-col gap-1.5 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs text-[#8E9B92]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+              {translate(locale, "ui.matrices.equations_label")}
+            </span>
             <textarea
               rows={4}
               value={systemText}
               onChange={(e) => setSystemText(e.target.value)}
-              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-slate-900"
+              className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1.5 font-mono text-[#ECEEEB]"
             />
           </label>
         )}

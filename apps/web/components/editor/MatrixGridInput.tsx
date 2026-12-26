@@ -87,72 +87,47 @@ export function MatrixGridInput({
     setGrid((prev) => prev.map((row) => row.map(() => "0")));
   };
 
+  const btnCls =
+    "rounded-[3px] border border-[#222A25] bg-[#161B18] px-2 py-1 font-mono text-[11px] text-[#B6C2BA] transition-colors hover:border-[#313E36] hover:text-[#ECEEEB] disabled:opacity-35";
+
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+    <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-medium text-slate-700">
+          <span className="mr-1 font-mono text-xs text-[#9BC7AA]">
             {rows}×{cols}
           </span>
-          <button
-            type="button"
-            onClick={addRow}
-            disabled={rows >= MAX_MATRIX_SIZE}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-          >
+          <button type="button" onClick={addRow} disabled={rows >= MAX_MATRIX_SIZE} className={btnCls}>
             {translate(locale, "ui.matrices.add_row")}
           </button>
-          <button
-            type="button"
-            onClick={removeRow}
-            disabled={rows <= 1}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-          >
+          <button type="button" onClick={removeRow} disabled={rows <= 1} className={btnCls}>
             {translate(locale, "ui.matrices.remove_row")}
           </button>
-          <button
-            type="button"
-            onClick={addCol}
-            disabled={cols >= MAX_MATRIX_SIZE}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-          >
+          <button type="button" onClick={addCol} disabled={cols >= MAX_MATRIX_SIZE} className={btnCls}>
             {translate(locale, "ui.matrices.add_col")}
           </button>
-          <button
-            type="button"
-            onClick={removeCol}
-            disabled={cols <= 1}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-          >
+          <button type="button" onClick={removeCol} disabled={cols <= 1} className={btnCls}>
             {translate(locale, "ui.matrices.remove_col")}
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={fillIdentity}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100"
-          >
+          <button type="button" onClick={fillIdentity} className={btnCls}>
             {translate(locale, "ui.matrices.fill_identity")}
           </button>
-          <button
-            type="button"
-            onClick={fillZero}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100"
-          >
+          <button type="button" onClick={fillZero} className={btnCls}>
             {translate(locale, "ui.matrices.fill_zero")}
           </button>
-          <span className="text-[11px] text-slate-500">
+          <span className="font-mono text-[10px] text-[#5D6B62]">
             {translate(locale, "ui.matrices.max_limit")}
           </span>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="math-scroll-x">
         <div
-          className="inline-grid gap-1.5 rounded-lg border border-slate-300 bg-white p-2"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(52px, 1fr))` }}
+          className="inline-grid gap-px rounded-[3px] border border-[#222A25] bg-[#222A25] p-px"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(56px, 1fr))` }}
         >
           {grid.map((row, ri) =>
             row.map((cell, ci) => (
@@ -162,7 +137,7 @@ export function MatrixGridInput({
                 aria-label={`matrix-cell-${ri + 1}-${ci + 1}`}
                 value={cell}
                 onChange={(e) => updateCell(ri, ci, e.target.value)}
-                className="w-16 rounded border border-slate-200 px-2 py-1 text-center font-mono text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="w-16 bg-[#0B0D0C] px-2 py-1.5 text-center font-mono text-xs text-[#ECEEEB] transition-colors focus:bg-[#16271E] focus:outline-none"
               />
             )),
           )}

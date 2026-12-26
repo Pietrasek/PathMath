@@ -108,18 +108,18 @@ export function FormulaUnitsView({ locale }: FormulaUnitsViewProps) {
 
   return (
     <div className="space-y-4">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6">
+      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {modeTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-[3px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                   mode === tab.id
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:border-blue-400"
+                    ? "border-[#4E9F6E] bg-[#16271E] text-[#9BC7AA]"
+                    : "border-[#222A25] bg-[#111513] text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
                 }`}
               >
                 {translate(locale, tab.labelKey)}
@@ -128,34 +128,36 @@ export function FormulaUnitsView({ locale }: FormulaUnitsViewProps) {
           </div>
           <Link
             href={`/${locale}/physics/vector-operators`}
-            className="text-xs font-medium text-blue-700 hover:underline"
+            className="font-mono text-xs text-[#9BC7AA] transition-colors hover:text-[#ECEEEB]"
           >
-            {translate(locale, "ui.physics.link_to_vectors")}
+            {translate(locale, "ui.physics.link_to_vectors")} →
           </Link>
         </div>
 
         {(mode === "solve_for_with_units" || mode === "solve_for") && (
-          <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
-            <span className="font-medium">{translate(locale, "ui.physics.target_var_label")}:</span>
+          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+              {translate(locale, "ui.physics.target_var_label")}
+            </span>
             <input
               type="text"
               value={targetVar}
               onChange={(e) => setTargetVar(e.target.value)}
-              className="w-20 rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-xs text-slate-900"
+              className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 font-mono text-xs text-[#ECEEEB]"
             />
           </label>
         )}
 
         {mode === "convert_unit" && (
-          <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700">
-            <span className="font-medium">
-              {translate(locale, "ui.physics.target_unit_label")}:
+          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+              {translate(locale, "ui.physics.target_unit_label")}
             </span>
             <input
               type="text"
               value={targetUnit}
               onChange={(e) => setTargetUnit(e.target.value)}
-              className="w-24 rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-xs text-slate-900"
+              className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 font-mono text-xs text-[#ECEEEB]"
             />
           </label>
         )}

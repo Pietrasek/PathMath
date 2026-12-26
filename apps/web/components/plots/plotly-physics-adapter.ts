@@ -1,4 +1,5 @@
 import type { PlotlyFigure } from "@/components/plots/plotly-2d-adapter";
+import { PLOTLY_BASE_CONFIG, PLOTLY_DARK } from "@/components/plots/plotly-theme";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, PlotSpec } from "@shared/generated";
 import type { PlotlyConfig, PlotlyLayout, PlotlyShape, PlotlyTrace } from "plotly.js-dist-min";
@@ -32,7 +33,7 @@ export function buildPlotlyBodeRlcFigure(plot: PlotSpec, locale: ClientLocale): 
       y: magSeries?.y ?? [],
       xaxis: "x",
       yaxis: "y",
-      line: { color: "#0f766e", width: 2.3 },
+      line: { color: PLOTLY_DARK.primaryLine, width: 2.3 },
       hovertemplate: "f=%{x:.3g} Hz, %{y:.2f} dB<extra>" + magLabel + "</extra>",
     },
     {
@@ -43,7 +44,7 @@ export function buildPlotlyBodeRlcFigure(plot: PlotSpec, locale: ClientLocale): 
       y: phaseSeries?.y ?? [],
       xaxis: "x2",
       yaxis: "y2",
-      line: { color: "#b45309", width: 2.1 },
+      line: { color: PLOTLY_DARK.secondaryLine, width: 2.1 },
       hovertemplate: "f=%{x:.3g} Hz, %{y:.1f}°<extra>" + phaseLabel + "</extra>",
     },
   ];
@@ -66,57 +67,60 @@ export function buildPlotlyBodeRlcFigure(plot: PlotSpec, locale: ClientLocale): 
       y1: 1,
       xref: "x",
       yref: "paper",
-      line: { color: "#dc2626", width: 1.5, dash: "dash" },
+      line: { color: PLOTLY_DARK.dangerLine, width: 1.4, dash: "dash" },
     });
   }
 
   const layout: PlotlyLayout = {
-    title: { text: title, font: { size: 14, color: "#0f172a" } },
+    font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
+    title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
     xaxis: {
       type: "log",
       anchor: "y",
       showticklabels: false,
-      gridcolor: "#e2e8f0",
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
     },
     yaxis: {
-      title: { text: axes.mag_label ?? "|H(jω)| [dB]" },
+      title: { text: axes.mag_label ?? "|H(jω)| [dB]", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       domain: [0.56, 1.0],
       anchor: "x",
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     xaxis2: {
       type: "log",
-      title: { text: axes.x_label ?? "f [Hz]" },
+      title: { text: axes.x_label ?? "f [Hz]", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       anchor: "y2",
       matches: "x",
-      gridcolor: "#e2e8f0",
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     yaxis2: {
-      title: { text: axes.phase_label ?? "∠H(jω) [°]" },
+      title: { text: axes.phase_label ?? "∠H(jω) [°]", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       domain: [0.0, 0.42],
       anchor: "x2",
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     shapes,
     margin: { l: 64, r: 24, t: 48, b: 54 },
-    legend: { orientation: "h", y: -0.18 },
+    legend: { orientation: "h", y: -0.18, font: { color: PLOTLY_DARK.legendColor, size: 11 } },
     hovermode: "x unified",
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#f8fafc",
+    paper_bgcolor: PLOTLY_DARK.paperBg,
+    plot_bgcolor: PLOTLY_DARK.plotBg,
     autosize: true,
     height: 460,
   };
 
-  const config: PlotlyConfig = {
-    responsive: true,
-    displayModeBar: true,
-    displaylogo: false,
-    scrollZoom: true,
-  };
+  const config: PlotlyConfig = { ...PLOTLY_BASE_CONFIG };
 
   return { data, layout, config };
 }
@@ -143,7 +147,7 @@ export function buildPlotlyWavefunction1dFigure(plot: PlotSpec, locale: ClientLo
       y: psiSeries?.y ?? [],
       xaxis: "x",
       yaxis: "y",
-      line: { color: "#2563eb", width: 2.3 },
+      line: { color: PLOTLY_DARK.primaryLine, width: 2.3 },
       hovertemplate: "(%{x:.3f}, %{y:.4f})<extra>" + psiLabel + "</extra>",
     },
     {
@@ -155,8 +159,8 @@ export function buildPlotlyWavefunction1dFigure(plot: PlotSpec, locale: ClientLo
       xaxis: "x2",
       yaxis: "y2",
       fill: "tozeroy",
-      fillcolor: "rgba(37, 99, 235, 0.18)",
-      line: { color: "#1d4ed8", width: 2.0 },
+      fillcolor: PLOTLY_DARK.areaFill,
+      line: { color: "#9BC7AA", width: 2.0 },
       hovertemplate: "(%{x:.3f}, %{y:.4f})<extra>" + probLabel + "</extra>",
     },
   ];
@@ -172,37 +176,45 @@ export function buildPlotlyWavefunction1dFigure(plot: PlotSpec, locale: ClientLo
   const yRef = typeof axes.energy_ref === "number" ? axes.energy_ref : 0;
 
   const layout: PlotlyLayout = {
-    title: { text: title, font: { size: 14, color: "#0f172a" } },
+    font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
+    title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
     xaxis: {
       anchor: "y",
       showticklabels: false,
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
     },
     yaxis: {
-      title: { text: axes.psi_label ?? "ψ_n(x)" },
+      title: { text: axes.psi_label ?? "ψ_n(x)", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       domain: [0.56, 1.0],
       anchor: "x",
       zeroline: true,
-      zerolinecolor: "#64748b",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     xaxis2: {
-      title: { text: axes.x_label ?? "x" },
+      title: { text: axes.x_label ?? "x", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       anchor: "y2",
       matches: "x",
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     yaxis2: {
-      title: { text: axes.prob_label ?? "|ψ_n(x)|²" },
+      title: { text: axes.prob_label ?? "|ψ_n(x)|²", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       domain: [0.0, 0.42],
       anchor: "x2",
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     shapes: [
       {
@@ -213,7 +225,7 @@ export function buildPlotlyWavefunction1dFigure(plot: PlotSpec, locale: ClientLo
         y1: yRef,
         xref: "paper",
         yref: "y",
-        line: { color: "#dc2626", width: 1.2, dash: "dot" },
+        line: { color: PLOTLY_DARK.secondaryLine, width: 1.2, dash: "dot" },
       },
     ],
     annotations: axes.energy_label
@@ -227,25 +239,20 @@ export function buildPlotlyWavefunction1dFigure(plot: PlotSpec, locale: ClientLo
             showarrow: false,
             xanchor: "right",
             yanchor: "bottom",
-            font: { size: 11, color: "#991b1b" },
+            font: { size: 11, color: PLOTLY_DARK.secondaryLine, family: PLOTLY_DARK.monoFamily },
           },
         ]
       : [],
     margin: { l: 60, r: 24, t: 48, b: 54 },
-    legend: { orientation: "h", y: -0.18 },
+    legend: { orientation: "h", y: -0.18, font: { color: PLOTLY_DARK.legendColor, size: 11 } },
     hovermode: "x unified",
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#f8fafc",
+    paper_bgcolor: PLOTLY_DARK.paperBg,
+    plot_bgcolor: PLOTLY_DARK.plotBg,
     autosize: true,
     height: 460,
   };
 
-  const config: PlotlyConfig = {
-    responsive: true,
-    displayModeBar: true,
-    displaylogo: false,
-    scrollZoom: true,
-  };
+  const config: PlotlyConfig = { ...PLOTLY_BASE_CONFIG };
 
   return { data, layout, config };
 }

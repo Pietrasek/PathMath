@@ -68,57 +68,65 @@ export function OdeView({ locale }: OdeViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
           <div className="flex flex-wrap items-end gap-3">
-            <label className="flex min-w-[240px] flex-1 flex-col gap-1 text-slate-600">
-              <span>{translate(locale, "ui.ode.equation_label")}</span>
+            <label className="flex min-w-[240px] flex-1 flex-col gap-1 text-[#8E9B92]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                {translate(locale, "ui.ode.equation_label")}
+              </span>
               <input
                 type="text"
                 value={equation}
                 onChange={(e) => setEquation(e.target.value)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-slate-900"
+                className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1.5 font-mono text-[#ECEEEB]"
               />
             </label>
 
-            <label className="flex items-center gap-2 pb-1.5 text-slate-700">
+            <label className="flex items-center gap-2 pb-1.5 text-[#B6C2BA]">
               <input
                 type="checkbox"
                 checked={useIvp}
                 onChange={(e) => setUseIvp(e.target.checked)}
-                className="rounded border-slate-300"
+                className="accent-[#4E9F6E]"
               />
               <span>{translate(locale, "ui.ode.use_ivp")}</span>
             </label>
           </div>
 
           {useIvp && (
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.ode.x0_label")}</span>
+            <div className="flex flex-wrap items-end gap-3 border-t border-[#1C231F] pt-3">
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.ode.x0_label")}
+                </span>
                 <input
                   type="text"
                   value={x0}
                   onChange={(e) => setX0(e.target.value)}
-                  className="w-20 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.ode.y0_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.ode.y0_label")}
+                </span>
                 <input
                   type="text"
                   value={y0}
                   onChange={(e) => setY0(e.target.value)}
-                  className="w-24 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.ode.yp0_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.ode.yp0_label")}
+                </span>
                 <input
                   type="text"
                   value={yp0}
                   onChange={(e) => setYp0(e.target.value)}
-                  className="w-28 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-28 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             </div>

@@ -25,8 +25,8 @@ test.describe("Conventions and i18n switching", () => {
     const iBtn = page.getByTestId("rlc-imag-i");
     await expect(jBtn).toBeVisible();
     await expect(iBtn).toBeVisible();
-    await expect(jBtn).toHaveClass(/bg-teal-600/);
+    await expect(jBtn).toHaveAttribute("aria-pressed", "true");
     await iBtn.click();
-    await expect(iBtn).toHaveClass(/bg-teal-600/);
+    await expect(iBtn).toHaveAttribute("aria-pressed", "true");
   });
 });

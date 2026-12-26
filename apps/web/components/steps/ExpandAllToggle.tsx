@@ -23,7 +23,7 @@ export function ExpandAllToggle({
       type="button"
       data-testid="expand-all-toggle"
       onClick={allExpanded ? onCollapseSubsteps : onExpandAll}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+      className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1 font-mono text-[11px] text-[#9BC7AA] transition-colors hover:border-[#313E36] hover:bg-[#161B18] hover:text-[#ECEEEB]"
     >
       {allExpanded ? (
         <>

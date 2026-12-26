@@ -69,16 +69,16 @@ export function IntegralsView({ locale }: IntegralsViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-          <div className="flex overflow-hidden rounded-lg border border-slate-300 bg-white">
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <div className="flex flex-wrap items-end gap-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
+          <div className="flex overflow-hidden rounded-[4px] border border-[#222A25] bg-[#0B0D0C]">
             <button
               type="button"
               onClick={() => setKind("indefinite_integral")}
-              className={`px-3 py-1.5 font-medium ${
+              className={`px-3 py-1.5 font-medium transition-colors ${
                 kind === "indefinite_integral"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#8E9B92] hover:text-[#ECEEEB]"
               }`}
             >
               {translate(locale, "ui.op.indefinite_integral")}
@@ -86,56 +86,64 @@ export function IntegralsView({ locale }: IntegralsViewProps) {
             <button
               type="button"
               onClick={() => setKind("definite_integral")}
-              className={`px-3 py-1.5 font-medium ${
+              className={`px-3 py-1.5 font-medium transition-colors ${
                 kind === "definite_integral"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#8E9B92] hover:text-[#ECEEEB]"
               }`}
             >
               {translate(locale, "ui.op.definite_integral")}
             </button>
           </div>
 
-          <label className="flex flex-col gap-1 text-slate-600">
-            <span>{translate(locale, "ui.integrals.variable")}</span>
+          <label className="flex flex-col gap-1 text-[#8E9B92]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+              {translate(locale, "ui.integrals.variable")}
+            </span>
             <input
               type="text"
               value={variable}
               onChange={(e) => setVariable(e.target.value)}
-              className="w-16 rounded border border-slate-300 bg-white px-2 py-1 text-slate-900"
+              className="w-16 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
             />
           </label>
 
           {kind === "definite_integral" && (
             <>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.integrals.lower_bound")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.integrals.lower_bound")}
+                </span>
                 <input
                   type="text"
                   value={lower}
                   onChange={(e) => setLower(e.target.value)}
-                  className="w-24 rounded border border-slate-300 bg-white px-2 py-1 text-slate-900"
+                  className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.integrals.upper_bound")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.integrals.upper_bound")}
+                </span>
                 <input
                   type="text"
                   value={upper}
                   onChange={(e) => setUpper(e.target.value)}
-                  className="w-24 rounded border border-slate-300 bg-white px-2 py-1 text-slate-900"
+                  className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             </>
           )}
 
-          <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-slate-600">
-            <span>f({variable.trim() || "x"})</span>
+          <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[#8E9B92]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+              f({variable.trim() || "x"})
+            </span>
             <input
               type="text"
               value={integrand}
               onChange={(e) => setIntegrand(e.target.value)}
-              className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+              className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
             />
           </label>
         </div>

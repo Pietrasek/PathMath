@@ -58,13 +58,17 @@ export function getMessages(locale: ClientLocale): MessageDictionary {
   return locale === "en" ? EN_MESSAGES : PL_MESSAGES;
 }
 
+export function getMessageTemplate(locale: ClientLocale, key: string): string {
+  const dict = getMessages(locale);
+  return dict[key] ?? EN_MESSAGES[key] ?? key;
+}
+
 export function translate(
   locale: ClientLocale,
   key: string,
   params?: Record<string, unknown>,
 ): string {
-  const dict = getMessages(locale);
-  const template = dict[key] ?? EN_MESSAGES[key] ?? key;
+  const template = getMessageTemplate(locale, key);
   if (!params) {
     return template;
   }

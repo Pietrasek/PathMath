@@ -75,9 +75,9 @@ export function SeriesView({ locale }: SeriesViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-          <div className="flex flex-wrap overflow-hidden rounded-lg border border-slate-300 bg-white w-fit">
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
+          <div className="flex w-fit flex-wrap overflow-hidden rounded-[4px] border border-[#222A25] bg-[#0B0D0C]">
             {(
               [
                 ["series_convergence", "ui.op.series_convergence"],
@@ -98,8 +98,10 @@ export function SeriesView({ locale }: SeriesViewProps) {
                     setTerm("\\frac{1}{n^2}");
                   }
                 }}
-                className={`px-3 py-1.5 font-medium ${
-                  mode === val ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100"
+                className={`px-3 py-1.5 font-medium transition-colors ${
+                  mode === val
+                    ? "bg-[#16271E] text-[#9BC7AA]"
+                    : "text-[#8E9B92] hover:text-[#ECEEEB]"
                 }`}
               >
                 {translate(locale, key)}
@@ -109,72 +111,86 @@ export function SeriesView({ locale }: SeriesViewProps) {
 
           {mode === "taylor" ? (
             <div className="flex flex-wrap items-end gap-3">
-              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.func_label")}</span>
+              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.func_label")}
+                </span>
                 <input
                   type="text"
                   value={funcExpr}
                   onChange={(e) => setFuncExpr(e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.var_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.var_label")}
+                </span>
                 <input
                   type="text"
                   value={varName}
                   onChange={(e) => setVarName(e.target.value)}
-                  className="w-16 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-16 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.center_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.center_label")}
+                </span>
                 <input
                   type="text"
                   value={center}
                   onChange={(e) => setCenter(e.target.value)}
-                  className="w-20 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.order_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.order_label")}
+                </span>
                 <input
                   type="number"
                   min={0}
                   max={12}
                   value={order}
                   onChange={(e) => setOrder(e.target.value)}
-                  className="w-20 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             </div>
           ) : (
             <div className="flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.index_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.index_label")}
+                </span>
                 <input
                   type="text"
                   value={indexVar}
                   onChange={(e) => setIndexVar(e.target.value)}
-                  className="w-16 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-16 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.lower_label")}</span>
+              <label className="flex flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.lower_label")}
+                </span>
                 <input
                   type="text"
                   value={lower}
                   onChange={(e) => setLower(e.target.value)}
-                  className="w-20 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
-              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.series.term_label")}</span>
+              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.series.term_label")}
+                </span>
                 <input
                   type="text"
                   value={term}
                   onChange={(e) => setTerm(e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             </div>

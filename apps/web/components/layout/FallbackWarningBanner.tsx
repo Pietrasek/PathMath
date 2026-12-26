@@ -1,6 +1,6 @@
 "use client";
 
-import { translate } from "@/lib/i18n";
+import { RichMathText } from "@/components/steps/RichMathText";
 import type { ClientLocale } from "@shared/generated";
 import { AlertTriangle } from "lucide-react";
 
@@ -16,10 +16,10 @@ export function FallbackWarningBanner({ locale, warningKey }: FallbackWarningBan
     <div
       role="status"
       data-testid="fallback-warning-banner"
-      className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+      className="flex items-start gap-2.5 rounded-[4px] border border-[#3D3118] border-l-2 border-l-[#D4A359] bg-[#1C1810] px-4 py-3 text-sm text-[#D4A359]"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-      <span>{translate(locale, key)}</span>
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A359]" />
+      <RichMathText locale={locale} messageKey={key} />
     </div>
   );
 }

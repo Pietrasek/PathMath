@@ -128,8 +128,8 @@ export function TransformsView({ locale }: TransformsViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {families.map((item) => {
@@ -139,10 +139,10 @@ export function TransformsView({ locale }: TransformsViewProps) {
                     key={item.value}
                     type="button"
                     onClick={() => setFamily(item.value)}
-                    className={`rounded-lg border px-2.5 py-1 font-medium transition ${
+                    className={`rounded-[3px] border px-2.5 py-1 font-medium transition-colors ${
                       active
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"
+                        ? "border-[#4E9F6E] bg-[#16271E] text-[#9BC7AA]"
+                        : "border-[#222A25] bg-[#0B0D0C] text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
                     }`}
                   >
                     {translate(locale, item.labelKey)}
@@ -152,12 +152,14 @@ export function TransformsView({ locale }: TransformsViewProps) {
             </div>
 
             {family !== "laplace_ode" && (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+              <div className="inline-flex rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-0.5 font-mono text-[11px]">
                 <button
                   type="button"
                   onClick={() => setDirection("forward")}
-                  className={`rounded-md px-2.5 py-1 font-medium ${
-                    direction === "forward" ? "bg-indigo-600 text-white" : "text-slate-600"
+                  className={`rounded-[3px] px-2.5 py-1 transition-colors ${
+                    direction === "forward"
+                      ? "bg-[#16271E] text-[#9BC7AA]"
+                      : "text-[#5D6B62] hover:text-[#ECEEEB]"
                   }`}
                 >
                   {translate(locale, "ui.transforms.dir_forward")}
@@ -165,8 +167,10 @@ export function TransformsView({ locale }: TransformsViewProps) {
                 <button
                   type="button"
                   onClick={() => setDirection("inverse")}
-                  className={`rounded-md px-2.5 py-1 font-medium ${
-                    direction === "inverse" ? "bg-indigo-600 text-white" : "text-slate-600"
+                  className={`rounded-[3px] px-2.5 py-1 transition-colors ${
+                    direction === "inverse"
+                      ? "bg-[#16271E] text-[#9BC7AA]"
+                      : "text-[#5D6B62] hover:text-[#ECEEEB]"
                   }`}
                 >
                   {translate(locale, "ui.transforms.dir_inverse")}
@@ -175,16 +179,16 @@ export function TransformsView({ locale }: TransformsViewProps) {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-slate-700">
-              <span className="font-medium">
-                {translate(locale, "ui.transforms.convention_label")}:
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#1C231F] pt-3">
+            <label className="flex items-center gap-2 text-[#8E9B92]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                {translate(locale, "ui.transforms.convention_label")}
               </span>
               <select
                 aria-label="Header Fourier convention"
                 value={fourierConv}
                 onChange={(e) => setFourierConv(e.target.value as FourierConvention)}
-                className="rounded border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-900"
+                className="rounded-[3px] border border-[#2A4A37] bg-[#16271E] px-2.5 py-1 text-xs text-[#9BC7AA]"
               >
                 <option value="physics_angular">
                   {translate(locale, "conventions.fourier.physics_angular")}
@@ -199,15 +203,15 @@ export function TransformsView({ locale }: TransformsViewProps) {
             </label>
 
             {family === "z" && (
-              <label className="flex items-center gap-2 text-slate-700">
-                <span className="font-medium">
-                  {translate(locale, "ui.transforms.z_mode_label")}:
+              <label className="flex items-center gap-2 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.transforms.z_mode_label")}
                 </span>
                 <select
                   aria-label="Z transform variant"
                   value={zConv}
                   onChange={(e) => setZConv(e.target.value as ZTransformConvention)}
-                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1 text-xs text-[#ECEEEB]"
                 >
                   <option value="unilateral">
                     {translate(locale, "conventions.z_transform.unilateral")}

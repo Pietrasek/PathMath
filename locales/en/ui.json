@@ -1,5 +1,5 @@
 {
-  "ui.app.title": "MathDF++ — Symbolic & Physics Calculator",
+  "ui.app.title": "PathMath",
   "ui.app.subtitle": "Deterministic step-by-step derivations with mathematical verification and SI units",
   "ui.steps.heading": "Step-by-step solution",
   "ui.steps.expand_all": "Expand all steps",

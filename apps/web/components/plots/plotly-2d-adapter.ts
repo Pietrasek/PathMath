@@ -1,3 +1,8 @@
+import {
+  PLOTLY_BASE_CONFIG,
+  PLOTLY_DARK,
+  PLOTLY_LINE_PALETTE,
+} from "@/components/plots/plotly-theme";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, PlotSpec } from "@shared/generated";
 import type {
@@ -31,8 +36,6 @@ interface RawAnnotation {
   label_key?: string;
 }
 
-const LINE_COLORS = ["#2563eb", "#0f766e", "#9333ea", "#ea580c"];
-
 /** Pure adapter transforming declarative PlotSpec (2D) to Plotly.js figure payload. */
 export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): PlotlyFigure {
   const seriesList = (plot.series ?? []) as RawSeries[];
@@ -50,16 +53,17 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         x: s.x ?? [],
         y: s.y ?? [],
         fill: "tozeroy",
-        fillcolor: "rgba(37, 99, 235, 0.18)",
+        fillcolor: PLOTLY_DARK.areaFill,
         connectgaps: false,
         line: {
-          color: "rgba(37, 99, 235, 0.35)",
+          color: PLOTLY_DARK.areaBorder,
           width: 1,
         },
         hovertemplate: "(%{x:.3f}, %{y:.3f})<extra>" + label + "</extra>",
       });
     } else {
-      const color = LINE_COLORS[colorIdx % LINE_COLORS.length] ?? "#2563eb";
+      const color =
+        PLOTLY_LINE_PALETTE[colorIdx % PLOTLY_LINE_PALETTE.length] ?? PLOTLY_DARK.primaryLine;
       colorIdx += 1;
       data.push({
         type: "scatter",
@@ -94,7 +98,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         y0: 0,
         y1: 1,
         yref: "paper",
-        line: { color: "#dc2626", width: 1.5, dash: "dash" },
+        line: { color: PLOTLY_DARK.dangerLine, width: 1.4, dash: "dash" },
       });
       const text = ann.label_key ? translate(locale, ann.label_key) : (ann.label ?? "asymptote");
       annotations.push({
@@ -103,7 +107,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         yref: "paper",
         text,
         showarrow: false,
-        font: { size: 10, color: "#b91c1c" },
+        font: { size: 10, color: PLOTLY_DARK.dangerLine, family: PLOTLY_DARK.monoFamily },
         xanchor: "left",
         yanchor: "top",
       });
@@ -115,7 +119,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         y0: 0,
         y1: 1,
         yref: "paper",
-        line: { color: "#1d4ed8", width: 1, dash: "dot" },
+        line: { color: PLOTLY_DARK.secondaryLine, width: 1.1, dash: "dot" },
       });
       if (ann.label) {
         annotations.push({
@@ -124,7 +128,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
           yref: "paper",
           text: `${ann.label}=${ann.x}`,
           showarrow: false,
-          font: { size: 10, color: "#1e40af" },
+          font: { size: 10, color: PLOTLY_DARK.secondaryLine, family: PLOTLY_DARK.monoFamily },
           xanchor: "center",
           yanchor: "bottom",
         });
@@ -141,38 +145,38 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
 
   const title = translate(locale, plot.title_key, plot.title_params ?? {});
   const layout: PlotlyLayout = {
-    title: { text: title, font: { size: 14, color: "#0f172a" } },
+    font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
+    title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
     xaxis: {
-      title: { text: axes.x_label ?? "x" },
+      title: { text: axes.x_label ?? "x", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       ...(axes.x_range ? { range: axes.x_range } : {}),
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     yaxis: {
-      title: { text: axes.y_label ?? "y" },
+      title: { text: axes.y_label ?? "y", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
       ...(axes.y_range ? { range: axes.y_range } : {}),
       zeroline: true,
-      zerolinecolor: "#94a3b8",
-      gridcolor: "#e2e8f0",
+      zerolinecolor: PLOTLY_DARK.zeroLineColor,
+      gridcolor: PLOTLY_DARK.gridColor,
+      linecolor: PLOTLY_DARK.zeroLineColor,
+      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
     },
     margin: { l: 52, r: 24, t: 44, b: 48 },
-    legend: { orientation: "h", y: -0.2 },
+    legend: { orientation: "h", y: -0.2, font: { color: PLOTLY_DARK.legendColor, size: 11 } },
     hovermode: "closest",
-    paper_bgcolor: "#ffffff",
-    plot_bgcolor: "#f8fafc",
+    paper_bgcolor: PLOTLY_DARK.paperBg,
+    plot_bgcolor: PLOTLY_DARK.plotBg,
     shapes,
     annotations,
     autosize: true,
     height: 360,
   };
 
-  const config: PlotlyConfig = {
-    responsive: true,
-    displayModeBar: true,
-    displaylogo: false,
-    scrollZoom: true,
-  };
+  const config: PlotlyConfig = { ...PLOTLY_BASE_CONFIG };
 
   return { data, layout, config };
 }

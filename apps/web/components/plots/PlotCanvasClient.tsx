@@ -71,19 +71,19 @@ export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+    <div className="space-y-2 rounded-[4px] border border-[#222A25] bg-[#111513] p-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => handleExport("png")}
-          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
+          className="rounded-[3px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-[11px] text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
         >
           {translate(locale, "plots.export_png")}
         </button>
         <button
           type="button"
           onClick={() => handleExport("svg")}
-          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
+          className="rounded-[3px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-[11px] text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
         >
           {translate(locale, "plots.export_svg")}
         </button>

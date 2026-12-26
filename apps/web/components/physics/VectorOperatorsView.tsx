@@ -105,17 +105,17 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
 
   return (
     <div className="space-y-4">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6">
+      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700">
-              <span className="font-medium">
-                {translate(locale, "ui.physics.coord_system_label")}:
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                {translate(locale, "ui.physics.coord_system_label")}
               </span>
               <select
                 value={coordSystem}
                 onChange={(e) => setCoordSystem(e.target.value as CoordSystem)}
-                className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-900"
+                className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 text-xs text-[#ECEEEB]"
               >
                 <option value="cartesian">
                   {translate(locale, "ui.physics.coord_cartesian")}
@@ -129,9 +129,9 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
               </select>
             </label>
 
-            <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700">
-              <span className="font-medium">
-                {translate(locale, "ui.physics.operator_label")}:
+            <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                {translate(locale, "ui.physics.operator_label")}
               </span>
               <div className="flex gap-1">
                 {(
@@ -146,10 +146,10 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
                     key={id}
                     type="button"
                     onClick={() => setOpKind(id)}
-                    className={`rounded px-2 py-0.5 font-mono text-xs ${
+                    className={`rounded-[3px] px-2 py-0.5 font-mono text-xs transition-colors ${
                       opKind === id
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        ? "bg-[#16271E] text-[#9BC7AA]"
+                        : "bg-[#0B0D0C] text-[#8E9B92] hover:text-[#ECEEEB]"
                     }`}
                   >
                     {label}
@@ -159,34 +159,38 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
             </label>
 
             {coordSystem === "spherical" && (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs text-indigo-900">
-                <span className="font-medium">
-                  {translate(locale, "ui.physics.spherical_conv_label")}:
+              <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#2A4A37] bg-[#101B15] px-3 py-1.5 text-xs text-[#9BC7AA]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.physics.spherical_conv_label")}
                 </span>
-                {(["iso_physics", "math_us"] as const).map((conv) => (
-                  <button
-                    key={conv}
-                    type="button"
-                    data-testid={`spherical-conv-${conv}`}
-                    onClick={() => setSphericalConv(conv)}
-                    className={`rounded px-2 py-0.5 font-mono text-xs ${
-                      sphericalConv === conv
-                        ? "bg-indigo-600 text-white"
-                        : "bg-white text-indigo-800 hover:bg-indigo-100"
-                    }`}
-                  >
-                    {conv}
-                  </button>
-                ))}
+                {(["iso_physics", "math_us"] as const).map((conv) => {
+                  const active = sphericalConv === conv;
+                  return (
+                    <button
+                      key={conv}
+                      type="button"
+                      data-testid={`spherical-conv-${conv}`}
+                      aria-pressed={active}
+                      onClick={() => setSphericalConv(conv)}
+                      className={`rounded-[3px] px-2 py-0.5 font-mono text-xs transition-colors ${
+                        active
+                          ? "bg-[#4E9F6E] text-[#08110C]"
+                          : "bg-[#0B0D0C] text-[#8E9B92] hover:text-[#ECEEEB]"
+                      }`}
+                    >
+                      {conv}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
 
           <Link
             href={`/${locale}/physics/formula-units`}
-            className="text-xs font-medium text-blue-700 hover:underline"
+            className="font-mono text-xs text-[#9BC7AA] transition-colors hover:text-[#ECEEEB]"
           >
-            {translate(locale, "ui.physics.link_to_formulas")}
+            {translate(locale, "ui.physics.link_to_formulas")} →
           </Link>
         </div>
       </div>

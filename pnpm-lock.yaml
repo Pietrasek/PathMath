@@ -177,6 +177,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource/ibm-plex-mono':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ibm-plex-sans':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ibm-plex-serif':
+        specifier: ^6.0.0
+        version: 6.0.0
       katex:
         specifier: ^0.16.11
         version: 0.16.47
@@ -560,6 +569,15 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource/ibm-plex-mono@6.0.0':
+    resolution: {integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==}
+
+  '@fontsource/ibm-plex-sans@6.0.0':
+    resolution: {integrity: sha512-L8r1xxGj/CtzvHP8wpyJlubDdzG34PE1cK9gjxedSpHmm1GEqUduYEDMSNCjClqUNqIq3sZil40djT9ZItIB3w==}
+
+  '@fontsource/ibm-plex-serif@6.0.0':
+    resolution: {integrity: sha512-x1CBHnZNweWAaVVa7mBtQ/tmc/7hpJjMTfY8pKDtmpbyQULuGDlDofvVsjBuLtoPh1k9bur1Y7Ec9jv6DeqNbQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3257,6 +3275,12 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource/ibm-plex-mono@6.0.0': {}
+
+  '@fontsource/ibm-plex-sans@6.0.0': {}
+
+  '@fontsource/ibm-plex-serif@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

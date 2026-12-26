@@ -128,8 +128,8 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
 
   return (
     <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
           <div className="flex flex-wrap gap-1.5">
             {families.map((item) => {
               const active = family === item.value;
@@ -138,10 +138,10 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
                   key={item.value}
                   type="button"
                   onClick={() => handleFamilyChange(item.value)}
-                  className={`rounded-lg border px-2.5 py-1 font-medium transition ${
+                  className={`rounded-[3px] border px-2.5 py-1 font-medium transition-colors ${
                     active
-                      ? "border-blue-600 bg-blue-600 text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"
+                      ? "border-[#4E9F6E] bg-[#16271E] text-[#9BC7AA]"
+                      : "border-[#222A25] bg-[#0B0D0C] text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
                   }`}
                 >
                   {translate(locale, item.labelKey)}
@@ -152,35 +152,41 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
 
           <div className="flex flex-wrap items-end gap-3">
             {family === "gamma" && (
-              <label className="flex min-w-[160px] flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.special.arg_z_label")}</span>
+              <label className="flex min-w-[160px] flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.special.arg_z_label")}
+                </span>
                 <input
                   type="text"
                   value={argZ}
                   onChange={(e) => setArgZ(e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             )}
 
             {family === "beta" && (
               <>
-                <label className="flex min-w-[140px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.arg_x_label")}</span>
+                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.arg_x_label")}
+                  </span>
                   <input
                     type="text"
                     value={argX}
                     onChange={(e) => setArgX(e.target.value)}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   />
                 </label>
-                <label className="flex min-w-[140px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.arg_y_label")}</span>
+                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.arg_y_label")}
+                  </span>
                   <input
                     type="text"
                     value={argY}
                     onChange={(e) => setArgY(e.target.value)}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   />
                 </label>
               </>
@@ -188,12 +194,14 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
 
             {family === "bessel" && (
               <>
-                <label className="flex min-w-[110px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.bessel_kind_label")}</span>
+                <label className="flex min-w-[110px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.bessel_kind_label")}
+                  </span>
                   <select
                     value={besselKind}
                     onChange={(e) => setBesselKind(e.target.value as "J" | "Y" | "I" | "K")}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   >
                     <option value="J">J</option>
                     <option value="Y">Y</option>
@@ -201,22 +209,26 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
                     <option value="K">K</option>
                   </select>
                 </label>
-                <label className="flex min-w-[120px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.bessel_order_label")}</span>
+                <label className="flex min-w-[120px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.bessel_order_label")}
+                  </span>
                   <input
                     type="text"
                     value={besselOrder}
                     onChange={(e) => setBesselOrder(e.target.value)}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   />
                 </label>
-                <label className="flex min-w-[120px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.arg_x_label")}</span>
+                <label className="flex min-w-[120px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.arg_x_label")}
+                  </span>
                   <input
                     type="text"
                     value={argX}
                     onChange={(e) => setArgX(e.target.value)}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   />
                 </label>
               </>
@@ -224,37 +236,43 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
 
             {family === "erf" && (
               <>
-                <label className="flex min-w-[110px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.erf_variant_label")}</span>
+                <label className="flex min-w-[110px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.erf_variant_label")}
+                  </span>
                   <select
                     value={erfVariant}
                     onChange={(e) => setErfVariant(e.target.value as "erf" | "erfc")}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   >
                     <option value="erf">erf</option>
                     <option value="erfc">erfc</option>
                   </select>
                 </label>
-                <label className="flex min-w-[140px] flex-col gap-1 text-slate-600">
-                  <span>{translate(locale, "ui.special.arg_x_label")}</span>
+                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                    {translate(locale, "ui.special.arg_x_label")}
+                  </span>
                   <input
                     type="text"
                     value={argX}
                     onChange={(e) => setArgX(e.target.value)}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                   />
                 </label>
               </>
             )}
 
             {family === "zeta" && (
-              <label className="flex min-w-[140px] flex-col gap-1 text-slate-600">
-                <span>{translate(locale, "ui.special.arg_s_label")}</span>
+              <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.special.arg_s_label")}
+                </span>
                 <input
                   type="text"
                   value={argS}
                   onChange={(e) => setArgS(e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-slate-900"
+                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
                 />
               </label>
             )}

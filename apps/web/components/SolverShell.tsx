@@ -8,6 +8,8 @@ import { LatexRawInput } from "@/components/editor/LatexRawInput";
 import { MathEditor } from "@/components/editor/MathEditor";
 import { ModeCards } from "@/components/layout/ModeCards";
 import { PlotRenderer } from "@/components/plots/PlotRenderer";
+import { KatexMath } from "@/components/steps/KatexMath";
+import { RichMathText } from "@/components/steps/RichMathText";
 import { StepList } from "@/components/steps/StepList";
 import { cancelJob, submitSolveRequest } from "@/lib/api-client";
 import { translate } from "@/lib/i18n";
@@ -19,6 +21,7 @@ import type {
   DetailLevel,
   SolutionDocument,
 } from "@shared/generated";
+import { ChevronDown, ChevronRight, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -80,6 +83,8 @@ export function SolverShell({
     ...conventionsOverride,
   });
   const [detailLevel, setDetailLevel] = useState<DetailLevel>("detailed");
+  const [editorTab, setEditorTab] = useState<"wysiwyg" | "latex">("wysiwyg");
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [document, setDocument] = useState<SolutionDocument | null>(null);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -204,78 +209,118 @@ export function SolverShell({
   const domainConditions = document?.result?.domain_conditions ?? [];
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       {pageHeadingKey ? (
-        <header className="space-y-1">
-          <div className="flex items-center gap-3 text-xs text-blue-700">
-            <Link href={`/${locale}`} className="hover:underline">
+        <header className="space-y-2 border-b border-[#222A25] pb-5">
+          <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8E9B92]">
+            <Link
+              href={`/${locale}`}
+              className="transition-colors hover:text-[#9BC7AA]"
+            >
               ← {translate(locale, "ui.op.back_home")}
             </Link>
           </div>
-          <h1 className="text-xl font-bold text-slate-900">{translate(locale, pageHeadingKey)}</h1>
+          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-[#ECEEEB] sm:text-3xl">
+            {translate(locale, pageHeadingKey)}
+          </h1>
           {pageSubtitleKey && (
-            <p className="text-sm text-slate-600">{translate(locale, pageSubtitleKey)}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-[#8E9B92]">
+              <RichMathText text={translate(locale, pageSubtitleKey)} />
+            </p>
           )}
         </header>
       ) : (
-        <ModeCards
-          locale={locale}
-          selectedMode={mode}
-          onSelect={(nextMode, sample) => {
-            setMode(nextMode);
-            setOperation(null);
-            if (sample && nextMode !== "auto") {
-              setLatex(sample);
-            }
-          }}
-        />
+        <header className="space-y-5">
+          <div className="space-y-1.5">
+            <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-[#ECEEEB] sm:text-3xl">
+              {translate(locale, "ui.app.title")}
+              <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#4E9F6E]" aria-hidden="true" />
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#8E9B92]">
+              {translate(locale, "ui.app.subtitle")}
+            </p>
+          </div>
+          <ModeCards
+            locale={locale}
+            selectedMode={mode}
+            onSelect={(nextMode, sample) => {
+              setMode(nextMode);
+              setOperation(null);
+              if (sample && nextMode !== "auto") {
+                setLatex(sample);
+              }
+            }}
+          />
+        </header>
       )}
 
       {examples && examples.length > 0 && (
-        <section className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <section className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-[#1A211D] pb-4">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5D6B62]">
             {translate(locale, "ui.page.examples_heading")}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {examples.map((ex) => (
-              <button
-                key={`${ex.label}-${ex.latex}`}
-                type="button"
-                onClick={() => {
-                  setLatex(ex.latex);
-                  if (ex.operation !== undefined) {
-                    setOperation(ex.operation);
-                  }
-                  if (ex.detailLevel) {
-                    setDetailLevel(ex.detailLevel);
-                  }
-                  if (ex.conventions) {
-                    const nextConvs = { ...conventions, ...ex.conventions };
-                    updateConventions(nextConvs);
-                  }
-                }}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700"
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
+          </span>
+          {examples.map((ex) => (
+            <button
+              key={`${ex.label}-${ex.latex}`}
+              type="button"
+              onClick={() => {
+                setLatex(ex.latex);
+                if (ex.operation !== undefined) {
+                  setOperation(ex.operation);
+                }
+                if (ex.detailLevel) {
+                  setDetailLevel(ex.detailLevel);
+                }
+                if (ex.conventions) {
+                  const nextConvs = { ...conventions, ...ex.conventions };
+                  updateConventions(nextConvs);
+                }
+              }}
+              className="rounded-[4px] border border-[#222A25] bg-[#111513] px-2.5 py-1 text-xs text-[#B6C2BA] transition-colors hover:border-[#313E36] hover:bg-[#161B18] hover:text-[#9BC7AA]"
+            >
+              {ex.label}
+            </button>
+          ))}
         </section>
       )}
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            {translate(locale, "ui.editor.wysiwyg_tab")}
-          </span>
+      <section className="space-y-4 rounded-[6px] border border-[#222A25] bg-[#111513] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1C231F] pb-3">
+          <div className="inline-flex items-center rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-0.5 font-mono text-[11px]">
+            <button
+              type="button"
+              onClick={() => setEditorTab("wysiwyg")}
+              className={`rounded-[3px] px-2.5 py-1 transition-colors ${
+                editorTab === "wysiwyg"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#5D6B62] hover:text-[#ECEEEB]"
+              }`}
+            >
+              {translate(locale, "ui.editor.wysiwyg_tab")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditorTab("latex")}
+              className={`rounded-[3px] px-2.5 py-1 transition-colors ${
+                editorTab === "latex"
+                  ? "bg-[#16271E] text-[#9BC7AA]"
+                  : "text-[#5D6B62] hover:text-[#ECEEEB]"
+              }`}
+            >
+              LaTeX
+            </button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-3">
             {operations && operations.length > 0 && (
-              <label className="flex items-center gap-1.5 text-xs text-slate-600">
-                <span>{translate(locale, "ui.page.operation_label")}:</span>
+              <label className="flex items-center gap-2 text-xs text-[#8E9B92]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+                  {translate(locale, "ui.page.operation_label")}
+                </span>
                 <select
                   value={operation ?? "auto"}
                   onChange={(e) => setOperation(e.target.value === "auto" ? null : e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800"
+                  className="rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1 text-xs text-[#ECEEEB] transition-colors hover:border-[#313E36]"
                 >
                   {operations.map((op) => (
                     <option key={op.value} value={op.value}>
@@ -289,26 +334,48 @@ export function SolverShell({
           </div>
         </div>
 
-        <MathEditor
-          value={latex}
-          onChange={setLatex}
-          onReadyInsert={handleReadyInsert}
-          placeholder={translate(locale, "ui.editor.placeholder")}
-        />
+        <div className={editorTab === "wysiwyg" ? "block" : "hidden"}>
+          <MathEditor
+            value={latex}
+            onChange={setLatex}
+            onReadyInsert={handleReadyInsert}
+            placeholder={translate(locale, "ui.editor.placeholder")}
+          />
+        </div>
 
-        <LatexRawInput
-          value={latex}
-          label={translate(locale, "ui.editor.raw_latex_label")}
-          placeholder={translate(locale, "ui.editor.placeholder")}
-          onChange={setLatex}
-        />
+        {editorTab === "latex" && (
+          <LatexRawInput
+            value={latex}
+            label={translate(locale, "ui.editor.raw_latex_label")}
+            placeholder={translate(locale, "ui.editor.placeholder")}
+            onChange={setLatex}
+          />
+        )}
 
-        <ContextualKeyboards
-          locale={locale}
-          onInsert={(snippet) => insertFnRef.current(snippet)}
-        />
+        <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setKeyboardOpen((prev) => !prev)}
+            aria-expanded={keyboardOpen}
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8E9B92] transition-colors hover:text-[#9BC7AA]"
+          >
+            {keyboardOpen ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" />
+            )}
+            <Keyboard className="h-3.5 w-3.5" />
+            <span>{translate(locale, "ui.keyboard.heading")}</span>
+          </button>
+          {keyboardOpen && (
+            <ContextualKeyboards
+              locale={locale}
+              onInsert={(snippet) => insertFnRef.current(snippet)}
+            />
+          )}
+        </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 border-t border-[#1C231F] pt-3 md:grid-cols-2">
           <AssumptionChips
             locale={locale}
             assumptions={assumptions}
@@ -321,12 +388,12 @@ export function SolverShell({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-[#1C231F] pt-3.5">
           <button
             type="button"
             disabled={loading || !latex.trim()}
             onClick={() => void handleSolve()}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-[4px] bg-[#4E9F6E] px-5 py-2 text-sm font-medium text-[#08110C] transition-colors hover:bg-[#65B886] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {translate(locale, loading ? "ui.editor.solving_button" : "ui.editor.solve_button")}
           </button>
@@ -335,7 +402,7 @@ export function SolverShell({
             <button
               type="button"
               onClick={() => void handleCancel()}
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+              className="rounded-[4px] border border-[#3D2220] bg-[#1D1313] px-4 py-2 text-sm font-medium text-[#D97066] transition-colors hover:border-[#D97066]"
             >
               {translate(locale, "ui.editor.cancel_button")}
             </button>
@@ -349,25 +416,36 @@ export function SolverShell({
               setErrorMessage(null);
               setStatusMessage(null);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-[4px] border border-[#222A25] bg-[#161B18] px-4 py-2 text-sm text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#ECEEEB]"
           >
             {translate(locale, "ui.editor.clear_button")}
           </button>
 
-          {statusMessage && <span className="text-xs text-slate-600">{statusMessage}</span>}
+          {statusMessage && (
+            <span className="ml-1 font-mono text-xs text-[#9BC7AA]">{statusMessage}</span>
+          )}
         </div>
 
         {errorMessage && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          <div className="rounded-[4px] border border-[#3D2220] border-l-2 border-l-[#D97066] bg-[#1D1313] px-3.5 py-2.5 text-sm text-[#D97066]">
             {errorMessage}
           </div>
         )}
       </section>
 
       {domainConditions.length > 0 && (
-        <aside className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          <span className="font-semibold">{translate(locale, "ui.page.domain_conditions")}:</span>{" "}
-          {domainConditions.join(", ")}
+        <aside className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[4px] border border-[#3D3118] border-l-2 border-l-[#D4A359] bg-[#1C1810] px-4 py-2.5 text-xs text-[#D4A359]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
+            {translate(locale, "ui.page.domain_conditions")}:
+          </span>
+          {domainConditions.map((cond, idx) => (
+            <span
+              key={`${cond}-${idx}`}
+              className="rounded-[3px] border border-[#3D3118] bg-[#14110B] px-1.5 py-0.5 text-[#ECEEEB]"
+            >
+              <KatexMath latex={cond} className="inline-math" />
+            </span>
+          ))}
         </aside>
       )}
 

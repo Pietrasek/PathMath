@@ -21,6 +21,6 @@ describe("Physics views", () => {
     expect(isoBtn).toBeTruthy();
     expect(usBtn).toBeTruthy();
     fireEvent.click(usBtn);
-    expect(usBtn.className).toContain("bg-indigo-600");
+    expect(usBtn.getAttribute("aria-pressed")).toBe("true");
   });
 });

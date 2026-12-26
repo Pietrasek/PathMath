@@ -33,13 +33,13 @@ export function PlotRenderer({ locale, plots }: PlotRendererProps) {
   }
 
   return (
-    <section className="space-y-3" aria-label={translate(locale, "plots.section_heading")}>
+    <section className="space-y-4" aria-label={translate(locale, "plots.section_heading")}>
       {plots.map((plot) => (
         <div key={plot.plot_id}>
           {SUPPORTED_PLOT_TYPES.has(plot.type) ? (
             <PlotCanvasClient plot={plot} locale={locale} />
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            <div className="rounded-[4px] border border-[#222A25] bg-[#111513] p-3 text-xs text-[#8E9B92]">
               {translate(locale, plot.title_key, plot.title_params ?? {})}
             </div>
           )}

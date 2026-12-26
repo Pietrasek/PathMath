@@ -54,26 +54,30 @@ export function RlcView({ locale }: { locale: ClientLocale }) {
   return (
     <div className="space-y-2">
       <PhysicsSubnav locale={locale} active="rlc" />
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4">
-        <span className="text-xs font-medium text-slate-600">
-          {translate(locale, "ui.physics.rlc.imag_toggle_label")}:
+      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 sm:px-6">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
+          {translate(locale, "ui.physics.rlc.imag_toggle_label")}
         </span>
-        <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-xs font-semibold">
-          {(["j", "i"] as ImaginaryUnit[]).map((unit) => (
-            <button
-              key={unit}
-              type="button"
-              onClick={() => setImagUnit(unit)}
-              className={`rounded-md px-3 py-1 transition ${
-                imagUnit === unit
-                  ? "bg-teal-600 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
-              }`}
-              data-testid={`rlc-imag-${unit}`}
-            >
-              {unit}
-            </button>
-          ))}
+        <div className="inline-flex rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-0.5 font-mono text-xs font-medium">
+          {(["j", "i"] as ImaginaryUnit[]).map((unit) => {
+            const active = imagUnit === unit;
+            return (
+              <button
+                key={unit}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setImagUnit(unit)}
+                className={`rounded-[3px] px-3 py-1 transition-colors ${
+                  active
+                    ? "bg-[#4E9F6E] text-[#08110C]"
+                    : "text-[#8E9B92] hover:text-[#ECEEEB]"
+                }`}
+                data-testid={`rlc-imag-${unit}`}
+              >
+                {unit}
+              </button>
+            );
+          })}
         </div>
       </div>
       <SolverShell

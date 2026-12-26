@@ -22,9 +22,9 @@ describe("Sprint 10 thematic physics views", () => {
     expect(screen.getByText("Kalkulator obwodów RLC")).toBeTruthy();
     const jBtn = screen.getByTestId("rlc-imag-j");
     const iBtn = screen.getByTestId("rlc-imag-i");
-    expect(jBtn.className).toContain("bg-teal-600");
+    expect(jBtn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(iBtn);
-    expect(iBtn.className).toContain("bg-teal-600");
+    expect(iBtn.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("renders Quantum1DView in English", () => {
