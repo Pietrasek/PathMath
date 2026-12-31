@@ -262,5 +262,18 @@
   "ui.op.qm_well_expectations": "Studnia: wartości oczekiwane",
   "ui.op.qm_qho_energy": "Oscylator: poziomy energii E_n",
   "ui.op.qm_qho_wavefunction": "Oscylator: ψ_n(ξ) i Hermite",
-  "ui.op.qm_qho_uncertainty": "Oscylator: nieoznaczoność Heisenberga"
+  "ui.op.qm_qho_uncertainty": "Oscylator: nieoznaczoność Heisenberga",
+  "ui.modes.group_calculus_1d": "Analiza 1D",
+  "ui.modes.group_algebra_ode": "Algebra, macierze i ODE",
+  "ui.modes.group_multivar": "Wiele zmiennych",
+  "ui.modes.group_special_transforms": "Funkcje specjalne i transformaty",
+  "ui.modes.group_physics": "Fizyka i jednostki SI",
+  "ui.ode.add_condition": "+ Dodaj warunek (y', y'')",
+  "ui.ode.remove_condition": "Usuń warunek",
+  "ui.ode.conditions_label": "Warunki początkowe",
+  "ui.integrals.improper_tab": "Niewłaściwa",
+  "ui.integrals.from_label": "od",
+  "ui.integrals.to_label": "do",
+  "ui.physics.scenarios_heading": "Scenariusze",
+  "ui.physics.quantities_heading": "Wielkości fizyczne"
 }

@@ -7,12 +7,15 @@ vi.mock("@/components/SolverShell", () => ({
     initialModule,
     initialOperation,
     initialLatex,
+    composerTop,
   }: {
     initialModule: string;
     initialOperation: string;
     initialLatex: string;
+    composerTop?: React.ReactNode;
   }) => (
     <div data-testid="solver-shell-mock">
+      {composerTop}
       <span data-testid="mock-module">{initialModule}</span>
       <span data-testid="mock-op">{initialOperation}</span>
       <span data-testid="mock-latex">{initialLatex}</span>

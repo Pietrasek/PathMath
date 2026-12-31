@@ -262,5 +262,18 @@
   "ui.op.qm_well_expectations": "Well: expectation values",
   "ui.op.qm_qho_energy": "QHO: energy levels E_n",
   "ui.op.qm_qho_wavefunction": "QHO: ψ_n(ξ) & Hermite",
-  "ui.op.qm_qho_uncertainty": "QHO: Heisenberg uncertainty"
+  "ui.op.qm_qho_uncertainty": "QHO: Heisenberg uncertainty",
+  "ui.modes.group_calculus_1d": "1D Calculus",
+  "ui.modes.group_algebra_ode": "Algebra, Matrices & ODE",
+  "ui.modes.group_multivar": "Multivariable",
+  "ui.modes.group_special_transforms": "Special Functions & Transforms",
+  "ui.modes.group_physics": "Physics & SI Units",
+  "ui.ode.add_condition": "+ Add condition (y', y'')",
+  "ui.ode.remove_condition": "Remove condition",
+  "ui.ode.conditions_label": "Initial conditions",
+  "ui.integrals.improper_tab": "Improper",
+  "ui.integrals.from_label": "from",
+  "ui.integrals.to_label": "to",
+  "ui.physics.scenarios_heading": "Scenarios",
+  "ui.physics.quantities_heading": "Physical quantities"
 }

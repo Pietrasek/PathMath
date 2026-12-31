@@ -1,6 +1,6 @@
 import {
   PLOTLY_BASE_CONFIG,
-  PLOTLY_DARK,
+  PLOTLY_LIGHT,
   PLOTLY_LINE_PALETTE,
 } from "@/components/plots/plotly-theme";
 import { translate } from "@/lib/i18n";
@@ -53,17 +53,17 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         x: s.x ?? [],
         y: s.y ?? [],
         fill: "tozeroy",
-        fillcolor: PLOTLY_DARK.areaFill,
+        fillcolor: PLOTLY_LIGHT.areaFill,
         connectgaps: false,
         line: {
-          color: PLOTLY_DARK.areaBorder,
+          color: PLOTLY_LIGHT.areaBorder,
           width: 1,
         },
         hovertemplate: "(%{x:.3f}, %{y:.3f})<extra>" + label + "</extra>",
       });
     } else {
       const color =
-        PLOTLY_LINE_PALETTE[colorIdx % PLOTLY_LINE_PALETTE.length] ?? PLOTLY_DARK.primaryLine;
+        PLOTLY_LINE_PALETTE[colorIdx % PLOTLY_LINE_PALETTE.length] ?? PLOTLY_LIGHT.primaryLine;
       colorIdx += 1;
       data.push({
         type: "scatter",
@@ -98,7 +98,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         y0: 0,
         y1: 1,
         yref: "paper",
-        line: { color: PLOTLY_DARK.dangerLine, width: 1.4, dash: "dash" },
+        line: { color: PLOTLY_LIGHT.dangerLine, width: 1.4, dash: "dash" },
       });
       const text = ann.label_key ? translate(locale, ann.label_key) : (ann.label ?? "asymptote");
       annotations.push({
@@ -107,7 +107,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         yref: "paper",
         text,
         showarrow: false,
-        font: { size: 10, color: PLOTLY_DARK.dangerLine, family: PLOTLY_DARK.monoFamily },
+        font: { size: 10, color: PLOTLY_LIGHT.dangerLine, family: PLOTLY_LIGHT.monoFamily },
         xanchor: "left",
         yanchor: "top",
       });
@@ -119,7 +119,7 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         y0: 0,
         y1: 1,
         yref: "paper",
-        line: { color: PLOTLY_DARK.secondaryLine, width: 1.1, dash: "dot" },
+        line: { color: PLOTLY_LIGHT.secondaryLine, width: 1.1, dash: "dot" },
       });
       if (ann.label) {
         annotations.push({
@@ -128,9 +128,11 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
           yref: "paper",
           text: `${ann.label}=${ann.x}`,
           showarrow: false,
-          font: { size: 10, color: PLOTLY_DARK.secondaryLine, family: PLOTLY_DARK.monoFamily },
+          font: { size: 10, color: PLOTLY_LIGHT.secondaryLine, family: PLOTLY_LIGHT.monoFamily },
           xanchor: "center",
           yanchor: "bottom",
+          bgcolor: "rgba(255, 255, 255, 0.9)",
+          borderpad: 2,
         });
       }
     }
@@ -145,31 +147,31 @@ export function buildPlotly2DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
 
   const title = translate(locale, plot.title_key, plot.title_params ?? {});
   const layout: PlotlyLayout = {
-    font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
-    title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
+    font: { family: PLOTLY_LIGHT.fontFamily, color: PLOTLY_LIGHT.axisColor },
+    title: { text: title, font: { size: 13, color: PLOTLY_LIGHT.titleColor } },
     xaxis: {
-      title: { text: axes.x_label ?? "x", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
+      title: { text: axes.x_label ?? "x", font: { color: PLOTLY_LIGHT.axisColor, size: 12 } },
       ...(axes.x_range ? { range: axes.x_range } : {}),
       zeroline: true,
-      zerolinecolor: PLOTLY_DARK.zeroLineColor,
-      gridcolor: PLOTLY_DARK.gridColor,
-      linecolor: PLOTLY_DARK.zeroLineColor,
-      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
+      zerolinecolor: PLOTLY_LIGHT.zeroLineColor,
+      gridcolor: PLOTLY_LIGHT.gridColor,
+      linecolor: PLOTLY_LIGHT.zeroLineColor,
+      tickfont: { color: PLOTLY_LIGHT.tickColor, size: 11 },
     },
     yaxis: {
-      title: { text: axes.y_label ?? "y", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
+      title: { text: axes.y_label ?? "y", font: { color: PLOTLY_LIGHT.axisColor, size: 12 } },
       ...(axes.y_range ? { range: axes.y_range } : {}),
       zeroline: true,
-      zerolinecolor: PLOTLY_DARK.zeroLineColor,
-      gridcolor: PLOTLY_DARK.gridColor,
-      linecolor: PLOTLY_DARK.zeroLineColor,
-      tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
+      zerolinecolor: PLOTLY_LIGHT.zeroLineColor,
+      gridcolor: PLOTLY_LIGHT.gridColor,
+      linecolor: PLOTLY_LIGHT.zeroLineColor,
+      tickfont: { color: PLOTLY_LIGHT.tickColor, size: 11 },
     },
     margin: { l: 52, r: 24, t: 44, b: 48 },
-    legend: { orientation: "h", y: -0.2, font: { color: PLOTLY_DARK.legendColor, size: 11 } },
+    legend: { orientation: "h", y: -0.2, font: { color: PLOTLY_LIGHT.legendColor, size: 11 } },
     hovermode: "closest",
-    paper_bgcolor: PLOTLY_DARK.paperBg,
-    plot_bgcolor: PLOTLY_DARK.plotBg,
+    paper_bgcolor: PLOTLY_LIGHT.paperBg,
+    plot_bgcolor: PLOTLY_LIGHT.plotBg,
     shapes,
     annotations,
     autosize: true,

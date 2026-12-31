@@ -2,78 +2,73 @@
 @import "katex/dist/katex.min.css";
 
 @theme inline {
-  --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #0b0d0c;
-  --color-surface: #111513;
-  --color-elevated: #161b18;
-  --color-result: #101b15;
-  --color-accent-subtle: #16271e;
+  --color-canvas: #f7faf8;
+  --color-surface: #ffffff;
+  --color-elevated: #f0f5f2;
+  --color-elevated-hover: #e6f1eb;
+  --color-result: #f3fbf6;
 
-  --color-hairline: #222a25;
-  --color-hairline-focus: #313e36;
-  --color-substep-line: #2a4a37;
+  --color-border: #e2e8e5;
+  --color-border-strong: #cdd7d1;
+  --color-path-line: #dce8e1;
 
-  --color-accent: #4e9f6e;
-  --color-accent-hover: #65b886;
-  --color-accent-label: #9bc7aa;
-  --color-accent-ink: #08110c;
+  --color-emerald: #00a84e;
+  --color-emerald-dark: #007f3b;
+  --color-emerald-tint: #e6f7ee;
+  --color-emerald-border: #b8e6cd;
 
-  --color-ink-primary: #eceeeb;
-  --color-ink-step: #b6c2ba;
-  --color-ink-secondary: #8e9b92;
-  --color-ink-muted: #5d6b62;
+  --color-ink-primary: #2d3940;
+  --color-ink-slate: #37444c;
+  --color-ink-secondary: #5e6e77;
+  --color-ink-muted: #8a99a2;
 
-  --color-error-ink: #d97066;
-  --color-error-bg: #1d1313;
-  --color-error-border: #3d2220;
+  --color-error-ink: #c8433e;
+  --color-error-bg: #fdf3f2;
+  --color-error-border: #f3cecc;
 
-  --color-warn-ink: #d4a359;
-  --color-warn-bg: #1c1810;
-  --color-warn-border: #3d3118;
+  --color-warn-ink: #a6631b;
+  --color-warn-bg: #fef9ef;
+  --color-warn-border: #f3dfba;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #0b0d0c;
-  --bg-surface: #111513;
-  --bg-elevated: #161b18;
-  --bg-result: #101b15;
-  --bg-accent-subtle: #16271e;
-  --border-hairline: #222a25;
-  --border-focus: #313e36;
-  --border-substep: #2a4a37;
-  --accent-green: #4e9f6e;
-  --accent-green-hover: #65b886;
-  --accent-green-text: #9bc7aa;
-  --accent-on-green: #08110c;
-  --text-primary: #eceeeb;
-  --text-step: #b6c2ba;
-  --text-secondary: #8e9b92;
-  --text-muted: #5d6b62;
-  --text-error: #d97066;
-  --bg-error: #1d1313;
-  --border-error: #3d2220;
+  color-scheme: light;
+  --bg-canvas: #f7faf8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f0f5f2;
+  --bg-result: #f3fbf6;
+  --border-hairline: #e2e8e5;
+  --border-focus: #00a84e;
+  --accent-emerald: #00a84e;
+  --accent-emerald-dark: #007f3b;
+  --accent-emerald-tint: #e6f7ee;
+  --accent-emerald-border: #b8e6cd;
+  --text-primary: #2d3940;
+  --text-slate: #37444c;
+  --text-secondary: #5e6e77;
+  --text-muted: #8a99a2;
+  --shadow-card: 0 1px 3px rgba(55, 68, 76, 0.05);
 
-  /* MathLive virtual keyboard palette */
-  --keyboard-background: #0e1210;
-  --keyboard-toolbar-text: #8e9b92;
-  --keyboard-toolbar-text-active: #eceeeb;
-  --keyboard-toolbar-background-selected: #16271e;
-  --keyboard-toolbar-accent-color: #4e9f6e;
-  --keycap-background: #161b18;
-  --keycap-background-hover: #1e2621;
-  --keycap-background-active: #16271e;
-  --keycap-background-pressed: #22352a;
-  --keycap-text: #eceeeb;
-  --keycap-secondary-text: #8e9b92;
-  --keycap-border: #222a25;
-  --keycap-border-bottom: #181f1b;
-  --keycap-shift-background: #1c241f;
-  --keycap-shift-text: #9bc7aa;
-  --keyboard-accent-color: #4e9f6e;
+  /* MathLive virtual keyboard palette (light origami theme) */
+  --keyboard-background: #f7faf8;
+  --keyboard-toolbar-text: #5e6e77;
+  --keyboard-toolbar-text-active: #007f3b;
+  --keyboard-toolbar-background-selected: #e6f7ee;
+  --keyboard-toolbar-accent-color: #00a84e;
+  --keycap-background: #ffffff;
+  --keycap-background-hover: #f0f5f2;
+  --keycap-background-active: #e6f7ee;
+  --keycap-background-pressed: #d6f2e2;
+  --keycap-text: #2d3940;
+  --keycap-secondary-text: #5e6e77;
+  --keycap-border: #e2e8e5;
+  --keycap-border-bottom: #cbd5cf;
+  --keycap-shift-background: #eef4f0;
+  --keycap-shift-text: #007f3b;
+  --keyboard-accent-color: #00a84e;
 }
 
 html,
@@ -87,15 +82,14 @@ body {
 }
 
 ::selection {
-  background-color: #1f3b2b;
-  color: #eceeeb;
+  background-color: #d6f2e2;
+  color: #1f2a30;
 }
 
-/* Native form controls in dark obsidian mode */
 select,
 input,
 textarea {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 select:focus-visible,
@@ -103,19 +97,19 @@ input:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 1px solid var(--accent-green);
+  outline: 2px solid rgba(0, 168, 78, 0.45);
   outline-offset: 1px;
 }
 
-/* Subtle architectural horizontal scrollbars for wide equations/matrices */
+/* Soft horizontal scrollbar for wide matrices & equations */
 .math-scroll-x {
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #2b352f transparent;
+  scrollbar-color: #c8d4cd transparent;
 }
 
 .math-scroll-x::-webkit-scrollbar {
-  height: 5px;
+  height: 6px;
 }
 
 .math-scroll-x::-webkit-scrollbar-track {
@@ -123,17 +117,17 @@ a:focus-visible {
 }
 
 .math-scroll-x::-webkit-scrollbar-thumb {
-  background-color: #2b352f;
-  border-radius: 3px;
+  background-color: #c8d4cd;
+  border-radius: 999px;
 }
 
 .math-scroll-x::-webkit-scrollbar-thumb:hover {
-  background-color: #3e4d44;
+  background-color: #a7b8ae;
 }
 
-/* KaTeX typography tuning on dark chalkboard canvas */
+/* KaTeX typography tuned for light slate-graphite paper feel */
 .katex {
-  color: var(--text-primary);
+  color: #2d3940;
   font-size: 1.05em;
 }
 
@@ -142,79 +136,80 @@ a:focus-visible {
 }
 
 .inline-math .katex {
-  color: #dde3de;
-  font-size: 0.98em;
+  color: #2d3940;
+  font-size: 0.99em;
 }
 
-/* MathLive WYSIWYG editor dark obsidian integration */
+/* MathLive WYSIWYG editor light Origami Path styling */
 math-field {
   display: block;
   width: 100%;
-  min-height: 3.5rem;
+  min-height: 3.6rem;
   font-size: 1.25rem;
   padding: 0.85rem 1rem;
-  border-radius: 4px;
-  border: 1px solid var(--border-hairline);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  caret-color: var(--accent-green);
-  --hue: 145;
-  --caret-color: #4e9f6e;
-  --selection-background-color: #1f3b2b;
-  --selection-color: #eceeeb;
-  --contains-highlight-background-color: rgba(78, 159, 110, 0.14);
-  --placeholder-color: #5d6b62;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-hairline);
+  background-color: #ffffff;
+  color: #2d3940;
+  caret-color: #00a84e;
+  --hue: 148;
+  --caret-color: #00a84e;
+  --selection-background-color: #d6f2e2;
+  --selection-color: #1f2a30;
+  --contains-highlight-background-color: rgba(0, 168, 78, 0.08);
+  --placeholder-color: #8a99a2;
   --placeholder-opacity: 1;
-  --smart-fence-color: #9bc7aa;
+  --smart-fence-color: #007f3b;
   --text-font-family: var(--font-sans);
-  --math-font-size: 1.2rem;
-  --primary-color: #4e9f6e;
-  --highlight-text: #eceeeb;
-  --highlight-inactive: rgba(78, 159, 110, 0.15);
-  transition: border-color 150ms ease;
+  --math-font-size: 1.22rem;
+  --primary-color: #00a84e;
+  --highlight-text: #1f2a30;
+  --highlight-inactive: rgba(0, 168, 78, 0.1);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 math-field::part(virtual-keyboard-toggle),
 math-field::part(menu-toggle) {
-  color: #8e9b92;
+  color: #5e6e77;
   background-color: transparent;
 }
 
 math-field::part(virtual-keyboard-toggle):hover,
 math-field::part(menu-toggle):hover {
-  color: #9bc7aa;
+  color: #007f3b;
 }
 
 math-field:hover {
-  border-color: var(--border-focus);
+  border-color: #c6d3cb;
 }
 
 math-field:focus-within {
   outline: none;
-  border-color: var(--accent-green);
+  border-color: #00a84e;
+  box-shadow: 0 0 0 3px rgba(0, 168, 78, 0.12);
 }
 
-/* Plotly.js dark modebar */
+/* Plotly.js light modebar */
 .js-plotly-plot .plotly .modebar {
   background: transparent !important;
 }
 
 .js-plotly-plot .plotly .modebar-group {
-  background-color: rgba(17, 21, 19, 0.88) !important;
-  border: 1px solid #222a25 !important;
-  border-radius: 4px !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid #e2e8e5 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 2px rgba(55, 68, 76, 0.05);
 }
 
 .js-plotly-plot .plotly .modebar-btn path {
-  fill: #8e9b92 !important;
+  fill: #5e6e77 !important;
 }
 
 .js-plotly-plot .plotly .modebar-btn:hover path,
 .js-plotly-plot .plotly .modebar-btn.active path {
-  fill: #65b886 !important;
+  fill: #00a84e !important;
 }
 
-/* Hide plotly attribution clutter cleanly */
 .js-plotly-plot .plotly .modebar-btn[data-title*="Plotly"] {
   display: none !important;
 }

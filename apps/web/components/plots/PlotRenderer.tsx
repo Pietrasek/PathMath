@@ -39,7 +39,7 @@ export function PlotRenderer({ locale, plots }: PlotRendererProps) {
           {SUPPORTED_PLOT_TYPES.has(plot.type) ? (
             <PlotCanvasClient plot={plot} locale={locale} />
           ) : (
-            <div className="rounded-[4px] border border-[#222A25] bg-[#111513] p-3 text-xs text-[#8E9B92]">
+            <div className="rounded-[10px] border border-[#E2E8E5] bg-white p-3 text-xs text-[#5E6E77] shadow-[0_1px_3px_rgba(55,68,76,0.04)]">
               {translate(locale, plot.title_key, plot.title_params ?? {})}
             </div>
           )}

@@ -15,21 +15,21 @@ const LINKS: Array<{ id: string; href: string; labelKey: string }> = [
 
 export function PhysicsSubnav({ locale, active }: { locale: ClientLocale; active: string }) {
   return (
-    <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#222A25] px-4 pt-5 pb-3 sm:px-6">
-      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5D6B62]">
+    <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-1.5 border-b border-[#E2E8E5] px-4 pt-5 pb-3 sm:px-6">
+      <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A99A2]">
         {translate(locale, "ui.physics.calc.nav_heading")}
       </span>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         {LINKS.map((item) => {
           const isActive = item.id === active;
           return (
             <Link
               key={item.id}
               href={`/${locale}/${item.href}`}
-              className={`border-b pb-0.5 text-xs transition-colors ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 isActive
-                  ? "border-[#4E9F6E] font-medium text-[#ECEEEB]"
-                  : "border-transparent text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
+                  ? "bg-[#E6F7EE] text-[#007F3B]"
+                  : "text-[#5E6E77] hover:bg-[#F0F5F2] hover:text-[#2D3940]"
               }`}
             >
               {translate(locale, item.labelKey)}

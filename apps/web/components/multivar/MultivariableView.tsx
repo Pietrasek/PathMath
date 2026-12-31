@@ -255,245 +255,244 @@ export function MultivariableView({ locale }: MultivariableViewProps) {
     mode === "polar_integral" || mode === "cylindrical_integral" || mode === "spherical_integral";
   const isLineMode = mode === "line_integral_scalar" || mode === "line_integral_vector";
 
-  return (
-    <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
-        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
-          <div className="flex flex-wrap gap-1 rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-1">
-            {operations.map((op) => (
-              <button
-                key={op.value}
-                type="button"
-                onClick={() => handleModeChange(op.value)}
-                className={`rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
-                  mode === op.value
-                    ? "bg-[#16271E] text-[#9BC7AA]"
-                    : "text-[#8E9B92] hover:bg-[#161B18] hover:text-[#ECEEEB]"
-                }`}
-              >
-                {translate(locale, op.labelKey)}
-              </button>
-            ))}
-          </div>
+  const composerTop = (
+    <div className="space-y-3 text-xs">
+      <div className="flex flex-wrap gap-1.5">
+        {operations.map((op) => (
+          <button
+            key={op.value}
+            type="button"
+            onClick={() => handleModeChange(op.value)}
+            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              mode === op.value
+                ? "border-[#B8E6CD] bg-[#E6F7EE] text-[#007F3B]"
+                : "border-[#E2E8E5] bg-[#F7FAF8] text-[#5E6E77] hover:border-[#C6D3CB] hover:text-[#2D3940]"
+            }`}
+          >
+            {translate(locale, op.labelKey)}
+          </button>
+        ))}
+      </div>
 
-          {isRawIntMode && (
-            <label className="flex flex-col gap-1 text-[#8E9B92]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                {translate(locale, "ui.multivar.raw_integral_label")}
+      {isRawIntMode && (
+        <label className="flex flex-col gap-1 text-[#5E6E77]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+            {translate(locale, "ui.multivar.raw_integral_label")}
+          </span>
+          <input
+            type="text"
+            value={rawIntegral}
+            onChange={(e) => setRawIntegral(e.target.value)}
+            className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-3 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+          />
+        </label>
+      )}
+
+      {isFieldMode && (
+        <div className="flex flex-wrap items-end gap-2.5">
+          {(mode === "divergence" || mode === "line_integral_vector") && (
+            <label className="flex flex-col gap-1 text-[#5E6E77]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                {translate(locale, "ui.multivar.dim_label")}
+              </span>
+              <select
+                value={fieldDim}
+                onChange={(e) => setFieldDim(Number(e.target.value) === 2 ? 2 : 3)}
+                className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 text-[#2D3940]"
+              >
+                <option value={2}>2D</option>
+                <option value={3}>3D</option>
+              </select>
+            </label>
+          )}
+          <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.fx_label")}
+            </span>
+            <input
+              type="text"
+              value={fx}
+              onChange={(e) => setFx(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+          <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.fy_label")}
+            </span>
+            <input
+              type="text"
+              value={fy}
+              onChange={(e) => setFy(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+          {(mode === "curl" || fieldDim === 3) && (
+            <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[#5E6E77]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                {translate(locale, "ui.multivar.fz_label")}
               </span>
               <input
                 type="text"
-                value={rawIntegral}
-                onChange={(e) => setRawIntegral(e.target.value)}
-                className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
+                value={fz}
+                onChange={(e) => setFz(e.target.value)}
+                className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
               />
             </label>
           )}
+        </div>
+      )}
 
-          {isFieldMode && (
-            <div className="flex flex-wrap items-end gap-3">
-              {(mode === "divergence" || mode === "line_integral_vector") && (
-                <label className="flex flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.multivar.dim_label")}
-                  </span>
-                  <select
-                    value={fieldDim}
-                    onChange={(e) => setFieldDim(Number(e.target.value) === 2 ? 2 : 3)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 text-[#ECEEEB]"
-                  >
-                    <option value={2}>2D</option>
-                    <option value={3}>3D</option>
-                  </select>
-                </label>
-              )}
-              <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.fx_label")}
-                </span>
-                <input
-                  type="text"
-                  value={fx}
-                  onChange={(e) => setFx(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.fy_label")}
-                </span>
-                <input
-                  type="text"
-                  value={fy}
-                  onChange={(e) => setFy(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              {(mode === "curl" || fieldDim === 3) && (
-                <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.multivar.fz_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={fz}
-                    onChange={(e) => setFz(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              )}
-            </div>
+      {mode === "jacobian" && (
+        <div className="flex flex-wrap items-end gap-2.5">
+          <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.funcs_label")}
+            </span>
+            <input
+              type="text"
+              value={jacFuncs}
+              onChange={(e) => setJacFuncs(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+          <label className="flex min-w-[140px] flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.vars_label")}
+            </span>
+            <input
+              type="text"
+              value={jacVars}
+              onChange={(e) => setJacVars(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+        </div>
+      )}
+
+      {!isFieldMode && !isRawIntMode && mode !== "jacobian" && (
+        <div className="flex flex-wrap items-end gap-2.5">
+          <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.scalar_label")}
+            </span>
+            <input
+              type="text"
+              value={scalarExpr}
+              onChange={(e) => setScalarExpr(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+          {(mode === "partial_derivative" || mode === "taylor_multivar") && (
+            <label className="flex min-w-[130px] flex-col gap-1 text-[#5E6E77]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                {translate(locale, "ui.multivar.partial_vars_label")}
+              </span>
+              <input
+                type="text"
+                value={partialVars}
+                onChange={(e) => setPartialVars(e.target.value)}
+                className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+              />
+            </label>
           )}
-
-          {mode === "jacobian" && (
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.funcs_label")}
-                </span>
-                <input
-                  type="text"
-                  value={jacFuncs}
-                  onChange={(e) => setJacFuncs(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.vars_label")}
-                </span>
-                <input
-                  type="text"
-                  value={jacVars}
-                  onChange={(e) => setJacVars(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-            </div>
+          {isCoordIntMode && (
+            <label className="flex w-28 flex-col gap-1 text-[#5E6E77]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                {translate(locale, "ui.multivar.radius_label")}
+              </span>
+              <input
+                type="text"
+                value={radiusExpr}
+                onChange={(e) => setRadiusExpr(e.target.value)}
+                className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+              />
+            </label>
           )}
-
-          {!isFieldMode && !isRawIntMode && mode !== "jacobian" && (
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.scalar_label")}
-                </span>
-                <input
-                  type="text"
-                  value={scalarExpr}
-                  onChange={(e) => setScalarExpr(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              {(mode === "partial_derivative" || mode === "taylor_multivar") && (
-                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.multivar.partial_vars_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={partialVars}
-                    onChange={(e) => setPartialVars(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              )}
-              {isCoordIntMode && (
-                <label className="flex w-28 flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.multivar.radius_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={radiusExpr}
-                    onChange={(e) => setRadiusExpr(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              )}
-              {mode === "cylindrical_integral" && (
-                <label className="flex w-28 flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.multivar.height_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={heightExpr}
-                    onChange={(e) => setHeightExpr(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              )}
-              {mode === "taylor_multivar" && (
-                <>
-                  <label className="flex min-w-[110px] flex-col gap-1 text-[#8E9B92]">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                      {translate(locale, "ui.multivar.center_label")}
-                    </span>
-                    <input
-                      type="text"
-                      value={taylorCenter}
-                      onChange={(e) => setTaylorCenter(e.target.value)}
-                      className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                    />
-                  </label>
-                  <label className="flex w-24 flex-col gap-1 text-[#8E9B92]">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                      {translate(locale, "ui.multivar.order_label")}
-                    </span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={4}
-                      value={taylorOrder}
-                      onChange={(e) => setTaylorOrder(e.target.value)}
-                      className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                    />
-                  </label>
-                </>
-              )}
-            </div>
+          {mode === "cylindrical_integral" && (
+            <label className="flex w-28 flex-col gap-1 text-[#5E6E77]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                {translate(locale, "ui.multivar.height_label")}
+              </span>
+              <input
+                type="text"
+                value={heightExpr}
+                onChange={(e) => setHeightExpr(e.target.value)}
+                className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+              />
+            </label>
           )}
-
-          {isLineMode && (
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.param_curve_label")}
+          {mode === "taylor_multivar" && (
+            <>
+              <label className="flex min-w-[110px] flex-col gap-1 text-[#5E6E77]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                  {translate(locale, "ui.multivar.center_label")}
                 </span>
                 <input
                   type="text"
-                  value={curveExpr}
-                  onChange={(e) => setCurveExpr(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
+                  value={taylorCenter}
+                  onChange={(e) => setTaylorCenter(e.target.value)}
+                  className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
                 />
               </label>
-              <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.multivar.param_range_label")}
+              <label className="flex w-24 flex-col gap-1 text-[#5E6E77]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+                  {translate(locale, "ui.multivar.order_label")}
                 </span>
                 <input
-                  type="text"
-                  value={paramRange}
-                  onChange={(e) => setParamRange(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
+                  type="number"
+                  min={0}
+                  max={4}
+                  value={taylorOrder}
+                  onChange={(e) => setTaylorOrder(e.target.value)}
+                  className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
                 />
               </label>
-            </div>
+            </>
           )}
         </div>
-      </div>
+      )}
 
-      <SolverShell
-        locale={locale}
-        initialModule="multivar"
-        initialOperation={mode}
-        initialLatex={builtLatex}
-        pageHeadingKey="ui.page.multivariable.heading"
-        pageSubtitleKey="ui.page.multivariable.subtitle"
-        operations={operations}
-        examples={EXAMPLES}
-      />
+      {isLineMode && (
+        <div className="flex flex-wrap items-end gap-2.5">
+          <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.param_curve_label")}
+            </span>
+            <input
+              type="text"
+              value={curveExpr}
+              onChange={(e) => setCurveExpr(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+          <label className="flex min-w-[140px] flex-col gap-1 text-[#5E6E77]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8A99A2]">
+              {translate(locale, "ui.multivar.param_range_label")}
+            </span>
+            <input
+              type="text"
+              value={paramRange}
+              onChange={(e) => setParamRange(e.target.value)}
+              className="rounded-[8px] border border-[#E2E8E5] bg-[#F7FAF8] px-2.5 py-1.5 font-mono text-[#2D3940] focus:border-[#00A84E] focus:bg-white focus:outline-none"
+            />
+          </label>
+        </div>
+      )}
     </div>
+  );
+
+  return (
+    <SolverShell
+      locale={locale}
+      initialModule="multivar"
+      initialOperation={mode}
+      initialLatex={builtLatex}
+      pageHeadingKey="ui.page.multivariable.heading"
+      pageSubtitleKey="ui.page.multivariable.subtitle"
+      composerTop={composerTop}
+      operations={operations}
+      examples={EXAMPLES}
+    />
   );
 }

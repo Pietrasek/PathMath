@@ -1,39 +1,40 @@
-/** Shared Obsidian & Botanical Green visual theme tokens for all Plotly.js plot types. */
-export const PLOTLY_DARK = {
+/** Shared Origami Path light visual theme tokens for all Plotly.js plot types. */
+export const PLOTLY_LIGHT = {
   paperBg: "rgba(0,0,0,0)",
-  plotBg: "#0E1210",
-  gridColor: "#1E2621",
-  zeroLineColor: "#313E36",
-  axisColor: "#93A398",
-  tickColor: "#8E9B92",
-  titleColor: "#ECEEEB",
-  legendColor: "#B6C2BA",
-  primaryLine: "#58B37C",
-  areaFill: "rgba(78, 159, 110, 0.22)",
-  areaBorder: "rgba(88, 179, 124, 0.45)",
-  secondaryLine: "#D4A359",
-  tertiaryLine: "#6C9BB8",
-  quaternaryLine: "#B689B0",
-  dangerLine: "#D97066",
-  markerFill: "#D97066",
-  fontFamily: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+  plotBg: "#FAFDFB",
+  gridColor: "#E4ECE7",
+  zeroLineColor: "#BFCBC4",
+  axisColor: "#4A5962",
+  tickColor: "#5E6E77",
+  titleColor: "#2D3940",
+  legendColor: "#37444C",
+  primaryLine: "#00A84E",
+  primaryDark: "#007F3B",
+  areaFill: "rgba(0, 168, 78, 0.16)",
+  areaBorder: "rgba(0, 168, 78, 0.45)",
+  secondaryLine: "#37444C",
+  tertiaryLine: "#D9822B",
+  quaternaryLine: "#2E7DA6",
+  dangerLine: "#C8433E",
+  markerFill: "#C8433E",
+  fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
   monoFamily: '"IBM Plex Mono", ui-monospace, monospace',
 } as const;
 
 export const PLOTLY_LINE_PALETTE = [
-  PLOTLY_DARK.primaryLine,
-  PLOTLY_DARK.secondaryLine,
-  PLOTLY_DARK.tertiaryLine,
-  PLOTLY_DARK.quaternaryLine,
+  PLOTLY_LIGHT.primaryLine,
+  PLOTLY_LIGHT.secondaryLine,
+  PLOTLY_LIGHT.tertiaryLine,
+  PLOTLY_LIGHT.quaternaryLine,
 ] as const;
 
-/** Mineral/botanical sequential colorscale tailored for dark obsidian 3D/contour surfaces. */
-export const PLOTLY_BOTANICAL_COLORSCALE: Array<[number, string]> = [
-  [0.0, "#102018"],
-  [0.25, "#1E4332"],
-  [0.5, "#367354"],
-  [0.75, "#58B37C"],
-  [1.0, "#C9DECE"],
+/** Emerald/slate sequential colorscale tailored for light Origami Path 3D/contour surfaces. */
+export const PLOTLY_EMERALD_COLORSCALE: Array<[number, string]> = [
+  [0.0, "#EDF5F0"],
+  [0.28, "#A3DEC0"],
+  [0.58, "#00A84E"],
+  [0.82, "#007F3B"],
+  [1.0, "#37444C"],
 ];
 
 export const PLOTLY_BASE_CONFIG = {

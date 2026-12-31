@@ -1,5 +1,7 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
+import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
@@ -106,63 +108,56 @@ export function FormulaUnitsView({ locale }: FormulaUnitsViewProps) {
     { id: "dimensional_check", labelKey: "ui.op.dimensional_check" },
   ];
 
-  return (
-    <div className="space-y-4">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {modeTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                className={`rounded-[3px] border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  mode === tab.id
-                    ? "border-[#4E9F6E] bg-[#16271E] text-[#9BC7AA]"
-                    : "border-[#222A25] bg-[#111513] text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
-                }`}
-              >
-                {translate(locale, tab.labelKey)}
-              </button>
-            ))}
-          </div>
-          <Link
-            href={`/${locale}/physics/vector-operators`}
-            className="font-mono text-xs text-[#9BC7AA] transition-colors hover:text-[#ECEEEB]"
-          >
-            {translate(locale, "ui.physics.link_to_vectors")} →
-          </Link>
+  const composerTop = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {modeTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMode(tab.id)}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                mode === tab.id
+                  ? "border-[#B8E6CD] bg-[#E6F7EE] text-[#007F3B]"
+                  : "border-[#E2E8E5] bg-[#F7FAF8] text-[#5E6E77] hover:border-[#C6D3CB] hover:text-[#2D3940]"
+              }`}
+            >
+              {translate(locale, tab.labelKey)}
+            </button>
+          ))}
         </div>
-
-        {(mode === "solve_for_with_units" || mode === "solve_for") && (
-          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-              {translate(locale, "ui.physics.target_var_label")}
-            </span>
-            <input
-              type="text"
-              value={targetVar}
-              onChange={(e) => setTargetVar(e.target.value)}
-              className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 font-mono text-xs text-[#ECEEEB]"
-            />
-          </label>
-        )}
-
-        {mode === "convert_unit" && (
-          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-              {translate(locale, "ui.physics.target_unit_label")}
-            </span>
-            <input
-              type="text"
-              value={targetUnit}
-              onChange={(e) => setTargetUnit(e.target.value)}
-              className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 font-mono text-xs text-[#ECEEEB]"
-            />
-          </label>
-        )}
+        <Link
+          href={`/${locale}/physics/vector-operators`}
+          className="text-xs font-medium text-[#007F3B] transition-colors hover:underline"
+        >
+          {translate(locale, "ui.physics.link_to_vectors")} →
+        </Link>
       </div>
 
+      {(mode === "solve_for_with_units" || mode === "solve_for") && (
+        <PhysicalQuantityInput
+          id="formula-target-var"
+          symbol={translate(locale, "ui.physics.target_var_label")}
+          value={targetVar}
+          onValueChange={setTargetVar}
+        />
+      )}
+
+      {mode === "convert_unit" && (
+        <PhysicalQuantityInput
+          id="formula-target-unit"
+          symbol={translate(locale, "ui.physics.target_unit_label")}
+          value={targetUnit}
+          onValueChange={setTargetUnit}
+        />
+      )}
+    </div>
+  );
+
+  return (
+    <div>
+      <PhysicsSubnav locale={locale} active="formula-units" />
       <SolverShell
         locale={locale}
         initialModule="physics_mechanics"
@@ -170,6 +165,7 @@ export function FormulaUnitsView({ locale }: FormulaUnitsViewProps) {
         initialLatex={initialLatex}
         pageHeadingKey="ui.page.physics_formula.heading"
         pageSubtitleKey="ui.page.physics_formula.subtitle"
+        composerTop={composerTop}
         operations={operations}
         examples={EXAMPLES}
       />

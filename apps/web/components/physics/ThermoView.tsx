@@ -1,9 +1,11 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
 import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
+import { useMemo, useState } from "react";
 
 const EXAMPLES: SolverExampleItem[] = [
   {
@@ -55,22 +57,68 @@ const OPERATIONS = [
   { value: "thermo_carnot", labelKey: "ui.op.thermo_carnot" },
 ];
 
+const TEMP_UNITS = [
+  { label: "°C", latex: "^\\circ\\mathrm{C}" },
+  { label: "K", latex: "\\,\\mathrm{K}" },
+  { label: "°F", latex: "^\\circ\\mathrm{F}" },
+];
+
 export function ThermoView({ locale }: { locale: ClientLocale }) {
-  return (
-    <div className="space-y-2">
-      <PhysicsSubnav locale={locale} active="thermo" />
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="rounded-[4px] border border-[#3D3118] border-l-2 border-l-[#D4A359] bg-[#1C1810] px-3.5 py-2 text-xs text-[#D4A359]">
-          {translate(locale, "ui.physics.thermo.kelvin_notice")}
-        </p>
+  const [tcVal, setTcVal] = useState("27");
+  const [tcUnit, setTcUnit] = useState("^\\circ\\mathrm{C}");
+  const [thVal, setThVal] = useState("327");
+  const [thUnit, setThUnit] = useState("^\\circ\\mathrm{C}");
+
+  const builtLatex = useMemo(() => {
+    const tc = tcVal.trim() || "27";
+    const th = thVal.trim() || "327";
+    return `T_c = ${tc}${tcUnit}; T_h = ${th}${thUnit}`;
+  }, [tcVal, tcUnit, thVal, thUnit]);
+
+  const composerTop = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
+          {translate(locale, "ui.physics.quantities_heading")}
+        </span>
       </div>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <PhysicalQuantityInput
+          id="thermo-tc"
+          symbol="T_c"
+          value={tcVal}
+          unit={tcUnit}
+          onValueChange={setTcVal}
+          onUnitChange={setTcUnit}
+          units={TEMP_UNITS}
+        />
+        <PhysicalQuantityInput
+          id="thermo-th"
+          symbol="T_h"
+          value={thVal}
+          unit={thUnit}
+          onValueChange={setThVal}
+          onUnitChange={setThUnit}
+          units={TEMP_UNITS}
+        />
+      </div>
+      <p className="rounded-[8px] border border-[#F3DFBA] border-l-[3px] border-l-[#D9822B] bg-[#FEF9EF] px-3 py-2 text-xs text-[#8F5312]">
+        {translate(locale, "ui.physics.thermo.kelvin_notice")}
+      </p>
+    </div>
+  );
+
+  return (
+    <div>
+      <PhysicsSubnav locale={locale} active="thermo" />
       <SolverShell
         locale={locale}
         initialModule="physics_thermo"
         initialOperation="thermo_carnot"
-        initialLatex={EXAMPLES[0].latex}
+        initialLatex={builtLatex}
         pageHeadingKey="ui.physics.thermo.title"
         pageSubtitleKey="ui.physics.thermo.subtitle"
+        composerTop={composerTop}
         operations={OPERATIONS}
         examples={EXAMPLES}
       />

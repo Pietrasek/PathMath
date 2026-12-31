@@ -28,6 +28,7 @@ interface AssumptionChipsProps {
   onChange: (next: AssumptionItem[]) => void;
 }
 
+/** Compact removable assumption pills with an inline quick-add bar. */
 export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChipsProps) {
   const [symbol, setSymbol] = useState("");
   const [predicate, setPredicate] = useState<string>("gt");
@@ -47,9 +48,9 @@ export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChi
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5 rounded-[10px] border border-[#E2E8E5] bg-[#F7FAF8] p-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D6B62]">
+        <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
           {translate(locale, "ui.assumptions.heading")}
         </span>
         {QUICK_PRESETS.map((preset) => (
@@ -57,7 +58,7 @@ export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChi
             key={preset.label}
             type="button"
             onClick={() => addItem(preset.item)}
-            className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 font-mono text-[11px] text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
+            className="rounded-full border border-[#E2E8E5] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#5E6E77] transition-colors hover:border-[#00A84E] hover:bg-[#E6F7EE] hover:text-[#007F3B]"
           >
             + {preset.label}
           </button>
@@ -69,14 +70,14 @@ export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChi
           {assumptions.map((a, idx) => (
             <span
               key={`${a.symbol}-${a.predicate}-${a.value}-${idx}`}
-              className="inline-flex items-center gap-1 rounded-[3px] border border-[#2A4A37] bg-[#16271E] px-2 py-0.5 font-mono text-[11px] text-[#9BC7AA]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#B8E6CD] bg-[#E6F7EE] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#007F3B]"
             >
               {a.symbol} {PREDICATE_LABELS[a.predicate] ?? a.predicate} {a.value}
               <button
                 type="button"
                 aria-label={`remove ${a.symbol}`}
                 onClick={() => removeAt(idx)}
-                className="rounded-[2px] p-0.5 text-[#8E9B92] hover:text-[#ECEEEB]"
+                className="rounded-full p-0.5 text-[#5E6E77] transition-colors hover:bg-white hover:text-[#C8433E]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -86,32 +87,35 @@ export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChi
       )}
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <input
-          type="text"
-          value={symbol}
-          onChange={(e) => setSymbol(e.target.value)}
-          placeholder={translate(locale, "ui.assumptions.symbol_placeholder")}
-          className="w-20 rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-xs text-[#ECEEEB] placeholder:text-[#5D6B62]"
-        />
-        <select
-          value={predicate}
-          onChange={(e) => setPredicate(e.target.value)}
-          className="rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-1.5 py-1 font-mono text-xs text-[#ECEEEB]"
-        >
-          <option value="gt">&gt;</option>
-          <option value="ge">≥</option>
-          <option value="lt">&lt;</option>
-          <option value="le">≤</option>
-          <option value="ne">≠</option>
-          <option value="in">∈</option>
-        </select>
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder={translate(locale, "ui.assumptions.value_placeholder")}
-          className="w-20 rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-xs text-[#ECEEEB] placeholder:text-[#5D6B62]"
-        />
+        <div className="inline-flex items-stretch overflow-hidden rounded-[8px] border border-[#E2E8E5] bg-white focus-within:border-[#00A84E]">
+          <input
+            type="text"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value)}
+            placeholder={translate(locale, "ui.assumptions.symbol_placeholder")}
+            className="w-20 px-2.5 py-1.5 font-mono text-xs text-[#2D3940] placeholder:text-[#8A99A2] focus:outline-none"
+          />
+          <select
+            value={predicate}
+            onChange={(e) => setPredicate(e.target.value)}
+            aria-label="Predicate"
+            className="border-x border-[#E2E8E5] bg-[#F7FAF8] px-2 py-1.5 font-mono text-xs font-medium text-[#007F3B] focus:outline-none"
+          >
+            <option value="gt">&gt;</option>
+            <option value="ge">≥</option>
+            <option value="lt">&lt;</option>
+            <option value="le">≤</option>
+            <option value="ne">≠</option>
+            <option value="in">∈</option>
+          </select>
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={translate(locale, "ui.assumptions.value_placeholder")}
+            className="w-16 px-2.5 py-1.5 font-mono text-xs text-[#2D3940] placeholder:text-[#8A99A2] focus:outline-none"
+          />
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -124,9 +128,9 @@ export function AssumptionChips({ locale, assumptions, onChange }: AssumptionChi
             });
             setSymbol("");
           }}
-          className="inline-flex items-center gap-1 rounded-[4px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-xs text-[#ECEEEB] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
+          className="inline-flex items-center gap-1 rounded-[8px] bg-[#00A84E] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#007F3B]"
         >
-          <Plus className="h-3 w-3" />
+          <Plus className="h-3.5 w-3.5" />
           {translate(locale, "ui.assumptions.add")}
         </button>
       </div>

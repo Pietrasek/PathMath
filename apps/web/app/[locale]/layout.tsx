@@ -16,7 +16,7 @@ export default async function LocaleLayout({
   }
 
   return (
-    <div lang={locale} className="min-h-screen bg-[#0B0D0C] text-[#ECEEEB]">
+    <div lang={locale} className="min-h-screen bg-[#F7FAF8] text-[#2D3940]">
       <Navbar locale={locale} />
       {children}
     </div>

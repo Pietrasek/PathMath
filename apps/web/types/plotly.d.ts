@@ -76,6 +76,8 @@ declare module "plotly.js-dist-min" {
     font?: PlotlyFont;
     xanchor?: "left" | "center" | "right";
     yanchor?: "top" | "middle" | "bottom";
+    bgcolor?: string;
+    borderpad?: number;
   }
 
   export interface PlotlyAxis {

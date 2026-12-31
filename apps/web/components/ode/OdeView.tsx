@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  formatInitialConditionsLatex,
+  InitialConditionPills,
+  type InitialConditionItem,
+} from "@/components/ode/InitialConditionPills";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
@@ -49,104 +54,56 @@ interface OdeViewProps {
 
 export function OdeView({ locale }: OdeViewProps) {
   const [equation, setEquation] = useState("y'' - 3y' + 2y = 0");
-  const [useIvp, setUseIvp] = useState(true);
-  const [x0, setX0] = useState("0");
-  const [y0, setY0] = useState("1");
-  const [yp0, setYp0] = useState("0");
+  const [conditions, setConditions] = useState<InitialConditionItem[]>([
+    { id: "ic-0-1", order: 0, at: "0", value: "1" },
+    { id: "ic-1-2", order: 1, at: "0", value: "0" },
+  ]);
+
+  const icLatex = useMemo(() => formatInitialConditionsLatex(conditions), [conditions]);
+  const hasIvp = icLatex.length > 0;
 
   const builtLatex = useMemo(() => {
     const eq = equation.trim() || "y' + y = 0";
-    if (!useIvp) return eq;
-    const xVal = x0.trim() || "0";
-    const yVal = y0.trim() || "1";
-    const ypVal = yp0.trim();
-    if (ypVal !== "") {
-      return `${eq}; y(${xVal}) = ${yVal}, y'(${xVal}) = ${ypVal}`;
-    }
-    return `${eq}; y(${xVal}) = ${yVal}`;
-  }, [equation, useIvp, x0, y0, yp0]);
+    if (!icLatex) return eq;
+    return `${eq}; ${icLatex}`;
+  }, [equation, icLatex]);
 
-  return (
-    <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
-        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex min-w-[240px] flex-1 flex-col gap-1 text-[#8E9B92]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                {translate(locale, "ui.ode.equation_label")}
-              </span>
-              <input
-                type="text"
-                value={equation}
-                onChange={(e) => setEquation(e.target.value)}
-                className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2.5 py-1.5 font-mono text-[#ECEEEB]"
-              />
-            </label>
+  const composerTop = (
+    <div className="space-y-3">
+      <label className="flex flex-col gap-1.5 text-xs text-[#5E6E77]">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
+          {translate(locale, "ui.ode.equation_label")}
+        </span>
+        <input
+          type="text"
+          value={equation}
+          onChange={(e) => setEquation(e.target.value)}
+          className="rounded-[10px] border border-[#E2E8E5] bg-[#F7FAF8] px-3.5 py-2 font-mono text-sm text-[#2D3940] transition-colors focus:border-[#00A84E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00A84E]/15"
+        />
+      </label>
 
-            <label className="flex items-center gap-2 pb-1.5 text-[#B6C2BA]">
-              <input
-                type="checkbox"
-                checked={useIvp}
-                onChange={(e) => setUseIvp(e.target.checked)}
-                className="accent-[#4E9F6E]"
-              />
-              <span>{translate(locale, "ui.ode.use_ivp")}</span>
-            </label>
-          </div>
-
-          {useIvp && (
-            <div className="flex flex-wrap items-end gap-3 border-t border-[#1C231F] pt-3">
-              <label className="flex flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.ode.x0_label")}
-                </span>
-                <input
-                  type="text"
-                  value={x0}
-                  onChange={(e) => setX0(e.target.value)}
-                  className="w-20 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.ode.y0_label")}
-                </span>
-                <input
-                  type="text"
-                  value={y0}
-                  onChange={(e) => setY0(e.target.value)}
-                  className="w-24 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.ode.yp0_label")}
-                </span>
-                <input
-                  type="text"
-                  value={yp0}
-                  onChange={(e) => setYp0(e.target.value)}
-                  className="w-28 rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <SolverShell
+      <InitialConditionPills
         locale={locale}
-        initialModule="ode"
-        initialOperation={useIvp ? "ode_ivp" : "ode"}
-        initialLatex={builtLatex}
-        pageHeadingKey="ui.page.ode.heading"
-        pageSubtitleKey="ui.page.ode.subtitle"
-        operations={[
-          { value: "ode", labelKey: "ui.op.ode" },
-          { value: "ode_ivp", labelKey: "ui.op.ode_ivp" },
-        ]}
-        examples={EXAMPLES}
+        conditions={conditions}
+        onChange={setConditions}
       />
     </div>
+  );
+
+  return (
+    <SolverShell
+      locale={locale}
+      initialModule="ode"
+      initialOperation={hasIvp ? "ode_ivp" : "ode"}
+      initialLatex={builtLatex}
+      pageHeadingKey="ui.page.ode.heading"
+      pageSubtitleKey="ui.page.ode.subtitle"
+      composerTop={composerTop}
+      operations={[
+        { value: "ode", labelKey: "ui.op.ode" },
+        { value: "ode_ivp", labelKey: "ui.op.ode_ivp" },
+      ]}
+      examples={EXAMPLES}
+    />
   );
 }

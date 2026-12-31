@@ -1,5 +1,7 @@
 "use client";
 
+import { SegmentedPill } from "@/components/controls/SegmentedPill";
+import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, ConventionProfile, SphericalConvention } from "@shared/generated";
@@ -103,98 +105,74 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
     { value: "laplacian_spherical", labelKey: "ui.op.laplacian_spherical" },
   ];
 
-  return (
-    <div className="space-y-4">
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-6 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                {translate(locale, "ui.physics.coord_system_label")}
-              </span>
-              <select
-                value={coordSystem}
-                onChange={(e) => setCoordSystem(e.target.value as CoordSystem)}
-                className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-0.5 text-xs text-[#ECEEEB]"
-              >
-                <option value="cartesian">
-                  {translate(locale, "ui.physics.coord_cartesian")}
-                </option>
-                <option value="cylindrical">
-                  {translate(locale, "ui.physics.coord_cylindrical")}
-                </option>
-                <option value="spherical">
-                  {translate(locale, "ui.physics.coord_spherical")}
-                </option>
-              </select>
-            </label>
+  const composerTop = (
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <SegmentedPill<CoordSystem>
+          size="sm"
+          ariaLabel={translate(locale, "ui.physics.coord_system_label")}
+          value={coordSystem}
+          onChange={setCoordSystem}
+          options={[
+            { value: "cartesian", label: translate(locale, "ui.physics.coord_cartesian") },
+            { value: "cylindrical", label: translate(locale, "ui.physics.coord_cylindrical") },
+            { value: "spherical", label: translate(locale, "ui.physics.coord_spherical") },
+          ]}
+        />
 
-            <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#222A25] bg-[#111513] px-3 py-1.5 text-xs text-[#8E9B92]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                {translate(locale, "ui.physics.operator_label")}
-              </span>
-              <div className="flex gap-1">
-                {(
-                  [
-                    ["grad", "∇f"],
-                    ["div", "∇·F"],
-                    ["curl", "∇×F"],
-                    ["laplacian", "∇²f"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setOpKind(id)}
-                    className={`rounded-[3px] px-2 py-0.5 font-mono text-xs transition-colors ${
-                      opKind === id
-                        ? "bg-[#16271E] text-[#9BC7AA]"
-                        : "bg-[#0B0D0C] text-[#8E9B92] hover:text-[#ECEEEB]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </label>
+        <SegmentedPill<OpKind>
+          size="sm"
+          ariaLabel={translate(locale, "ui.physics.operator_label")}
+          value={opKind}
+          onChange={setOpKind}
+          options={[
+            { value: "grad", label: "∇f" },
+            { value: "div", label: "∇·F" },
+            { value: "curl", label: "∇×F" },
+            { value: "laplacian", label: "∇²f" },
+          ]}
+        />
 
-            {coordSystem === "spherical" && (
-              <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#2A4A37] bg-[#101B15] px-3 py-1.5 text-xs text-[#9BC7AA]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.physics.spherical_conv_label")}
-                </span>
-                {(["iso_physics", "math_us"] as const).map((conv) => {
-                  const active = sphericalConv === conv;
-                  return (
-                    <button
-                      key={conv}
-                      type="button"
-                      data-testid={`spherical-conv-${conv}`}
-                      aria-pressed={active}
-                      onClick={() => setSphericalConv(conv)}
-                      className={`rounded-[3px] px-2 py-0.5 font-mono text-xs transition-colors ${
-                        active
-                          ? "bg-[#4E9F6E] text-[#08110C]"
-                          : "bg-[#0B0D0C] text-[#8E9B92] hover:text-[#ECEEEB]"
-                      }`}
-                    >
-                      {conv}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+        {coordSystem === "spherical" && (
+          <div className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B8E6CD] bg-[#E6F7EE] p-1 text-xs">
+            <span className="px-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#007F3B]">
+              {translate(locale, "ui.physics.spherical_conv_label")}
+            </span>
+            {(["iso_physics", "math_us"] as const).map((conv) => {
+              const active = sphericalConv === conv;
+              return (
+                <button
+                  key={conv}
+                  type="button"
+                  data-testid={`spherical-conv-${conv}`}
+                  aria-pressed={active}
+                  onClick={() => setSphericalConv(conv)}
+                  className={`rounded-[7px] px-2.5 py-1 font-mono text-[11px] font-medium transition-all ${
+                    active
+                      ? "bg-white text-[#007F3B] shadow-[0_1px_2px_rgba(55,68,76,0.08)]"
+                      : "text-[#5E6E77] hover:text-[#2D3940]"
+                  }`}
+                >
+                  {conv}
+                </button>
+              );
+            })}
           </div>
-
-          <Link
-            href={`/${locale}/physics/formula-units`}
-            className="font-mono text-xs text-[#9BC7AA] transition-colors hover:text-[#ECEEEB]"
-          >
-            {translate(locale, "ui.physics.link_to_formulas")} →
-          </Link>
-        </div>
+        )}
       </div>
 
+      <Link
+        href={`/${locale}/physics/formula-units`}
+        className="text-xs font-medium text-[#007F3B] transition-colors hover:underline"
+      >
+        {translate(locale, "ui.physics.link_to_formulas")} →
+      </Link>
+    </div>
+  );
+
+  return (
+    <div>
+      <PhysicsSubnav locale={locale} active="vector-operators" />
       <SolverShell
         locale={locale}
         initialModule="physics_curvilinear"
@@ -202,6 +180,7 @@ export function VectorOperatorsView({ locale }: VectorOperatorsViewProps) {
         initialLatex={initialLatex}
         pageHeadingKey="ui.page.physics_vectors.heading"
         pageSubtitleKey="ui.page.physics_vectors.subtitle"
+        composerTop={composerTop}
         operations={operations}
         examples={EXAMPLES}
         conventionsOverride={conventionsOverride}

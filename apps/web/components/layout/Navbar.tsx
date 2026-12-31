@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
@@ -10,47 +11,62 @@ interface NavbarProps {
   locale: ClientLocale;
 }
 
-const NAV_LINKS: Array<{ slug: string; labelKey: string }> = [
-  { slug: "algebra", labelKey: "ui.modes.algebra" },
-  { slug: "integrals", labelKey: "ui.modes.integrals" },
-  { slug: "multivariable", labelKey: "ui.modes.multivariable" },
-  { slug: "special-functions", labelKey: "ui.modes.special_functions" },
-  { slug: "transforms", labelKey: "ui.modes.transforms" },
-  { slug: "physics/formula-units", labelKey: "ui.modes.physics" },
+const NAV_LINKS: Array<{ slug: string; labelKey: string; matchPrefixes: string[] }> = [
+  {
+    slug: "integrals",
+    labelKey: "ui.modes.group_calculus_1d",
+    matchPrefixes: ["/limits", "/derivatives", "/integrals", "/series"],
+  },
+  {
+    slug: "algebra",
+    labelKey: "ui.modes.group_algebra_ode",
+    matchPrefixes: ["/algebra", "/matrices", "/ode"],
+  },
+  {
+    slug: "multivariable",
+    labelKey: "ui.modes.multivariable",
+    matchPrefixes: ["/multivariable"],
+  },
+  {
+    slug: "transforms",
+    labelKey: "ui.modes.transforms",
+    matchPrefixes: ["/special-functions", "/transforms"],
+  },
+  {
+    slug: "physics/formula-units",
+    labelKey: "ui.modes.group_physics",
+    matchPrefixes: ["/physics"],
+  },
 ];
 
 export function Navbar({ locale }: NavbarProps) {
   const pathname = usePathname() ?? "";
 
   return (
-    <header className="border-b border-[#222A25] bg-[#0B0D0C]">
+    <header className="sticky top-0 z-30 border-b border-[#E2E8E5] bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
           href={`/${locale}`}
-          className="group flex shrink-0 items-baseline gap-0.5 font-serif text-lg font-medium tracking-[-0.025em] text-[#ECEEEB] transition-colors hover:text-[#FFFFFF]"
+          className="shrink-0 transition-opacity hover:opacity-85"
         >
-          <span>{translate(locale, "ui.app.title")}</span>
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#4E9F6E]" aria-hidden="true" />
+          <BrandLogo height={26} showWordmark />
         </Link>
 
         <nav
           aria-label={translate(locale, "ui.modes.heading")}
-          className="hidden items-center gap-5 md:flex"
+          className="hidden items-center gap-1 md:flex"
         >
           {NAV_LINKS.map((item) => {
             const href = `/${locale}/${item.slug}`;
-            const isPhysics = item.slug.startsWith("physics/");
-            const active = isPhysics
-              ? pathname.startsWith(`/${locale}/physics`)
-              : pathname === href || pathname.startsWith(`${href}/`);
+            const active = item.matchPrefixes.some((p) => pathname.startsWith(`/${locale}${p}`));
             return (
               <Link
                 key={item.slug}
                 href={href}
-                className={`whitespace-nowrap text-xs tracking-wide transition-colors ${
+                className={`whitespace-nowrap rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
-                    ? "text-[#9BC7AA]"
-                    : "text-[#8E9B92] hover:text-[#ECEEEB]"
+                    ? "bg-[#E6F7EE] text-[#007F3B]"
+                    : "text-[#5E6E77] hover:bg-[#F0F5F2] hover:text-[#2D3940]"
                 }`}
               >
                 {translate(locale, item.labelKey)}

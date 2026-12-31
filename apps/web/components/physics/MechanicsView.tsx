@@ -1,8 +1,11 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
 import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
+import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
+import { useMemo, useState } from "react";
 
 const EXAMPLES: SolverExampleItem[] = [
   {
@@ -60,16 +63,65 @@ const OPERATIONS = [
 ];
 
 export function MechanicsView({ locale }: { locale: ClientLocale }) {
+  const [v0Val, setV0Val] = useState("5");
+  const [v0Unit, setV0Unit] = useState("\\mathrm{m/s}");
+  const [aVal, setAVal] = useState("2");
+  const [tVal, setTVal] = useState("4");
+
+  const builtLatex = useMemo(() => {
+    const v0 = v0Val.trim() || "5";
+    const a = aVal.trim() || "2";
+    const t = tVal.trim() || "4";
+    return `v_0 = ${v0}\\,${v0Unit}; a = ${a}\\,\\mathrm{m/s^2}; t = ${t}\\,\\mathrm{s}`;
+  }, [v0Val, v0Unit, aVal, tVal]);
+
+  const composerTop = (
+    <div className="space-y-2.5">
+      <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
+        {translate(locale, "ui.physics.quantities_heading")}
+      </span>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <PhysicalQuantityInput
+          id="mech-v0"
+          symbol="v₀"
+          value={v0Val}
+          unit={v0Unit}
+          onValueChange={setV0Val}
+          onUnitChange={setV0Unit}
+          units={[
+            { label: "m/s", latex: "\\mathrm{m/s}" },
+            { label: "km/h", latex: "\\mathrm{km/h}" },
+          ]}
+        />
+        <PhysicalQuantityInput
+          id="mech-a"
+          symbol="a"
+          value={aVal}
+          unit="m/s²"
+          onValueChange={setAVal}
+        />
+        <PhysicalQuantityInput
+          id="mech-t"
+          symbol="t"
+          value={tVal}
+          unit="s"
+          onValueChange={setTVal}
+        />
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-2">
+    <div>
       <PhysicsSubnav locale={locale} active="mechanics" />
       <SolverShell
         locale={locale}
         initialModule="physics_mechanics"
         initialOperation="mechanics_kinematics:v"
-        initialLatex={EXAMPLES[0].latex}
+        initialLatex={builtLatex}
         pageHeadingKey="ui.physics.mechanics.title"
         pageSubtitleKey="ui.physics.mechanics.subtitle"
+        composerTop={composerTop}
         operations={OPERATIONS}
         examples={EXAMPLES}
       />

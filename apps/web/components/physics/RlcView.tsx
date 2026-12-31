@@ -1,10 +1,12 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
+import { SegmentedPill } from "@/components/controls/SegmentedPill";
 import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, ImaginaryUnit } from "@shared/generated";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 const EXAMPLES: SolverExampleItem[] = [
   {
@@ -47,47 +49,109 @@ const OPERATIONS = [
   { value: "rlc_transient_laplace:step", labelKey: "ui.op.rlc_transient_laplace" },
 ];
 
-/** RLC circuits view defaulting to engineering imaginary unit 'j' (Decision 1A). */
+/** RLC circuits view defaulting to engineering imaginary unit 'j' (Decision 1A) with compound SI pills. */
 export function RlcView({ locale }: { locale: ClientLocale }) {
   const [imagUnit, setImagUnit] = useState<ImaginaryUnit>("j");
+  const [rVal, setRVal] = useState("100");
+  const [rUnit, setRUnit] = useState("\\mathrm{\\Omega}");
+  const [lVal, setLVal] = useState("10");
+  const [lUnit, setLUnit] = useState("\\mathrm{mH}");
+  const [cVal, setCVal] = useState("1");
+  const [cUnit, setCUnit] = useState("\\mathrm{\\mu F}");
+  const [wVal, setWVal] = useState("10000");
 
-  return (
-    <div className="space-y-2">
-      <PhysicsSubnav locale={locale} active="rlc" />
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 sm:px-6">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-          {translate(locale, "ui.physics.rlc.imag_toggle_label")}
+  const builtLatex = useMemo(() => {
+    const r = rVal.trim() || "100";
+    const l = lVal.trim() || "10";
+    const c = cVal.trim() || "1";
+    const w = wVal.trim() || "10000";
+    return `R = ${r}\\,${rUnit}; L = ${l}\\,${lUnit}; C = ${c}\\,${cUnit}; \\omega = ${w}\\,\\mathrm{rad/s}`;
+  }, [rVal, rUnit, lVal, lUnit, cVal, cUnit, wVal]);
+
+  const composerTop = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
+          {translate(locale, "ui.physics.quantities_heading")}
         </span>
-        <div className="inline-flex rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-0.5 font-mono text-xs font-medium">
-          {(["j", "i"] as ImaginaryUnit[]).map((unit) => {
-            const active = imagUnit === unit;
-            return (
-              <button
-                key={unit}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setImagUnit(unit)}
-                className={`rounded-[3px] px-3 py-1 transition-colors ${
-                  active
-                    ? "bg-[#4E9F6E] text-[#08110C]"
-                    : "text-[#8E9B92] hover:text-[#ECEEEB]"
-                }`}
-                data-testid={`rlc-imag-${unit}`}
-              >
-                {unit}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-[#5E6E77]">
+            {translate(locale, "ui.physics.rlc.imag_toggle_label")}
+          </span>
+          <SegmentedPill<ImaginaryUnit>
+            size="sm"
+            ariaLabel={translate(locale, "ui.physics.rlc.imag_toggle_label")}
+            value={imagUnit}
+            onChange={setImagUnit}
+            options={[
+              { value: "j", label: "j", testId: "rlc-imag-j" },
+              { value: "i", label: "i", testId: "rlc-imag-i" },
+            ]}
+          />
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <PhysicalQuantityInput
+          id="rlc-r"
+          symbol="R"
+          value={rVal}
+          unit={rUnit}
+          onValueChange={setRVal}
+          onUnitChange={setRUnit}
+          units={[
+            { label: "Ω", latex: "\\mathrm{\\Omega}" },
+            { label: "kΩ", latex: "\\mathrm{k\\Omega}" },
+          ]}
+        />
+        <PhysicalQuantityInput
+          id="rlc-l"
+          symbol="L"
+          value={lVal}
+          unit={lUnit}
+          onValueChange={setLVal}
+          onUnitChange={setLUnit}
+          units={[
+            { label: "mH", latex: "\\mathrm{mH}" },
+            { label: "H", latex: "\\mathrm{H}" },
+            { label: "μH", latex: "\\mathrm{\\mu H}" },
+          ]}
+        />
+        <PhysicalQuantityInput
+          id="rlc-c"
+          symbol="C"
+          value={cVal}
+          unit={cUnit}
+          onValueChange={setCVal}
+          onUnitChange={setCUnit}
+          units={[
+            { label: "μF", latex: "\\mathrm{\\mu F}" },
+            { label: "nF", latex: "\\mathrm{nF}" },
+            { label: "F", latex: "\\mathrm{F}" },
+          ]}
+        />
+        <PhysicalQuantityInput
+          id="rlc-omega"
+          symbol="ω"
+          value={wVal}
+          unit="rad/s"
+          onValueChange={setWVal}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <PhysicsSubnav locale={locale} active="rlc" />
       <SolverShell
-        key={`rlc-${imagUnit}`}
         locale={locale}
         initialModule="physics_rlc"
         initialOperation="rlc_impedance_series"
-        initialLatex={EXAMPLES[0].latex}
+        initialLatex={builtLatex}
         pageHeadingKey="ui.physics.rlc.title"
         pageSubtitleKey="ui.physics.rlc.subtitle"
+        composerTop={composerTop}
         operations={OPERATIONS}
         examples={EXAMPLES}
         conventionsOverride={{ imaginary_unit: imagUnit }}

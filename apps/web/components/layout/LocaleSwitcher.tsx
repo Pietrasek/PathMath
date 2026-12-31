@@ -24,7 +24,7 @@ export function LocaleSwitcher({ locale }: LocaleSwitcherProps) {
   return (
     <nav
       aria-label="Language switcher"
-      className="inline-flex items-center rounded-[4px] border border-[#222A25] bg-[#111513] p-0.5 font-mono text-[11px] tracking-wider"
+      className="inline-flex items-center rounded-[8px] border border-[#E2E8E5] bg-[#F0F5F2] p-0.5 font-mono text-[11px] font-medium tracking-wider"
     >
       {(["pl", "en"] as const).map((target) => {
         const active = target === locale;
@@ -32,10 +32,10 @@ export function LocaleSwitcher({ locale }: LocaleSwitcherProps) {
           <Link
             key={target}
             href={buildHref(target)}
-            className={`rounded-[3px] px-2 py-0.5 uppercase transition-colors ${
+            className={`rounded-[6px] px-2.5 py-1 uppercase transition-all ${
               active
-                ? "bg-[#16271E] text-[#9BC7AA]"
-                : "text-[#5D6B62] hover:text-[#ECEEEB]"
+                ? "bg-white text-[#007F3B] shadow-[0_1px_2px_rgba(55,68,76,0.08)]"
+                : "text-[#5E6E77] hover:text-[#2D3940]"
             }`}
           >
             {target}

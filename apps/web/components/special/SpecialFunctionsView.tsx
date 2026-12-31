@@ -1,5 +1,7 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
+import { SegmentedPill } from "@/components/controls/SegmentedPill";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
@@ -8,31 +10,15 @@ import { useMemo, useState } from "react";
 type SpecialFamily = "gamma" | "beta" | "bessel" | "erf" | "zeta";
 
 const EXAMPLES: SolverExampleItem[] = [
-  {
-    label: "Γ(−1/2)",
-    latex: "\\Gamma(-\\frac{1}{2})",
-    operation: "auto",
-  },
-  {
-    label: "Γ(5)",
-    latex: "\\Gamma(5)",
-    operation: "auto",
-  },
+  { label: "Γ(−1/2)", latex: "\\Gamma(-\\frac{1}{2})", operation: "auto" },
+  { label: "Γ(5)", latex: "\\Gamma(5)", operation: "auto" },
   {
     label: "GAM-001: ∫₀^∞ x³ e^{−ax} dx (a > 0)",
     latex: "\\int_{0}^{\\infty} x^3 e^{-a x}\\,dx",
     operation: "definite_integral",
   },
-  {
-    label: "B(3/2, 5/2)",
-    latex: "B(\\frac{3}{2}, \\frac{5}{2})",
-    operation: "auto",
-  },
-  {
-    label: "J_{1/2}(x)",
-    latex: "J_{\\frac{1}{2}}(x)",
-    operation: "auto",
-  },
+  { label: "B(3/2, 5/2)", latex: "B(\\frac{3}{2}, \\frac{5}{2})", operation: "auto" },
+  { label: "J_{1/2}(x)", latex: "J_{\\frac{1}{2}}(x)", operation: "auto" },
   {
     label: "d/dx [x J_1(x)]",
     latex: "\\frac{d}{dx}(x J_{1}(x))",
@@ -43,21 +29,9 @@ const EXAMPLES: SolverExampleItem[] = [
     latex: "\\int_{0}^{\\infty} e^{-x^2}\\,dx",
     operation: "definite_integral",
   },
-  {
-    label: "ζ(2)",
-    latex: "\\zeta(2)",
-    operation: "auto",
-  },
-  {
-    label: "ζ(−1)",
-    latex: "\\zeta(-1)",
-    operation: "auto",
-  },
-  {
-    label: "ζ(1) (pole)",
-    latex: "\\zeta(1)",
-    operation: "auto",
-  },
+  { label: "ζ(2)", latex: "\\zeta(2)", operation: "auto" },
+  { label: "ζ(−1)", latex: "\\zeta(-1)", operation: "auto" },
+  { label: "ζ(1) (pole)", latex: "\\zeta(1)", operation: "auto" },
 ];
 
 interface SpecialFunctionsViewProps {
@@ -75,20 +49,14 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
   const [erfVariant, setErfVariant] = useState<"erf" | "erfc">("erf");
 
   const builtLatex = useMemo(() => {
-    if (family === "gamma") {
-      return `\\Gamma(${argZ.trim() || "5"})`;
-    }
-    if (family === "beta") {
-      return `B(${argX.trim() || "2"}, ${argY.trim() || "3"})`;
-    }
+    if (family === "gamma") return `\\Gamma(${argZ.trim() || "5"})`;
+    if (family === "beta") return `B(${argX.trim() || "2"}, ${argY.trim() || "3"})`;
     if (family === "bessel") {
       const nu = besselOrder.trim() || "\\frac{1}{2}";
       const x = argX.trim() || "x";
       return `${besselKind}_{${nu}}(${x})`;
     }
-    if (family === "erf") {
-      return `\\operatorname{${erfVariant}}(${argX.trim() || "0"})`;
-    }
+    if (family === "erf") return `\\operatorname{${erfVariant}}(${argX.trim() || "0"})`;
     return `\\zeta(${argS.trim() || "2"})`;
   }, [family, argZ, argX, argY, argS, besselKind, besselOrder, erfVariant]);
 
@@ -111,14 +79,6 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
     }
   };
 
-  const families: Array<{ value: SpecialFamily; labelKey: string }> = [
-    { value: "gamma", labelKey: "ui.special.family_gamma" },
-    { value: "beta", labelKey: "ui.special.family_beta" },
-    { value: "bessel", labelKey: "ui.special.family_bessel" },
-    { value: "erf", labelKey: "ui.special.family_erf" },
-    { value: "zeta", labelKey: "ui.special.family_zeta" },
-  ];
-
   const operations = [
     { value: "auto", labelKey: "ui.op.auto" },
     { value: "evaluate", labelKey: "ui.op.evaluate" },
@@ -126,170 +86,90 @@ export function SpecialFunctionsView({ locale }: SpecialFunctionsViewProps) {
     { value: "derivative", labelKey: "ui.op.derivative" },
   ];
 
-  return (
-    <div className="space-y-2">
-      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
-        <div className="space-y-3 rounded-[4px] border border-[#222A25] bg-[#111513] p-3.5 text-xs">
-          <div className="flex flex-wrap gap-1.5">
-            {families.map((item) => {
-              const active = family === item.value;
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => handleFamilyChange(item.value)}
-                  className={`rounded-[3px] border px-2.5 py-1 font-medium transition-colors ${
-                    active
-                      ? "border-[#4E9F6E] bg-[#16271E] text-[#9BC7AA]"
-                      : "border-[#222A25] bg-[#0B0D0C] text-[#8E9B92] hover:border-[#313E36] hover:text-[#ECEEEB]"
-                  }`}
-                >
-                  {translate(locale, item.labelKey)}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-end gap-3">
-            {family === "gamma" && (
-              <label className="flex min-w-[160px] flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.special.arg_z_label")}
-                </span>
-                <input
-                  type="text"
-                  value={argZ}
-                  onChange={(e) => setArgZ(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-            )}
-
-            {family === "beta" && (
-              <>
-                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.arg_x_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={argX}
-                    onChange={(e) => setArgX(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.arg_y_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={argY}
-                    onChange={(e) => setArgY(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              </>
-            )}
-
-            {family === "bessel" && (
-              <>
-                <label className="flex min-w-[110px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.bessel_kind_label")}
-                  </span>
-                  <select
-                    value={besselKind}
-                    onChange={(e) => setBesselKind(e.target.value as "J" | "Y" | "I" | "K")}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  >
-                    <option value="J">J</option>
-                    <option value="Y">Y</option>
-                    <option value="I">I</option>
-                    <option value="K">K</option>
-                  </select>
-                </label>
-                <label className="flex min-w-[120px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.bessel_order_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={besselOrder}
-                    onChange={(e) => setBesselOrder(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-                <label className="flex min-w-[120px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.arg_x_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={argX}
-                    onChange={(e) => setArgX(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              </>
-            )}
-
-            {family === "erf" && (
-              <>
-                <label className="flex min-w-[110px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.erf_variant_label")}
-                  </span>
-                  <select
-                    value={erfVariant}
-                    onChange={(e) => setErfVariant(e.target.value as "erf" | "erfc")}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  >
-                    <option value="erf">erf</option>
-                    <option value="erfc">erfc</option>
-                  </select>
-                </label>
-                <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                    {translate(locale, "ui.special.arg_x_label")}
-                  </span>
-                  <input
-                    type="text"
-                    value={argX}
-                    onChange={(e) => setArgX(e.target.value)}
-                    className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                  />
-                </label>
-              </>
-            )}
-
-            {family === "zeta" && (
-              <label className="flex min-w-[140px] flex-col gap-1 text-[#8E9B92]">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5D6B62]">
-                  {translate(locale, "ui.special.arg_s_label")}
-                </span>
-                <input
-                  type="text"
-                  value={argS}
-                  onChange={(e) => setArgS(e.target.value)}
-                  className="rounded-[3px] border border-[#222A25] bg-[#0B0D0C] px-2 py-1 font-mono text-[#ECEEEB]"
-                />
-              </label>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <SolverShell
-        locale={locale}
-        initialModule="special_functions"
-        initialOperation="auto"
-        initialLatex={builtLatex}
-        pageHeadingKey="ui.page.special.heading"
-        pageSubtitleKey="ui.page.special.subtitle"
-        operations={operations}
-        examples={EXAMPLES}
+  const composerTop = (
+    <div className="space-y-3">
+      <SegmentedPill<SpecialFamily>
+        value={family}
+        onChange={handleFamilyChange}
+        options={[
+          { value: "gamma", label: translate(locale, "ui.special.family_gamma") },
+          { value: "beta", label: translate(locale, "ui.special.family_beta") },
+          { value: "bessel", label: translate(locale, "ui.special.family_bessel") },
+          { value: "erf", label: translate(locale, "ui.special.family_erf") },
+          { value: "zeta", label: translate(locale, "ui.special.family_zeta") },
+        ]}
       />
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        {family === "gamma" && (
+          <PhysicalQuantityInput id="sp-z" symbol="z" value={argZ} onValueChange={setArgZ} />
+        )}
+
+        {family === "beta" && (
+          <>
+            <PhysicalQuantityInput id="sp-x" symbol="x" value={argX} onValueChange={setArgX} />
+            <PhysicalQuantityInput id="sp-y" symbol="y" value={argY} onValueChange={setArgY} />
+          </>
+        )}
+
+        {family === "bessel" && (
+          <>
+            <SegmentedPill<"J" | "Y" | "I" | "K">
+              size="sm"
+              value={besselKind}
+              onChange={setBesselKind}
+              ariaLabel={translate(locale, "ui.special.bessel_kind_label")}
+              options={[
+                { value: "J", label: "J" },
+                { value: "Y", label: "Y" },
+                { value: "I", label: "I" },
+                { value: "K", label: "K" },
+              ]}
+            />
+            <PhysicalQuantityInput
+              id="sp-nu"
+              symbol="ν"
+              value={besselOrder}
+              onValueChange={setBesselOrder}
+            />
+            <PhysicalQuantityInput id="sp-bx" symbol="x" value={argX} onValueChange={setArgX} />
+          </>
+        )}
+
+        {family === "erf" && (
+          <>
+            <SegmentedPill<"erf" | "erfc">
+              size="sm"
+              value={erfVariant}
+              onChange={setErfVariant}
+              ariaLabel={translate(locale, "ui.special.erf_variant_label")}
+              options={[
+                { value: "erf", label: "erf" },
+                { value: "erfc", label: "erfc" },
+              ]}
+            />
+            <PhysicalQuantityInput id="sp-ex" symbol="x" value={argX} onValueChange={setArgX} />
+          </>
+        )}
+
+        {family === "zeta" && (
+          <PhysicalQuantityInput id="sp-s" symbol="s" value={argS} onValueChange={setArgS} />
+        )}
+      </div>
     </div>
+  );
+
+  return (
+    <SolverShell
+      locale={locale}
+      initialModule="special_functions"
+      initialOperation="auto"
+      initialLatex={builtLatex}
+      pageHeadingKey="ui.page.special.heading"
+      pageSubtitleKey="ui.page.special.subtitle"
+      composerTop={composerTop}
+      operations={operations}
+      examples={EXAMPLES}
+    />
   );
 }

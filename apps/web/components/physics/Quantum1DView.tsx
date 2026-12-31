@@ -1,8 +1,11 @@
 "use client";
 
+import { PhysicalQuantityInput } from "@/components/controls/PhysicalQuantityInput";
 import { PhysicsSubnav } from "@/components/physics/PhysicsSubnav";
 import { SolverShell, type SolverExampleItem } from "@/components/SolverShell";
+import { translate } from "@/lib/i18n";
 import type { ClientLocale } from "@shared/generated";
+import { useMemo, useState } from "react";
 
 const EXAMPLES: SolverExampleItem[] = [
   {
@@ -53,16 +56,56 @@ const OPERATIONS = [
 ];
 
 export function Quantum1DView({ locale }: { locale: ClientLocale }) {
+  const [nVal, setNVal] = useState("1");
+  const [lVal, setLVal] = useState("1");
+  const [lUnit, setLUnit] = useState("\\mathrm{nm}");
+
+  const builtLatex = useMemo(() => {
+    const n = nVal.trim() || "1";
+    const l = lVal.trim() || "1";
+    return `n = ${n}; L = ${l}\\,${lUnit}`;
+  }, [nVal, lVal, lUnit]);
+
+  const composerTop = (
+    <div className="space-y-2.5">
+      <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A99A2]">
+        {translate(locale, "ui.physics.quantities_heading")}
+      </span>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <PhysicalQuantityInput
+          id="qm-n"
+          symbol="n"
+          value={nVal}
+          onValueChange={setNVal}
+        />
+        <PhysicalQuantityInput
+          id="qm-l"
+          symbol="L"
+          value={lVal}
+          unit={lUnit}
+          onValueChange={setLVal}
+          onUnitChange={setLUnit}
+          units={[
+            { label: "nm", latex: "\\mathrm{nm}" },
+            { label: "pm", latex: "\\mathrm{pm}" },
+            { label: "m", latex: "\\mathrm{m}" },
+          ]}
+        />
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-2">
+    <div>
       <PhysicsSubnav locale={locale} active="qm-1d" />
       <SolverShell
         locale={locale}
         initialModule="physics_qm_1d"
         initialOperation="qm_well_energy"
-        initialLatex={EXAMPLES[0].latex}
+        initialLatex={builtLatex}
         pageHeadingKey="ui.physics.qm1d.title"
         pageSubtitleKey="ui.physics.qm1d.subtitle"
+        composerTop={composerTop}
         operations={OPERATIONS}
         examples={EXAMPLES}
       />

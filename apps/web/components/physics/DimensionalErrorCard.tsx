@@ -38,18 +38,18 @@ export function DimensionalErrorCard({ locale, error }: DimensionalErrorCardProp
     <div
       role="alert"
       data-testid="dimensional-error-card"
-      className="space-y-3 rounded-[4px] border border-[#3D2220] border-l-2 border-l-[#D97066] bg-[#1D1313] p-4 text-[#ECEEEB]"
+      className="space-y-3 rounded-[12px] border border-[#F3CECC] border-l-[3px] border-l-[#C8433E] bg-[#FDF3F2] p-4 text-[#2D3940]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-[#D97066]">
+        <span className="text-sm font-semibold text-[#C8433E]">
           {translate(locale, "ui.physics.dim_error_title")}
         </span>
-        <span className="rounded-[3px] border border-[#3D2220] bg-[#150E0E] px-2 py-0.5 font-mono text-[11px] text-[#D97066]">
+        <span className="rounded-full border border-[#F3CECC] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#C8433E]">
           {error.code}
         </span>
       </div>
 
-      <p className="text-sm leading-relaxed text-[#E3C1BD]">
+      <p className="text-sm leading-relaxed text-[#6E3431]">
         <RichMathText
           locale={locale}
           messageKey={error.message_key}
@@ -58,14 +58,14 @@ export function DimensionalErrorCard({ locale, error }: DimensionalErrorCardProp
       </p>
 
       {operands.length > 0 && (
-        <div className="math-scroll-x rounded-[4px] border border-[#3D2220] bg-[#140D0D]">
-          <table className="min-w-full divide-y divide-[#3D2220] text-xs">
+        <div className="math-scroll-x rounded-[8px] border border-[#F3CECC] bg-white">
+          <table className="min-w-full divide-y divide-[#F6DFDD] text-xs">
             <thead>
-              <tr className="bg-[#1A1111]">
-                <th className="px-3 py-2 text-left font-mono text-[11px] font-medium uppercase tracking-wider text-[#B69B97]">
+              <tr className="bg-[#FDF8F8]">
+                <th className="px-3 py-2 text-left font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8A5451]">
                   {translate(locale, "ui.physics.dim_error_expr")}
                 </th>
-                <th className="px-3 py-2 text-left font-mono text-[11px] font-medium uppercase tracking-wider text-[#B69B97]">
+                <th className="px-3 py-2 text-left font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8A5451]">
                   {translate(locale, "ui.physics.dim_error_unit")}
                 </th>
                 {DIM_KEYS.map(({ key, label }) => (
@@ -73,8 +73,8 @@ export function DimensionalErrorCard({ locale, error }: DimensionalErrorCardProp
                     key={key}
                     className={`px-2.5 py-2 text-center font-mono font-semibold ${
                       mismatchedCols.has(key)
-                        ? "bg-[#2C1817] text-[#D97066]"
-                        : "text-[#B69B97]"
+                        ? "bg-[#FAE8E7] text-[#C8433E]"
+                        : "text-[#8A5451]"
                     }`}
                   >
                     {label}
@@ -82,13 +82,13 @@ export function DimensionalErrorCard({ locale, error }: DimensionalErrorCardProp
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2B1817]">
+            <tbody className="divide-y divide-[#F8E9E8]">
               {operands.map((op, idx) => (
                 <tr key={`${op.latex}-${idx}`}>
-                  <td className="px-3 py-2 text-[#ECEEEB]">
+                  <td className="px-3 py-2 text-[#2D3940]">
                     <KatexMath latex={op.latex} className="inline-math" />
                   </td>
-                  <td className="px-3 py-2 font-mono text-[#B6C2BA]">{op.unit}</td>
+                  <td className="px-3 py-2 font-mono text-[#5E6E77]">{op.unit}</td>
                   {DIM_KEYS.map(({ key }) => {
                     const isMismatch = mismatchedCols.has(key);
                     const val = op.dimension_vector[key] ?? 0;
@@ -97,8 +97,8 @@ export function DimensionalErrorCard({ locale, error }: DimensionalErrorCardProp
                         key={key}
                         className={`px-2.5 py-2 text-center font-mono ${
                           isMismatch
-                            ? "bg-[#2C1817] font-semibold text-[#D97066]"
-                            : "text-[#8E9B92]"
+                            ? "bg-[#FAE8E7] font-semibold text-[#C8433E]"
+                            : "text-[#5E6E77]"
                         }`}
                       >
                         {val}

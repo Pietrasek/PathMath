@@ -17,7 +17,7 @@ export function LatexRawInput({
     <div className="space-y-1.5">
       <label
         htmlFor="raw-latex-input"
-        className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D6B62]"
+        className="sr-only"
       >
         {label}
       </label>
@@ -28,7 +28,7 @@ export function LatexRawInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         spellCheck={false}
-        className="w-full rounded-[4px] border border-[#222A25] bg-[#0B0D0C] px-3 py-2.5 font-mono text-sm text-[#ECEEEB] placeholder:text-[#5D6B62] transition-colors hover:border-[#313E36] focus:border-[#4E9F6E] focus:outline-none"
+        className="w-full rounded-[10px] border-[1.5px] border-[#E2E8E5] bg-white px-4 py-3 font-mono text-sm text-[#2D3940] placeholder:text-[#8A99A2] transition-all hover:border-[#C6D3CB] focus:border-[#00A84E] focus:outline-none focus:ring-[3px] focus:ring-[#00A84E]/12"
       />
     </div>
   );

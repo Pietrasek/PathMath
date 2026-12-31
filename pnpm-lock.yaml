@@ -186,6 +186,9 @@ importers:
       '@fontsource/ibm-plex-serif':
         specifier: ^6.0.0
         version: 6.0.0
+      '@fontsource/plus-jakarta-sans':
+        specifier: ^6.0.1
+        version: 6.0.1
       katex:
         specifier: ^0.16.11
         version: 0.16.47
@@ -578,6 +581,9 @@ packages:
 
   '@fontsource/ibm-plex-serif@6.0.0':
     resolution: {integrity: sha512-x1CBHnZNweWAaVVa7mBtQ/tmc/7hpJjMTfY8pKDtmpbyQULuGDlDofvVsjBuLtoPh1k9bur1Y7Ec9jv6DeqNbQ==}
+
+  '@fontsource/plus-jakarta-sans@6.0.1':
+    resolution: {integrity: sha512-5WpvXffgxOGpCABCNPmfnyklT2OKEL2B96RSKI1KolorXLmHeWwh8xHvciPBLwvNY8LEjdHf1jq8sbGam3zCpQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3281,6 +3287,8 @@ snapshots:
   '@fontsource/ibm-plex-sans@6.0.0': {}
 
   '@fontsource/ibm-plex-serif@6.0.0': {}
+
+  '@fontsource/plus-jakarta-sans@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

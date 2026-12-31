@@ -16,9 +16,9 @@ export function FallbackWarningBanner({ locale, warningKey }: FallbackWarningBan
     <div
       role="status"
       data-testid="fallback-warning-banner"
-      className="flex items-start gap-2.5 rounded-[4px] border border-[#3D3118] border-l-2 border-l-[#D4A359] bg-[#1C1810] px-4 py-3 text-sm text-[#D4A359]"
+      className="flex items-start gap-2.5 rounded-[10px] border border-[#F3DFBA] border-l-[3px] border-l-[#D9822B] bg-[#FEF9EF] px-4 py-3 text-sm text-[#8F5312]"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A359]" />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D9822B]" />
       <RichMathText locale={locale} messageKey={key} />
     </div>
   );

@@ -71,19 +71,19 @@ export function PlotCanvasClient({ plot, locale }: PlotCanvasClientProps) {
   };
 
   return (
-    <div className="space-y-2 rounded-[4px] border border-[#222A25] bg-[#111513] p-4">
+    <div className="space-y-2 rounded-[12px] border border-[#E2E8E5] bg-white p-4 shadow-[0_1px_3px_rgba(55,68,76,0.05)]">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => handleExport("png")}
-          className="rounded-[3px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-[11px] text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
+          className="rounded-full border border-[#E2E8E5] bg-[#F0F5F2] px-3 py-1 font-mono text-[11px] font-medium text-[#5E6E77] transition-colors hover:border-[#B8E6CD] hover:bg-[#E6F7EE] hover:text-[#007F3B]"
         >
           {translate(locale, "plots.export_png")}
         </button>
         <button
           type="button"
           onClick={() => handleExport("svg")}
-          className="rounded-[3px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-[11px] text-[#8E9B92] transition-colors hover:border-[#313E36] hover:text-[#9BC7AA]"
+          className="rounded-full border border-[#E2E8E5] bg-[#F0F5F2] px-3 py-1 font-mono text-[11px] font-medium text-[#5E6E77] transition-colors hover:border-[#B8E6CD] hover:bg-[#E6F7EE] hover:text-[#007F3B]"
         >
           {translate(locale, "plots.export_svg")}
         </button>

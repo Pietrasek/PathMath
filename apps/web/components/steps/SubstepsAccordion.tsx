@@ -32,7 +32,7 @@ export function SubstepsAccordion({
         type="button"
         onClick={onToggle}
         aria-expanded={isExpanded}
-        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9BC7AA] transition-colors hover:text-[#ECEEEB]"
+        className="inline-flex items-center gap-1 rounded-full bg-[#F0F5F2] px-2.5 py-1 text-[11px] font-medium text-[#007F3B] transition-colors hover:bg-[#E6F7EE]"
       >
         {isExpanded ? (
           <ChevronDown className="h-3.5 w-3.5" />
@@ -45,7 +45,10 @@ export function SubstepsAccordion({
       </button>
 
       {isExpanded && (
-        <div className="mt-2 ml-1.5 space-y-0.5" data-testid="substeps-content">
+        <div
+          className="mt-2 ml-1 space-y-0.5 rounded-[10px] bg-[#F0F5F2]/65 px-3 py-1.5"
+          data-testid="substeps-content"
+        >
           {substeps.map((sub) => (
             <StepCard
               key={sub.step_id}

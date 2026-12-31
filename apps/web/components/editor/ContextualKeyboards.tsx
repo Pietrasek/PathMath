@@ -78,8 +78,8 @@ export function ContextualKeyboards({ locale, onInsert }: ContextualKeyboardsPro
   const [activeTab, setActiveTab] = useState<TabKey>("algebra");
 
   return (
-    <div className="space-y-2.5 rounded-[4px] border border-[#222A25] bg-[#0B0D0C] p-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#1A211D] pb-2">
+    <div className="space-y-2.5 rounded-[10px] border border-[#E2E8E5] bg-[#F7FAF8] p-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E2E8E5] pb-2">
         {(Object.keys(KEYBOARD_GROUPS) as TabKey[]).map((tab) => {
           const isActive = activeTab === tab;
           return (
@@ -87,10 +87,10 @@ export function ContextualKeyboards({ locale, onInsert }: ContextualKeyboardsPro
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`border-b pb-0.5 text-xs transition-colors ${
+              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                 isActive
-                  ? "border-[#4E9F6E] text-[#ECEEEB]"
-                  : "border-transparent text-[#5D6B62] hover:text-[#B6C2BA]"
+                  ? "bg-[#E6F7EE] text-[#007F3B]"
+                  : "text-[#5E6E77] hover:bg-[#E6F1EB] hover:text-[#2D3940]"
               }`}
             >
               {translate(locale, TAB_LABEL_KEYS[tab])}
@@ -104,7 +104,7 @@ export function ContextualKeyboards({ locale, onInsert }: ContextualKeyboardsPro
             key={item.label}
             type="button"
             onClick={() => onInsert(item.snippet)}
-            className="rounded-[3px] border border-[#222A25] bg-[#161B18] px-2.5 py-1 font-mono text-xs text-[#ECEEEB] transition-colors hover:border-[#4E9F6E] hover:bg-[#16271E] hover:text-[#9BC7AA]"
+            className="rounded-[8px] border border-[#E2E8E5] bg-white px-2.5 py-1.5 font-mono text-xs font-medium text-[#2D3940] shadow-[0_1px_1px_rgba(55,68,76,0.03)] transition-all hover:border-[#00A84E] hover:bg-[#E6F7EE] hover:text-[#007F3B]"
           >
             {item.label}
           </button>

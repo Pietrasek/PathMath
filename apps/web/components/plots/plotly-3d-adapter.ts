@@ -1,8 +1,8 @@
 import type { PlotlyFigure } from "@/components/plots/plotly-2d-adapter";
 import {
   PLOTLY_BASE_CONFIG,
-  PLOTLY_BOTANICAL_COLORSCALE,
-  PLOTLY_DARK,
+  PLOTLY_EMERALD_COLORSCALE,
+  PLOTLY_LIGHT,
 } from "@/components/plots/plotly-theme";
 import { translate } from "@/lib/i18n";
 import type { ClientLocale, PlotSpec } from "@shared/generated";
@@ -62,7 +62,7 @@ function buildQuiver2DTraces(series: RawSeries3D, label: string): PlotlyTrace[] 
       x: lineX,
       y: lineY,
       connectgaps: false,
-      line: { color: PLOTLY_DARK.primaryLine, width: 1.6 },
+      line: { color: PLOTLY_LIGHT.primaryLine, width: 1.6 },
     },
     {
       type: "scatter",
@@ -70,14 +70,14 @@ function buildQuiver2DTraces(series: RawSeries3D, label: string): PlotlyTrace[] 
       name: label,
       x: headX,
       y: headY,
-      marker: { size: 5, color: "#9BC7AA", symbol: "triangle-up" },
+      marker: { size: 5, color: PLOTLY_LIGHT.primaryDark, symbol: "triangle-up" },
     },
   ];
 }
 
 function resolveColorscale(raw?: string): string | Array<[number, string]> {
   if (!raw || raw === "Viridis") {
-    return PLOTLY_BOTANICAL_COLORSCALE;
+    return PLOTLY_EMERALD_COLORSCALE;
   }
   return raw;
 }
@@ -100,7 +100,7 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         colorscale,
         opacity: s.opacity ?? 0.92,
         showscale: true,
-        colorbar: { tickfont: { color: PLOTLY_DARK.tickColor, size: 10 } },
+        colorbar: { tickfont: { color: PLOTLY_LIGHT.tickColor, size: 10 } },
       });
     } else if (s.kind === "contour") {
       data.push({
@@ -111,11 +111,11 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         z: s.z,
         colorscale,
         showscale: true,
-        colorbar: { tickfont: { color: PLOTLY_DARK.tickColor, size: 10 } },
+        colorbar: { tickfont: { color: PLOTLY_LIGHT.tickColor, size: 10 } },
         contours: {
           coloring: "heatmap",
           showlabels: true,
-          labelfont: { color: PLOTLY_DARK.titleColor, size: 10 },
+          labelfont: { color: PLOTLY_LIGHT.titleColor, size: 10 },
         },
       });
     } else if (s.kind === "quiver_2d") {
@@ -135,7 +135,7 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         sizeref: 0.6,
         anchor: "tail",
         showscale: true,
-        colorbar: { tickfont: { color: PLOTLY_DARK.tickColor, size: 10 } },
+        colorbar: { tickfont: { color: PLOTLY_LIGHT.tickColor, size: 10 } },
       });
     } else if (s.kind === "markers_3d") {
       data.push({
@@ -146,8 +146,8 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         y: s.y,
         z: s.z,
         text: s.labels ?? [],
-        textfont: { color: PLOTLY_DARK.titleColor },
-        marker: { size: 6, color: PLOTLY_DARK.secondaryLine, symbol: "circle" },
+        textfont: { color: PLOTLY_LIGHT.titleColor },
+        marker: { size: 6, color: PLOTLY_LIGHT.secondaryLine, symbol: "circle" },
       });
     } else if (s.kind === "markers_2d") {
       data.push({
@@ -157,8 +157,8 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         x: s.x,
         y: s.y,
         text: s.labels ?? [],
-        textfont: { color: PLOTLY_DARK.titleColor },
-        marker: { size: 8, color: PLOTLY_DARK.secondaryLine, symbol: "x" },
+        textfont: { color: PLOTLY_LIGHT.titleColor },
+        marker: { size: 8, color: PLOTLY_LIGHT.secondaryLine, symbol: "x" },
       });
     } else if (s.kind === "curve_3d") {
       data.push({
@@ -168,7 +168,7 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         x: s.x,
         y: s.y,
         z: s.z,
-        line: { color: PLOTLY_DARK.secondaryLine, width: 4 },
+        line: { color: PLOTLY_LIGHT.secondaryLine, width: 4 },
       });
     } else if (s.kind === "curve_2d") {
       data.push({
@@ -177,7 +177,7 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
         name: label,
         x: s.x,
         y: s.y,
-        line: { color: PLOTLY_DARK.secondaryLine, width: 2.5 },
+        line: { color: PLOTLY_LIGHT.secondaryLine, width: 2.5 },
       });
     }
   }
@@ -193,56 +193,56 @@ export function buildPlotly3DFigure(plot: PlotSpec, locale: ClientLocale): Plotl
   const is3D = plot.type === "surface_3d" || plot.type === "vector_field_3d";
 
   const sceneAxisStyle = {
-    backgroundcolor: PLOTLY_DARK.plotBg,
-    gridcolor: PLOTLY_DARK.gridColor,
-    zerolinecolor: PLOTLY_DARK.zeroLineColor,
-    linecolor: PLOTLY_DARK.zeroLineColor,
-    tickfont: { color: PLOTLY_DARK.tickColor, size: 10 },
-    titlefont: { color: PLOTLY_DARK.axisColor, size: 11 },
+    backgroundcolor: PLOTLY_LIGHT.plotBg,
+    gridcolor: PLOTLY_LIGHT.gridColor,
+    zerolinecolor: PLOTLY_LIGHT.zeroLineColor,
+    linecolor: PLOTLY_LIGHT.zeroLineColor,
+    tickfont: { color: PLOTLY_LIGHT.tickColor, size: 10 },
+    titlefont: { color: PLOTLY_LIGHT.axisColor, size: 11 },
     showbackground: true,
   };
 
   const layout: PlotlyLayout = is3D
     ? {
-        font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
-        title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
+        font: { family: PLOTLY_LIGHT.fontFamily, color: PLOTLY_LIGHT.axisColor },
+        title: { text: title, font: { size: 13, color: PLOTLY_LIGHT.titleColor } },
         scene: {
-          bgcolor: PLOTLY_DARK.paperBg,
+          bgcolor: PLOTLY_LIGHT.paperBg,
           xaxis: { ...sceneAxisStyle, title: { text: axes.x_label ?? "x" } },
           yaxis: { ...sceneAxisStyle, title: { text: axes.y_label ?? "y" } },
           zaxis: { ...sceneAxisStyle, title: { text: axes.z_label ?? "z" } },
           aspectmode: "auto",
         },
         margin: { l: 12, r: 12, t: 44, b: 12 },
-        paper_bgcolor: PLOTLY_DARK.paperBg,
+        paper_bgcolor: PLOTLY_LIGHT.paperBg,
         autosize: true,
         height: 420,
       }
     : {
-        font: { family: PLOTLY_DARK.fontFamily, color: PLOTLY_DARK.axisColor },
-        title: { text: title, font: { size: 13, color: PLOTLY_DARK.titleColor } },
+        font: { family: PLOTLY_LIGHT.fontFamily, color: PLOTLY_LIGHT.axisColor },
+        title: { text: title, font: { size: 13, color: PLOTLY_LIGHT.titleColor } },
         xaxis: {
-          title: { text: axes.x_label ?? "x", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
+          title: { text: axes.x_label ?? "x", font: { color: PLOTLY_LIGHT.axisColor, size: 12 } },
           ...(axes.x_range ? { range: axes.x_range } : {}),
           zeroline: true,
-          zerolinecolor: PLOTLY_DARK.zeroLineColor,
-          gridcolor: PLOTLY_DARK.gridColor,
-          linecolor: PLOTLY_DARK.zeroLineColor,
-          tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
+          zerolinecolor: PLOTLY_LIGHT.zeroLineColor,
+          gridcolor: PLOTLY_LIGHT.gridColor,
+          linecolor: PLOTLY_LIGHT.zeroLineColor,
+          tickfont: { color: PLOTLY_LIGHT.tickColor, size: 11 },
         },
         yaxis: {
-          title: { text: axes.y_label ?? "y", font: { color: PLOTLY_DARK.axisColor, size: 12 } },
+          title: { text: axes.y_label ?? "y", font: { color: PLOTLY_LIGHT.axisColor, size: 12 } },
           ...(axes.y_range ? { range: axes.y_range } : {}),
           zeroline: true,
-          zerolinecolor: PLOTLY_DARK.zeroLineColor,
-          gridcolor: PLOTLY_DARK.gridColor,
-          linecolor: PLOTLY_DARK.zeroLineColor,
-          tickfont: { color: PLOTLY_DARK.tickColor, size: 11 },
+          zerolinecolor: PLOTLY_LIGHT.zeroLineColor,
+          gridcolor: PLOTLY_LIGHT.gridColor,
+          linecolor: PLOTLY_LIGHT.zeroLineColor,
+          tickfont: { color: PLOTLY_LIGHT.tickColor, size: 11 },
         },
         margin: { l: 52, r: 24, t: 44, b: 48 },
         hovermode: "closest",
-        paper_bgcolor: PLOTLY_DARK.paperBg,
-        plot_bgcolor: PLOTLY_DARK.plotBg,
+        paper_bgcolor: PLOTLY_LIGHT.paperBg,
+        plot_bgcolor: PLOTLY_LIGHT.plotBg,
         autosize: true,
         height: 380,
       };
